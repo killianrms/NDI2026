@@ -524,12 +524,19 @@ def regler_rendu(echantillons=512, resolution=(1920, 1080), pourcent=100, exposi
     sc = bpy.context.scene
     sc.render.engine = "CYCLES"
     prefs = bpy.context.preferences.addons["cycles"].preferences
-    prefs.compute_device_type = "OPTIX"
-    prefs.get_devices()
-    for d in prefs.devices:
-        d.use = d.type == "OPTIX"
-    if not any(d.use for d in prefs.devices):
-        raise RuntimeError("Aucun GPU OptiX disponible")
+    # OptiX en priorite ; CUDA en repli (serveur sous WSL, ou OptiX ne s'initialise pas)
+    for type_gpu in ("OPTIX", "CUDA"):
+        try:
+            prefs.compute_device_type = type_gpu
+        except TypeError:
+            continue
+        prefs.get_devices()
+        for d in prefs.devices:
+            d.use = d.type == type_gpu
+        if any(d.use for d in prefs.devices):
+            break
+    else:
+        raise RuntimeError("Aucun GPU OptiX ou CUDA disponible")
     c = sc.cycles
     c.device = "GPU"
     c.samples = echantillons
