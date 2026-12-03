@@ -46,6 +46,12 @@ Julian. L'équipe des défis garde les jeux, Hubert, le P2P et le cyber.
 - [ ] T031 Publier et essayer `musee/web/hall.glb` dans le site (produit sur la machine de Clément, non publié)
 - [ ] T032 Passe de détails réalistes du hall (pierre, oculus, charpente)
 
+## Lots pris par Clément à 22 h (ne pas y toucher sans en parler)
+
+- [ ] T033 (Clément) Moteur 3D : marche, course, saut, escaliers, personnage humain, WebGPU avec repli WebGL 2, rendu cinéma (`site/src/trois/`)
+- [ ] T034 (Clément) Nef centrale à 6 accès inspirée d'Orsay et du musée Fabre : colonnes, escalier, exposition centrale (`musee/scripts/hall.py`, `carte.py`). Remplace T030 et T032 ; Julian, à tenir compte pour T023
+- [ ] T035 (Clément, après T033) Visite cinématique à caméra pilotée par le défilement et refonte de l'interface (`site/src/ui/`, `site/src/visite-guidee/`)
+
 ## Reprise sans les agents de Clément
 
 Si un lot « en cours » n'avance plus (limite d'usage), il est libre après accord avec Clément :
