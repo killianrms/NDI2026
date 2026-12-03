@@ -28,7 +28,8 @@ if (-not $Chemins -and (Test-Path 'musee/.rendu.lock')) { Stop-Publication 'un r
 if ((Test-Path '.git/MERGE_HEAD') -or (Test-Path '.git/rebase-merge')) { Stop-Publication 'une fusion est en cours, termine-la d abord' }
 
 $cible = if ($Chemins) { @('--') + $Chemins } else { @() }
-$fichiers = @(git status --porcelain --untracked-files=all @cible | ForEach-Object { $_.Substring(3).Trim('"') })
+# Un renommage s ecrit "ancien -> nouveau" : les deux chemins sont controles.
+$fichiers = @(git status --porcelain --untracked-files=all @cible | ForEach-Object { $_.Substring(3) -split ' -> ' } | ForEach-Object { $_.Trim('"') })
 if ($Chemins -and $fichiers.Count -eq 0) { Stop-Publication 'rien a publier dans ces chemins' }
 
 if ($fichiers.Count -gt 0) {
@@ -41,7 +42,8 @@ if ($fichiers.Count -gt 0) {
     if (-not $Chemins -or ($fichiers -match '^(site|musee/web)/')) {
         Push-Location site
         Invoke-Etape 'Tests' { npm test }
-        Invoke-Etape 'Construction' { npx vite build --outDir (Join-Path ([IO.Path]::GetTempPath()) 'ndi-verif') --emptyOutDir }
+        # npm run build recopie d abord les salles et les images : le site est construit avec les fichiers actuels.
+        Invoke-Etape 'Construction' { npm run build }
         Pop-Location
     }
 

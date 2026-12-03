@@ -1,6 +1,6 @@
 # Tasks: Musée virtuel
 
-État au 2026-12-03 à 21 h 50. Inscrire son nom devant une tâche avant de la commencer.
+État au 2026-12-04 à 0 h 45. Inscrire son nom devant une tâche avant de la commencer.
 
 ## Phase 1 : socle (fait)
 
@@ -14,7 +14,7 @@
 
 ## Phase 4 : US2 visite accessible
 
-- [x] T005 [US2] Visite guidée au défilement dans `site/src/ui/guidee.js`
+- [x] T005 [US2] Visite guidée au défilement (remplacée par la visite cinématique, T035, `site/src/cinematique/`)
 - [ ] T006 [US2] Tester lecteur d'écran, contrastes, mobile, Firefox, Safari sur `site/`
 
 ## Phase 5 : US3 salles Blender
@@ -23,8 +23,8 @@
 - [x] T008 [P] [US3] La Salle Forte dans `musee/scripts/salle_forte.py` : livrée (itération 1)
 - [x] T009 [P] [US3] Les Savants Fous dans `musee/scripts/salle_savants.py` : livrée (itération 1)
 - [x] T010 [US3] Vérification it. 1 faite : Savants Fous et Salle Forte refusées sans défaut bloquant (`musee/ETAT-5-SALLES.md`) ; suite en T025
-- [ ] T011 [P] [US3] Le Concours Lépine dans `musee/scripts/salle_lepine.py`
-- [ ] T012 [P] [US3] Les Collectifs dans `musee/scripts/salle_collectifs.py`
+- [x] T011 [P] [US3] Le Concours Lépine dans `musee/scripts/salle_lepine.py` : livrée par Julian, à juger
+- [x] T012 [P] [US3] Les Collectifs dans `musee/scripts/salle_collectifs.py` : livrée par Julian, à juger
 - [x] T013 [US3] Carte it. 1 : `musee/scripts/hall.py`, `carte.py`, `musee/carte/musee.blend`, rendus `musee/rendus/carte/it1/` (5 côtés, salles encore derrière des portes)
 
 ## Phase 5 bis : 6 salles, musée 2006-2046 (décision de Julian, 22 h, `musee/PLAN-6-SALLES.md`)
@@ -32,19 +32,26 @@
 Julian et Claude reprennent toutes les salles Blender (T010 à T012 compris), rendues sur le serveur GPU de
 Julian. L'équipe des défis garde les jeux, Hubert, le P2P et le cyber.
 
-- [ ] T023 (Julian + Claude) Contrat à 6 salles : identifiant `casino_futur`, hall hexagonal dans
-  `site/src/salles/disposition.js`, mention « Fait réel » et champ `source` ; site et salles dans le même commit
-- [ ] T024 (Julian + Claude) Œuvres réelles 2006-2026 ajoutées dans chaque salle, dates vérifiées sur leur source
-- [ ] T025 (Julian + Claude) Les Savants Fous it. 2 et La Salle Forte it. 2 : corrections du vérificateur et œuvres réelles
-- [ ] T026 (Julian + Claude) Les Hasards Heureux reconstruite avec ses 2 œuvres réelles
-- [ ] T027 (Julian + Claude) Le Concours Lépine (T011) puis Les Collectifs (T012)
-- [ ] T028 (Julian + Claude) Le Casino du Futur dans `musee/scripts/salle_casino.py` (décor et objets ; les jeux jouables vont dans T018)
+- [ ] T023 (Clément pour le site) Contrat à 6 salles : identifiant `casino_futur`, nef `nef-6` (remplace le hall
+  hexagonal), mention « Fait réel » et champ `source` ; salles livrées, côté site en cours, non publié
+- [x] T024 (Julian + Claude) Œuvres réelles 2006-2026 ajoutées dans chaque salle, dates vérifiées sur leur source
+- [x] T025 (Julian + Claude) Les Savants Fous it. 2 et La Salle Forte it. 2 : corrections du vérificateur et œuvres réelles
+- [x] T026 (Julian + Claude) Les Hasards Heureux reconstruite avec ses 2 œuvres réelles
+- [x] T027 (Julian + Claude) Le Concours Lépine (T011) puis Les Collectifs (T012)
+- [x] T028 (Julian + Claude) Le Casino du Futur dans `musee/scripts/salle_casino.py` (décor et objets ; les jeux jouables vont dans T018)
 
-## Après la carte it. 1 (libre, à coordonner avec T023)
+Salles au gabarit `nef-15x20` poussées par Julian le 2026-12-03 (T024 à T028). Seuls les Hasards Heureux ont été
+jugés sur une itération antérieure : voir `musee/ETAT-5-SALLES.md`.
 
-- [ ] T030 Salles réellement ouvertes sur la place : tourner les salles de 180° dans `disposition.js`, large arche (environ 6 x 4 m) à la place de `Mur_entree` et du sas, hall et collisions adaptés
-- [ ] T031 Publier et essayer `musee/web/hall.glb` dans le site (produit sur la machine de Clément, non publié)
+- [ ] T037 Juger les 6 salles avec un vérificateur indépendant (`musee/GRILLE.md`)
+
+## Après la carte it. 1
+
+- [x] T030 Salles ouvertes sans porte : remplacée par la nef et le gabarit `nef-15x20`
+- [ ] T031 (Clément) Publier la nef à dôme et fenêtres (`musee/web/hall.glb`, it. 3) avec le branchement du site
 - [ ] T032 Passe de détails réalistes du hall (pierre, oculus, charpente)
+- [ ] T038 (Clément) Personnages détaillés (Rocketbox, licence MIT jointe) : prêts, publiés avec T036
+- [ ] T039 Choisir la vue extérieure des fenêtres de la nef (photo de Londres actuelle, à remplacer ?)
 
 ## Lots pris par Clément à 22 h (ne pas y toucher sans en parler)
 
@@ -65,10 +72,10 @@ le branchement au site (T023 côté site, T036) et le personnage : ne pas modifi
 
 Si un lot « en cours » n'avance plus (limite d'usage), il est libre après accord avec Clément :
 - salle : relire son script, la régénérer, puis la faire vérifier (`musee/GRILLE.md`) ;
-- site : `cd site; npm test; npm run build`, puis parcourir `#/3d/hall` et les 5 salles ;
+- site : `cd site; npm test; npm run build`, puis parcourir `#/3d/hall` et les 6 salles ;
 - carte et hall : respecter `site/src/salles/disposition.js`.
 
-Les lots T011, T012, T017, T018, T019 et T006 sont libres et indépendants.
+Les lots T006, T017, T018, T019 et T037 sont libres et indépendants.
 
 ## Phase 6 : US4 Hubert et détective (CESI, BGH)
 
