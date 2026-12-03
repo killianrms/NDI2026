@@ -9,7 +9,9 @@ Controles (intersections, liaisons, contrat du .glb) :
 Rendus : blender -b musee/salles/salle_forte.blend --python-exit-code 1 -P musee/scripts/render.py --
          --out musee/rendus/salle_forte/it1 --cam ensemble,piece_lien_neuronal_1,piece_premier_passeport_martien
 
-Gabarit du pilote (salle_hasards.py) : 12 x 12 m, sol a 0, porte et sas du kit, mur du fond en +Y.
+Gabarit nef-15x20 (scripts/commun.py) : 15 x 20 x 6 m, entree de 4 m au centre du mur d'entree (-Y), mur du fond
+en +Y avec deux hautes fenetres a barreaux sur la ville de nuit, portique de securite a l'entree.
+Oeuvres reelles (2009, 2018) en vitrines murales sur le mur gauche, oeuvres imaginees au centre.
 Textures precalculees dans assets/_genere_forte (dossier propre a cette salle).
 """
 import json
@@ -29,19 +31,22 @@ sys.path.insert(0, RACINE)
 import kit as K  # noqa: E402
 from kit import web as W  # noqa: E402
 
+sys.path.insert(0, ICI)
+import commun as C  # noqa: E402
+
 W.GENERE = os.path.join(K.ASSETS, "_genere_forte")   # ne touche pas aux textures des autres salles
 
 BLEND = os.path.join(RACINE, "salles", "salle_forte.blend")
 GLB = os.path.join(RACINE, "web", "salle_forte.glb")
 JSON = os.path.join(RACINE, "web", "salle_forte.json")
 
-SPEC = K.SalleSpec(largeur=12.0, profondeur=12.0, hauteur=4.2, porte=(3.4, 5.2, 2.7))
+SPEC = C.spec()
 H = SPEC.hauteur
 YF = SPEC.profondeur / 2
 XM = SPEC.largeur / 2
 SOCLE = (2.1, 1.5, 0.72)
 ZS = SOCLE[2]
-X1, X2, YO = -2.6, 2.6, 1.0
+X1, X2, YO = -3.2, 3.2, 2.2
 VW, VD, VH = 1.5, 1.0, 1.0            # vitrines (sur le socle)
 ZB = ZS + 0.04                        # dessus du plateau interieur des vitrines
 CZ_PORTE = 1.52                       # centre de la porte de coffre
@@ -50,6 +55,7 @@ ETAT = {"groupe1": [], "groupe2": []}
 OEUVRES = [
     {
         "id": "oeuvre_lien_neuronal_1",
+        "court": "lien_neuronal_1",
         "annee": 2044,
         "titre": "Lien Neuronal 1",
         "cartel": ("En 2044, le Lien Neuronal 1 devient le premier lien cerveau-ordinateur proposé à "
@@ -58,6 +64,7 @@ OEUVRES = [
     },
     {
         "id": "oeuvre_premier_passeport_martien",
+        "court": "premier_passeport_martien",
         "annee": 2045,
         "titre": "Le Premier Passeport Martien",
         "cartel": ("En 2045, une habitante de la première base martienne reçoit le passeport "
@@ -65,6 +72,26 @@ OEUVRES = [
                    "l'Humanité, sur Terre comme sur Mars."),
     },
 ]
+
+# oeuvres reelles : vitrine murale (u = position le long du mur gauche), cartel mural a sa droite
+DECALAGE_CARTEL = 1.16
+REELLES = [
+    {"id": "oeuvre_premier_bloc", "court": "premier_bloc", "annee": 2009, "reel": True, "mur": "gauche", "u": -5.6,
+     "titre": "Le Premier Bloc de la Chaîne",
+     "cartel": ("Le 3 janvier 2009, une personne ou un groupe caché sous le nom de Satoshi Nakamoto crée le bloc n° 0 de la "
+                "première chaîne de blocs, base d'une monnaie sans banque. Chaque bloc scelle le précédent par la "
+                "cryptographie : en modifier un casse toute la chaîne.\nSource : bloc de genèse, 3 janvier 2009."),
+     "source": "S. Nakamoto, « Bitcoin: A Peer-to-Peer Electronic Cash System », 2008 ; bloc de genèse "
+               "(bloc n° 0) horodaté du 3 janvier 2009"},
+    {"id": "oeuvre_rgpd", "court": "rgpd", "annee": 2018, "reel": True, "mur": "gauche", "u": -2.6,
+     "titre": "Le RGPD",
+     "cartel": ("Le 25 mai 2018, le Règlement général sur la protection des données entre en application dans "
+                "toute l'Union européenne. Chacun peut savoir quelles données on garde sur lui, les faire "
+                "corriger ou effacer.\nSource : Règlement (UE) 2016/679."),
+     "source": "Règlement (UE) 2016/679 du Parlement européen et du Conseil du 27 avril 2016, applicable "
+               "depuis le 25 mai 2018"},
+]
+TOUTES = REELLES + OEUVRES      # ordre chronologique
 
 
 # ---------------------------------------------------------------- utilitaires
@@ -178,6 +205,9 @@ def etape_materiaux():
     o["texte_blanc"] = W.mat_web("Texte_ecran", (0.9, 0.9, 0.9), 0.4, emission=(0.95, 0.92, 0.88), force=2.0)
     o["dalle"] = W.mat_web("Dalle_froide", (0.85, 0.88, 0.92), 0.5, emission=(0.80, 0.88, 1.0), force=2.2)
     o["noir"] = W.mat_web("Plastique_noir", (0.02, 0.02, 0.022), 0.35)
+    o["vitre"] = W.mat_web("Vitre_murale", (0.0, 0.0, 0.0), 0.04, alpha=0.10)
+    o["bloc"] = W.mat_web("Bloc_verre_fume", (0.10, 0.14, 0.12), 0.05, alpha=0.45)
+    o["bleu_ue"] = W.mat_web("Bleu_reglement", lin((22, 50, 140)), 0.45)
     ETAT["o"] = o
 
 
@@ -185,7 +215,7 @@ def etape_materiaux():
 
 def etape_architecture():
     m, o = ETAT["m"], ETAT["o"]
-    K.construire_salle(SPEC, materiaux=m)
+    C.construire(SPEC, m)
     bpy.data.objects["Mur_fond"].data.materials[0] = m["mur_fond"]
     n = int(SPEC.profondeur // 2.2)
     for i in range(n):
@@ -195,22 +225,43 @@ def etape_architecture():
                     m["metal"], col="Architecture")
     y = YF
     K.texte("Titre", "La Salle Forte", 0.48, (0, y - 0.02, 3.56), m["texte"], relief=0.03)
-    K.texte("Sous_titre", "Les œuvres les plus précieuses  ·  2044 → 2045", 0.19, (0, y - 0.004, 3.22),
+    K.texte("Sous_titre", "Les œuvres les plus précieuses  ·  2009 → 2045", 0.19, (0, y - 0.004, 3.22),
             m["texte"], relief=0.006)
-    K.texte("Fiction", "Toutes les œuvres de cette salle sont imaginées.", 0.15, (0, y - 0.004, 3.03),
+    K.texte("Fiction", "Jusqu'en 2026 : faits réels.  Après 2026 : œuvres imaginées.", 0.15, (0, y - 0.004, 3.03),
             m["texte"], relief=0.004)
     for nom, x, an, t in (("2044", X1 - 0.75, "2044", "Lien Neuronal 1"),
                           ("2045", X2 + 0.75, "2045", "Le Premier Passeport Martien")):
         K.texte("Annee_" + nom, an, 0.52, (x, y - 0.03, 2.45), m["rouge_mur"], relief=0.03)
         K.texte("Annee_" + nom + "_titre", t, 0.15, (x, y - 0.004, 2.10), m["texte"], relief=0.004)
-    p0, p1, ph = SPEC.porte
-    K.texte("Suite", "Salle suivante  →", 0.24, (XM - 0.004, (p0 + p1) / 2, ph + 0.34), m["texte"],
-            rot=(math.pi / 2, 0, -math.pi / 2), relief=0.004)
-    K.main_courante("MC_gauche", (-XM, -5.6, 0), (-XM, 5.6, 0), (1, 0, 0), m)
-    K.main_courante("MC_droite", (XM, -5.6, 0), (XM, p0 - 0.25, 0), (-1, 0, 0), m)
-    for i, yy in enumerate((-3.6, -1.2, 1.2, 3.6)):
+    K.main_courante("MC_gauche", (-XM, -9.6, 0), (-XM, 9.6, 0), (1, 0, 0), m)
+    K.main_courante("MC_droite", (XM, -9.6, 0), (XM, 9.6, 0), (-1, 0, 0), m)
+    ciel = C.texture_ciel("Ville_nuit", (8, 12, 30), (40, 50, 90), (10, 10, 16), (14, 16, 26), graine=9,
+                          relief_haut=0.42, etoiles=900)
+    C.fenetres(SPEC, m, [(-5.6, 1.3), (5.6, 1.3)], 2.6, 5.4, m["metal"], o["vitre"],
+               C.mat_fond_peint("Ville_de_nuit", ciel, 1.0), meneaux=(3, 1), recul=6.0)
+    portique(m, o)
+    for i, yy in enumerate((-7.5, -4.5, -1.5, 1.5, 4.5, 7.5)):
         K.boite(f"Dalle_{i}_cadre", (2.0, 0.5, 0.04), (0, yy, H - 0.02), m["metal"], 0.006, col="Architecture")
         K.boite(f"Dalle_{i}", (1.9, 0.40, 0.012), (0, yy, H - 0.044), o["dalle"], col="Architecture")
+
+
+PORTIQUE = (0.0, -6.2)
+
+
+def portique(m, o):
+    """Portique de securite a l'entree : deux colonnes, un linteau, un voyant vert (passage libre)."""
+    x, y = PORTIQUE
+    li, ha = 1.8, 2.4
+    for s in (-1, 1):
+        K.boite(f"Portique_colonne{s}", (0.22, 0.5, ha), (x + s * (li / 2 + 0.11), y, ha / 2), o["acier_sombre"], 0.02,
+                col="Mobilier")
+        K.boite(f"Portique_bande{s}", (0.012, 0.36, ha - 0.4), (x + s * (li / 2 + 0.006 - 0.001), y, ha / 2),
+                m["lisere"], col="Mobilier")
+    K.boite("Portique_linteau", (li + 0.44, 0.5, 0.22), (x, y, ha + 0.11), o["acier_sombre"], 0.02, col="Mobilier")
+    K.cylindre("Portique_voyant", (x, y - 0.25, ha + 0.11), (x, y - 0.27, ha + 0.11), 0.05, o["ecran_vert"], n=20,
+               col="Mobilier")
+    K.texte("Portique_texte", "CONTRÔLE DE SÉCURITÉ", 0.075, (x, y - 0.255, ha + 0.03), o["texte_blanc"],
+            col="Mobilier")
 
 
 def etape_porte_coffre():
@@ -293,33 +344,79 @@ def etape_porte_coffre():
     ETAT["porte"] = g
 
 
-def etape_panneau_reel():
-    """Panneau du mur gauche : faits reels et verifies (sources dans CREDITS.md)."""
-    m = ETAT["m"]
-    x = -XM + 0.03
-    yc, zc = -1.0, 2.05
-    K.boite("Reel_panneau", (0.04, 3.6, 1.42), (x, yc, zc), m["cartel"], 0.008)
-    K.boite("Reel_cadre", (0.03, 3.68, 1.50), (x - 0.012, yc, zc), m["bois"], 0.008)
-    rot = (math.pi / 2, 0, math.pi / 2)
-    X = x + 0.0245
-    K.texte("Reel_titre", "Avant 2044, des faits bien réels", 0.150, (X, yc - 1.66, zc + 0.50), m["encre"],
-            rot=rot, align="LEFT")
-    K.boite("Reel_trait", (0.004, 3.3, 0.012), (x + 0.022, yc, zc + 0.37), m["bandeau"])
-    lignes = ("1911  ·  La Joconde est volée au musée du Louvre.\n"
-              "          Elle est retrouvée en 1913, à Florence.\n"
-              "1924  ·  Hans Berger enregistre pour la première fois\n"
-              "          l'activité électrique d'un cerveau humain.\n"
-              "2021  ·  Le robot Perseverance se pose sur Mars,\n"
-              "          dans le cratère Jezero.")
-    ob = K.texte("Reel_texte", lignes, 0.104, (X, yc - 1.66, zc + 0.27), m["encre"], rot=rot, align="LEFT",
-                 interligne=1.25)
-    ob.data.align_y = "TOP"
+def _premier_bloc(nom, m, o):
+    """Trois blocs de verre fume enchaines ; le premier, « BLOC 0 », repose sur une piece d'or."""
+    objs = []
+    xs = (-0.30, 0.0, 0.30)
+    for i, x in enumerate(xs):
+        z = 0.13 + 0.06 * i
+        objs.append(K.boite(f"{nom}_bloc{i}", (0.18, 0.18, 0.18), (x, -0.02, z + 0.09), o["bloc"], 0.012,
+                            col="Oeuvres"))
+        objs.append(K.boite(f"{nom}_coeur{i}", (0.10, 0.10, 0.10), (x, -0.02, z + 0.09), o["ecran_vert"], 0.01,
+                            col="Oeuvres"))
+        objs.append(K.cylindre(f"{nom}_pied{i}", (x, -0.02, 0.0), (x, -0.02, z), 0.012, m["inox"], n=10,
+                               col="Oeuvres"))
+        if i:
+            xa = xs[i - 1] + 0.09
+            za = 0.13 + 0.06 * (i - 1) + 0.09
+            for k, t in enumerate((0.25, 0.5, 0.75)):
+                cx, cz = xa + (x - 0.09 - xa) * t, za + (z + 0.09 - za) * t
+                pts = [(cx + 0.03 * math.cos(2 * math.pi * j / 14), -0.02 + (0.012 if k % 2 else 0),
+                        cz + 0.018 * math.sin(2 * math.pi * j / 14)) for j in range(14)]
+                objs.append(K.tube(f"{nom}_maillon{i}_{k}", pts, 0.005, o["or"], col="Oeuvres", cyclique=True))
+    objs.append(K.cylindre(nom + "_piece", (-0.30, -0.13, 0.0), (-0.30, -0.13, 0.014), 0.06, o["or"], n=32,
+                           col="Oeuvres"))
+    ob = K.texte(nom + "_texte", "BLOC 0", 0.035, (-0.30, -0.112, 0.22), o["texte_blanc"])
+    objs.append(ob)
+    return objs
+
+
+def _rgpd(nom, m, o):
+    """Le reglement, livret bleu debout ; devant, un cadenas d'or ferme sur un dossier de donnees."""
+    objs = []
+    objs.append(K.boite(nom + "_livret", (0.30, 0.03, 0.42), (-0.12, 0.04, 0.21), o["bleu_ue"], 0.006,
+                        rot=(math.radians(-8), 0, 0), col="Oeuvres"))
+    for k in range(12):
+        a = 2 * math.pi * k / 12
+        objs.append(K.cylindre(f"{nom}_etoile{k}", (-0.12 + 0.07 * math.cos(a), 0.019, 0.27 + 0.07 * math.sin(a)),
+                               (-0.12 + 0.07 * math.cos(a), 0.012, 0.27 + 0.07 * math.sin(a)), 0.009, o["or"], n=5,
+                               col="Oeuvres"))
+    ob = K.texte(nom + "_titre", "RGPD\n2016/679", 0.035, (-0.12, 0.012, 0.10), o["or"])
+    objs.append(ob)
+    objs.append(K.boite(nom + "_dossier", (0.24, 0.17, 0.03), (0.20, -0.06, 0.015), o["pages"], 0.004,
+                        col="Oeuvres"))
+    objs.append(K.boite(nom + "_corps", (0.11, 0.05, 0.09), (0.20, -0.06, 0.075), o["or"], 0.01, col="Oeuvres"))
+    arc = [(0.20 + 0.035 * math.cos(math.pi * k / 12), -0.06, 0.12 + 0.05 * math.sin(math.pi * k / 12))
+           for k in range(13)]
+    objs.append(K.tube(nom + "_anse", arc, 0.009, m["inox"], col="Oeuvres"))
+    objs.append(K.cylindre(nom + "_serrure", (0.20, -0.0855, 0.08), (0.20, -0.088, 0.08), 0.012, o["noir"], n=12,
+                           col="Oeuvres"))
+    return objs
+
+
+CONSTRUIRE_REELLE = {"premier_bloc": _premier_bloc, "rgpd": _rgpd}
+
+
+def etape_reelles():
+    """Mur gauche : deux vitrines murales (faits reels 2009 et 2018), chacune avec son cartel « FAIT REEL »."""
+    m, o = ETAT["m"], ETAT["o"]
+    for oe in REELLES:
+        c = oe["court"]
+        objs, inter, col = C.vitrine_murale("Vitrine_" + c, SPEC, oe["mur"], oe["u"], m, o["vitre"], m["panneau"],
+                                            m["lisere"])
+        objs += C.dans(CONSTRUIRE_REELLE[c]("Reel_" + c, m, o), inter)
+        ETAT["groupe_" + c] = objs
+        oe["vitrine_col"] = col
+        oe["pos"] = tuple(inter.translation[:2])
+        _, pos = C.cartel_mural("Cartel_" + c, SPEC, oe["mur"], oe["u"] + DECALAGE_CARTEL, str(oe["annee"]),
+                                oe["titre"], oe["cartel"], m)
+        oe["cartel_pos"] = tuple(pos[:2])
 
 
 def etape_moniteur():
     """Ecran d'alerte du mur droit."""
     o, m = ETAT["o"], ETAT["m"]
-    y, z = -1.2, 2.05
+    y, z = -3.2, 2.05
     rot = (math.pi / 2, 0, -math.pi / 2)
     K.boite("Moniteur_cadre", (0.06, 1.6, 0.92), (XM - 0.03, y, z), m["metal"], 0.012)
     K.boite("Moniteur_ecran", (0.012, 1.48, 0.80), (XM - 0.066, y, z), o["ecran_rouge"])
@@ -730,8 +827,8 @@ def etape_mobilier():
         W.cartel(nom, (x, YC, 0), 0.0, str(oe["annee"]), oe["titre"], oe["cartel"], m, largeur=1.5, haut=1.0,
                  inclinaison=math.radians(35), h_centre=0.56, taille_corps=0.060, car=42, mention="ŒUVRE IMAGINÉE")
         ETAT[f"cartel{i}"] = (x, YC, 0.0)
-    K.banc("Banc_gauche", (-XM + 0.55, -3.6, 0), math.radians(90), m)
-    K.banc("Banc_droit", (XM - 0.55, -3.6, 0), math.radians(-90), m)
+    K.banc("Banc_gauche", (-XM + 0.55, -8.4, 0), math.radians(90), m)
+    K.banc("Banc_droit", (XM - 0.55, -8.4, 0), math.radians(-90), m)
 
 
 # ---------------------------------------------------------------- groupes, collisions, depart
@@ -739,6 +836,11 @@ def etape_mobilier():
 def etape_web():
     W.grouper("oeuvre_lien_neuronal_1", (X1, YO, 0), ETAT["groupe1"])
     W.grouper("oeuvre_premier_passeport_martien", (X2, YO, 0), ETAT["groupe2"])
+    for oe in REELLES:
+        x, y = oe["pos"]
+        W.grouper(oe["id"], (x, y, 0), ETAT["groupe_" + oe["court"]])
+        objs = [ob for ob in bpy.data.objects if ob.name.startswith("Cartel_" + oe["court"])]
+        W.grouper("cartel_" + oe["court"], (*oe["cartel_pos"], 0), objs)
     for i, oe in enumerate(OEUVRES):
         nom = "Cartel_" + oe["id"].replace("oeuvre_", "")
         objs = [ob for ob in bpy.data.objects if ob.name.startswith(nom)]
@@ -747,24 +849,22 @@ def etape_web():
     d = bpy.data.objects.new("depart_visiteur", None)
     d.empty_display_type = "SINGLE_ARROW"
     d.empty_display_size = 0.6
-    d.location = (0, -4.6, 0)
+    d.location = C.DEPART
     d["hauteur_yeux"] = 1.6
     K.lier(d, "Web")
-    for ob in list(bpy.data.objects):
-        if ob.type == "MESH" and (ob.name.startswith("Mur_") or ob.name.startswith("Sas_cote")
-                                  or ob.name.startswith("Sas_fond") or ob.name.startswith("Sas_bout")
-                                  or ob.name.startswith("Sas_retour")):
-            bb = [ob.matrix_world @ Vector(c) for c in ob.bound_box]
-            lo = Vector([min(v[i] for v in bb) for i in range(3)])
-            hi = Vector([max(v[i] for v in bb) for i in range(3)])
-            W.collision("col_" + ob.name.lower(), (lo + hi) / 2, hi - lo)
+    C.collisions_murs()
+    for oe in REELLES:
+        centre, taille = oe["vitrine_col"]
+        W.collision("col_vitrine_" + oe["court"], centre, taille)
     W.collision("col_socle_lien", (X1, YO, 0.9), (SOCLE[0], SOCLE[1], 1.8))
     W.collision("col_socle_passeport", (X2, YO, 0.9), (SOCLE[0], SOCLE[1], 1.8))
     for i in range(2):
         x, y, a = ETAT[f"cartel{i}"]
         W.collision(f"col_cartel_{i + 1}", (x, y + 0.05, 0.44), (1.56, 0.86, 0.88))
     for nom, x in (("gauche", -XM + 0.55), ("droit", XM - 0.55)):
-        W.collision("col_banc_" + nom, (x, -3.6, 0.45), (0.65, 1.85, 0.9))
+        W.collision("col_banc_" + nom, (x, -8.4, 0.45), (0.65, 1.85, 0.9))
+    for s in (-1, 1):
+        W.collision(f"col_portique_{'g' if s < 0 else 'd'}", (PORTIQUE[0] + s * 1.01, PORTIQUE[1], 1.2), (0.22, 0.5, 2.4))
     W.collision("col_porte_coffre", (0, YF - 0.25, CZ_PORTE), (2.8, 0.5, 2.8))
     for s in (-1, 1):
         W.collision(f"col_laser_porte_{'g' if s < 0 else 'd'}", (s * 1.75, YF - 0.65, 0.8), (0.25, 0.25, 1.6))
@@ -781,8 +881,8 @@ def etape_lumieres():
         return K.projecteur("L_" + nom, pos, cible, w, angle, coul, flou, rayon, m, H)
 
     c1, c2 = ETAT["cible_lien"], ETAT["cible_passeport"]
-    spot("Cle_lien", (X1 + 1.0, -1.2, H - 0.40), tuple(c1), 520, 26, neutre, 0.5)
-    spot("Cle_passeport", (X2 - 1.0, -1.2, H - 0.40), tuple(c2), 480, 26, neutre, 0.5)
+    spot("Cle_lien", (X1 + 1.0, YO - 3.2, H - 0.40), tuple(c1), 520, 26, neutre, 0.5)
+    spot("Cle_passeport", (X2 - 1.0, YO - 3.2, H - 0.40), tuple(c2), 480, 26, neutre, 0.5)
     spot("Contre_lien", (X1 - 0.8, YO + 2.6, H - 0.40), (X1, YO, ZS + 0.4), 160, 36, froid, 0.7)
     spot("Contre_passeport", (X2 + 0.8, YO + 2.6, H - 0.40), (X2, YO, ZS + 0.4), 160, 36, froid, 0.7)
     for i in range(2):
@@ -791,7 +891,9 @@ def etape_lumieres():
     spot("Coffre", (0, YF - 2.6, H - 0.40), (0, YF, 1.7), 420, 56, chaud, 0.8)
     for s in (-1, 1):
         spot(f"Fond_{'g' if s < 0 else 'd'}", (s * 3.4, YF - 2.0, H - 0.40), (s * 3.4, YF, 2.6), 160, 60, froid, 0.9)
-    spot("Panneau_reel", (-XM + 2.2, -1.0, H - 0.40), (-XM, -1.0, 2.0), 230, 64, neutre, 0.9)
+    for oe in REELLES:
+        u = oe["u"] + DECALAGE_CARTEL / 2
+        spot("Reel_" + oe["court"], (-XM + 2.1, u, H - 0.40), (-XM, u, 1.5), 240, 56, neutre, 0.85)
     li = bpy.data.lights.new("L_Balise", "POINT")
     li.energy = 18
     li.color = (1.0, 0.12, 0.05)
@@ -799,15 +901,19 @@ def etape_lumieres():
     ob = bpy.data.objects.new("L_Balise", li)
     ob.location = ETAT["balise"]
     K.lier(ob, "Lumieres")
-    for i, yy in enumerate((-3.6, -1.2, 1.2, 3.6)):
+    spot("Portique", (1.4, PORTIQUE[1] - 1.6, H - 0.40), (PORTIQUE[0], PORTIQUE[1], 1.3), 220, 44, froid, 0.7)
+    for i, yy in enumerate((-7.5, -4.5, -1.5, 1.5, 4.5, 7.5)):
         K.lumiere_surface(f"L_Dalle_{i}", (0, yy, H - 0.06), (0, yy, 0), 120, 1.9, (0.88, 0.93, 1.0), 0.40)
 
 
 def etape_cameras():
     sc = bpy.context.scene
-    cam = K.camera("Cam_ensemble", (0.0, -5.75, 2.15), (0.0, 1.0), 20.0, 1.95)
+    cam = K.camera("Cam_ensemble", (0.0, -5.3, 2.0), (0.0, 3.0), 18.0, 2.9)
     K.camera("Cam_piece_lien_neuronal_1", (X1 + 0.20, YO - 2.45, 2.20), (X1 + 0.02, YO + 0.1), 30.0, 0.93)
     K.camera("Cam_piece_premier_passeport_martien", (X2 - 0.30, YO - 2.15, 1.70), (X2 + 0.05, YO + 0.1), 34.0, 1.10)
+    for oe in REELLES:
+        u = oe["u"] + DECALAGE_CARTEL / 2
+        K.camera("Cam_piece_" + oe["court"], (-XM + 2.9, u - 0.35, 1.55), (-XM, u), 30.0, 1.45)
     sc.camera = cam
 
 
@@ -818,13 +924,20 @@ def etape_finitions():
     print("MATERIAUX non exportables :", fautes or "aucun", flush=True)
 
 
-ETAPES = [etape_materiaux, etape_architecture, etape_porte_coffre, etape_panneau_reel, etape_moniteur, etape_lien,
+ETAPES = [etape_materiaux, etape_architecture, etape_porte_coffre, etape_reelles, etape_moniteur, etape_lien,
           etape_passeport, etape_mobilier, etape_web, etape_lumieres, etape_cameras, etape_finitions]
 
 
 # ---------------------------------------------------------------- json
 
 ALT = {
+    "oeuvre_premier_bloc": (
+        "Dans une vitrine murale, trois cubes de verre fumé à cœur vert lumineux montent en escalier, reliés "
+        "par des maillons de chaîne dorés. Le premier, marqué « BLOC 0 », se dresse au-dessus d'une pièce d'or "
+        "posée à plat."),
+    "oeuvre_rgpd": (
+        "Dans une vitrine murale, un livret bleu foncé se tient debout, orné d'un cercle de douze étoiles d'or "
+        "et du titre « RGPD 2016/679 ». Devant lui, sur un dossier crème, un cadenas doré est fermé."),
     "oeuvre_lien_neuronal_1": (
         "Sur un socle de granit sombre, une vitrine d'acier et de verre dont la vitre avant est brisée : un grand "
         "trou aux bords en dents de scie, entouré de fissures, et des éclats de verre au fond de la vitrine et "
@@ -844,14 +957,7 @@ ALT = {
 
 
 def ecrire_json(tris, taille):
-    oeuvres = []
-    for oe in OEUVRES:
-        ob = bpy.data.objects[oe["id"]]
-        oeuvres.append({
-            "id": oe["id"], "noeud": oe["id"], "annee": oe["annee"], "titre": oe["titre"],
-            "mention": "Œuvre imaginée", "fiction": True, "cartel": oe["cartel"], "texte_alternatif": ALT[oe["id"]],
-            "position": W.vers_gltf(ob.location), "cartel_noeud": "cartel_" + oe["id"].replace("oeuvre_", ""),
-        })
+    oeuvres = [C.oeuvre_json(oe, ALT[oe["id"]], W.vers_gltf, "Œuvre imaginée") for oe in TOUTES]
     lumieres = []
     for ob in bpy.data.objects:
         if ob.type != "LIGHT" or ob.name.startswith("L_sas"):
@@ -879,16 +985,19 @@ def ecrire_json(tris, taille):
                 "intensite": round(sum(x["intensite"] for x in pts), 2), "ombre": False, "remplace": noms}
 
     web = [dict(par["L_Cle_lien"]), dict(par["L_Cle_passeport"]),
-           fusion("Plafond_avant", ["L_Dalle_0", "L_Dalle_1"]), fusion("Plafond_arriere", ["L_Dalle_2", "L_Dalle_3"]),
+           fusion("Plafond_avant", ["L_Dalle_0", "L_Dalle_1", "L_Dalle_2"]),
+           fusion("Plafond_arriere", ["L_Dalle_3", "L_Dalle_4", "L_Dalle_5"]),
            dict(par["L_Coffre"], nom="Mur_du_fond", angle=1.6, intensite=round(par["L_Coffre"]["intensite"] * 1.6, 2),
                 ombre=False),
            dict(par["L_Balise"], intensite=2.5)]
     d = bpy.data.objects["depart_visiteur"]
     donnees = {
         "salle": "La Salle Forte",
-        "theme": "Les œuvres les plus précieuses, sous haute sécurité (toutes imaginées)",
-        "mention_fiction": "Toutes les œuvres de cette salle sont imaginées.",
+        "theme": "Les œuvres les plus précieuses, sous haute sécurité, de 2009 à 2045",
+        "mention_fiction": "Jusqu'en 2026 : faits réels, avec leur source. Après 2026 : œuvres imaginées.",
         "fichier": "salle_forte.glb",
+        "gabarit": C.GABARIT,
+        "entree": {"noeud": "entree_salle", "largeur": C.LARGEUR_ENTREE, "hauteur": C.HAUTEUR_ENTREE},
         "unites": "mètres, Y vers le haut (glTF)",
         "repere": "gltf",
         "triangles": tris, "taille_octets": taille,
@@ -974,7 +1083,7 @@ def verifier_glb():
     obs = bpy.context.scene.objects
     noms = {o.name for o in obs}
     fautes = []
-    for nom in [oe["id"] for oe in OEUVRES] + ["depart_visiteur", "cartel_lien_neuronal_1",
+    for nom in [oe["id"] for oe in TOUTES] + ["entree_salle", "depart_visiteur", "cartel_lien_neuronal_1",
                                                 "cartel_premier_passeport_martien"]:
         if nom not in noms:
             fautes.append("absent : " + nom)

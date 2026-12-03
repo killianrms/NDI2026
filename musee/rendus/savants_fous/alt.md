@@ -19,3 +19,7 @@ Seringue géante couchée sur deux berceaux de noyer, l'aiguille pointée vers l
 ## savants_fous/it1/piece_implant_memoire.png
 
 Cerveau rose aux plis marqués, vu de profil, posé sur trois bras courbes de laiton au-dessus d'une puce électronique géante, carrée et noire, montée sur des pattes dorées. Au centre de la puce, une fenêtre turquoise lumineuse d'où montent des fibres de lumière jusqu'à la base du cerveau. Fond de lambris de noyer et de mur bleu canard ; à droite, le bord d'un cartel.
+
+## savants_fous/it2/ensemble.png
+
+Grand cabinet de savant aux murs bleu canard, lambris de noyer et parquet, vu depuis l'entrée. Au premier plan, un pendule de Foucault : une boule de laiton au bout d'un long fil, au-dessus d'un cadran clair entouré d'un garde-corps doré, avec son cartel « 1851 Le pendule de Foucault ». Au fond, entre deux hautes fenêtres sur un ciel de crépuscule et deux bibliothèques, un tableau noir porte « Les Savants Fous », « Découvertes scientifiques · 2012 → 2041 » et une frise de sept années. Au centre, quatre socles de noyer : à gauche le buste blanc aux bulles « Hola », « Hallo » et « Bonjour » puis la grande feuille verte ; à droite la seringue bleue puis le cerveau rose sur sa puce. Sur le mur gauche, des vitrines murales éclairées ; sur le mur droit, un grand tableau périodique coloré.

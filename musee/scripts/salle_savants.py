@@ -6,7 +6,9 @@ Produit : salles/savants_fous.blend, web/savants_fous.glb, web/savants_fous.json
 Rendus : blender -b musee/salles/savants_fous.blend --python-exit-code 1 -P musee/scripts/render.py --
          --out musee/rendus/savants_fous/it1 --cam ensemble,piece_implant_polyglotte,...
 
-Gabarit du pilote (salle_hasards.py) : 12 x 12 m, sol a 0, porte et sas dans le mur droit (+X), depart en (0, -4,6).
+Gabarit nef-15x20 (scripts/commun.py) : 15 x 20 x 6 m, entree de 4 m au centre du mur d'entree (-Y), fenetres
+sur un jardin au fond, depart en (0, -8).
+Oeuvres reelles (2012, 2019, 2020) en vitrines murales sur le mur gauche, oeuvres imaginees au centre.
 Ambiance : cabinet de savant (boiseries de noyer, parquet, tableau noir, bibliotheques, laiton), murs bleu canard.
 Les textures precalculees vont dans assets/_genere_savants (une autre salle peut se construire en parallele).
 """
@@ -30,19 +32,23 @@ sys.path.insert(0, RACINE)
 import kit as K  # noqa: E402
 from kit import web as W  # noqa: E402
 
+sys.path.insert(0, ICI)
+import commun as C  # noqa: E402
+
 W.GENERE = os.path.join(K.ASSETS, "_genere_savants")      # dossier propre a cette salle
 
 BLEND = os.path.join(RACINE, "salles", "savants_fous.blend")
 GLB = os.path.join(RACINE, "web", "savants_fous.glb")
 JSON = os.path.join(RACINE, "web", "savants_fous.json")
 
-SPEC = K.SalleSpec(largeur=12.0, profondeur=12.0, hauteur=4.2, porte=(3.4, 5.2, 2.7))
+SPEC = C.spec()
 H = SPEC.hauteur
 YF = SPEC.profondeur / 2
 XM = SPEC.largeur / 2
 SOCLE = (1.8, 1.3, 0.66)
 ZS = SOCLE[2]
-XG, XD, YAV, YAR = -2.8, 2.8, -0.9, 3.0
+XG, XD, YAV, YAR = -3.0, 3.0, -2.0, 3.2
+SX = 4.4                               # rails des projecteurs lateraux
 ETAT = {"g": {}}
 ROT_X = (math.pi / 2, 0, 0)
 
@@ -68,7 +74,36 @@ OEUVRES = [
                 "Il ne lit et n'enregistre rien à leur insu : chacun reste seul maître de ce qu'il "
                 "garde et de ce qu'il oublie.")},
 ]
-PAR_COURT = {oe["court"]: oe for oe in OEUVRES}
+
+# oeuvres reelles : vitrine murale (u = position le long du mur gauche), cartel mural a sa droite
+DECALAGE_CARTEL = 1.16
+REELLES = [
+    {"id": "oeuvre_crispr_cas9", "court": "crispr_cas9", "annee": 2012, "reel": True, "mur": "gauche", "u": -6.6,
+     "titre": "Les Ciseaux CRISPR-Cas9",
+     "cartel": ("En 2012, Emmanuelle Charpentier, Jennifer Doudna et leurs équipes montrent qu'une protéine de "
+                "bactérie, Cas9, guidée par un court ARN, coupe l'ADN à l'endroit choisi. Ces « ciseaux "
+                "génétiques » leur valent le prix Nobel de chimie 2020.\nSource : Jinek et al., Science, 2012."),
+     "source": "M. Jinek, K. Chylinski, I. Fonfara, M. Hauer, J. A. Doudna, E. Charpentier, « A programmable "
+               "dual-RNA-guided DNA endonuclease in adaptive bacterial immunity », Science 337, 2012 ; "
+               "prix Nobel de chimie 2020"},
+    {"id": "oeuvre_image_trou_noir", "court": "image_trou_noir", "annee": 2019, "reel": True, "mur": "gauche",
+     "u": -3.5, "titre": "L'Image d'un Trou Noir",
+     "cartel": ("Le 10 avril 2019, la collaboration Event Horizon Telescope dévoile la première image d'un trou "
+                "noir, au cœur de la galaxie M87. Huit radiotélescopes répartis sur la Terre l'ont observé "
+                "ensemble, comme un seul télescope grand comme la planète.\nSource : EHT, 10 avril 2019."),
+     "source": "Event Horizon Telescope Collaboration, « First M87 Event Horizon Telescope Results », "
+               "The Astrophysical Journal Letters 875, 10 avril 2019"},
+    {"id": "oeuvre_vaccin_arn_messager", "court": "vaccin_arn_messager", "annee": 2020, "reel": True,
+     "mur": "gauche", "u": -0.4, "titre": "Le Vaccin à ARN Messager",
+     "cartel": ("Le 2 décembre 2020, le Royaume-Uni autorise le premier vaccin à ARN messager, contre le "
+                "Covid-19. Ce brin de message apprend aux cellules à montrer une protéine du virus au corps. "
+                "Katalin Karikó et Drew Weissman reçoivent pour cette technique le prix Nobel de médecine 2023."
+                "\nSource : MHRA, 2 décembre 2020."),
+     "source": "Agence britannique du médicament (MHRA), autorisation du 2 décembre 2020 ; prix Nobel de "
+               "physiologie ou médecine 2023 (K. Karikó, D. Weissman)"},
+]
+TOUTES = REELLES + OEUVRES      # ordre chronologique
+PAR_COURT = {oe["court"]: oe for oe in TOUTES}
 
 # contacts voulus (emboitements constructifs), pour le controle des interpenetrations
 ATTENDUS = [("Buste", "Buste"), ("Implant", "Buste"), ("Implant", "Implant"), ("Bulle", "Bulle"),
@@ -364,6 +399,14 @@ def etape_materiaux():
                             rug=(0.28, 0.5), normale=0.3, taille=512)
     for i, sc in enumerate(("plage", "maison", "arbre")):
         o[f"photo{i}"] = W.mat_web(f"Photo_{sc}", rugosite=0.3, cartes=texture_photo(f"Photo_{sc}", sc), tuile=1.0)
+    # oeuvres reelles
+    o["noir"] = W.mat_web("Noir_profond", (0.002, 0.002, 0.002), 0.95)
+    o["halo"] = W.mat_web("Trou_noir_halo", (0.05, 0.01, 0.0), 0.9, emission=lin((170, 45, 5)), force=2.0, alpha=0.6)
+    o["anneau"] = W.mat_web("Trou_noir_anneau", (0.2, 0.08, 0.01), 0.6, emission=lin((255, 130, 25)), force=9.0)
+    o["eclat"] = W.mat_web("Trou_noir_eclat", (0.3, 0.2, 0.1), 0.6, emission=lin((255, 215, 140)), force=14.0)
+    o["craie_sol"] = W.mat_web("Sable_clair", W.lin((226, 214, 186)), 0.95)
+    o["vitre"] = W.mat_web("Vitre_vitrine", (0.0, 0.0, 0.0), 0.04, alpha=0.10)
+    o["dose"] = W.mat_web("Dose_vaccin", lin((236, 232, 220)), 0.15, alpha=0.85)
     ETAT["o"] = o
 
 
@@ -393,33 +436,36 @@ def boiserie(nom, a, b, n):
 
 def etape_architecture():
     m = ETAT["m"]
-    K.construire_salle(SPEC, materiaux=m)
+    C.construire(SPEC, m, huisserie=m["bois"])
     n = int(SPEC.profondeur // 2.2)
     for i in range(n):
         yy = -YF + (i + 0.5) * SPEC.profondeur / n
         for j, xx in enumerate((-4.6, -1.8, 1.8, 4.6)):
             K.boite(f"Rail_attache_{i}_{j}", (0.08, 0.10, 0.05), (xx * SPEC.largeur / 14, yy, H - 0.235),
                     m["metal"], col="Architecture")
-    p0, p1, ph = SPEC.porte
+    a = C.LARGEUR_ENTREE / 2
     boiserie("Lambris_fond", (-3.9, YF), (3.9, YF), (0, -1))
     boiserie("Lambris_gauche", (-XM, -YF + 0.03), (-XM, YF - 0.03), (1, 0))
-    boiserie("Lambris_droit_a", (XM, -YF + 0.03), (XM, p0 - 0.06), (-1, 0))
-    boiserie("Lambris_droit_b", (XM, p1 + 0.06), (XM, YF - 0.03), (-1, 0))
-    K.main_courante("MC_gauche", (-XM + 0.018, -5.6, 0), (-XM + 0.018, 5.4, 0), (1, 0, 0), m)
-    K.main_courante("MC_droite", (XM - 0.018, -5.6, 0), (XM - 0.018, p0 - 0.25, 0), (-1, 0, 0), m)
+    boiserie("Lambris_droit", (XM, -YF + 0.03), (XM, YF - 0.03), (-1, 0))
+    boiserie("Lambris_entree_a", (-XM + 0.03, -YF), (-a - 0.08, -YF), (0, 1))
+    boiserie("Lambris_entree_b", (a + 0.08, -YF), (XM - 0.03, -YF), (0, 1))
+    K.main_courante("MC_gauche", (-XM + 0.018, -9.6, 0), (-XM + 0.018, 9.4, 0), (1, 0, 0), m)
+    K.main_courante("MC_droite", (XM - 0.018, -9.6, 0), (XM - 0.018, 9.4, 0), (-1, 0, 0), m)
+    o = ETAT["o"]
+    ciel = C.texture_ciel("Jardin", (70, 110, 170), (250, 196, 140), (60, 70, 50), (38, 56, 44), graine=4)
+    C.fenetres(SPEC, m, [(-6.0, 2.0), (6.0, 2.0)], 1.0, 5.1, m["bois"], o["vitre"],
+               C.mat_fond_peint("Jardin_crepuscule", ciel, 1.4), meneaux=(1, 3), recul=5.0)
     # verriere au plafond, entre les solives
-    for i, yy in enumerate((-3.6, -1.2, 1.2, 3.6)):
+    for i, yy in enumerate((-7.5, -4.5, -1.5, 1.5, 4.5, 7.5)):
         K.boite(f"Verriere_{i}_cadre", (2.5, 0.68, 0.04), (0, yy, H - 0.02), m["laiton"], 0.006, col="Architecture")
         K.boite(f"Verriere_{i}", (2.4, 0.58, 0.012), (0, yy, H - 0.044), m["dalle"], col="Architecture")
         for j, xx in enumerate((-0.6, 0.0, 0.6)):
             K.boite(f"Verriere_{i}_meneau{j}", (0.02, 0.58, 0.01), (xx, yy, H - 0.055), m["laiton"],
                     col="Architecture")
     # signaletique
-    K.texte("Suite", "Salle suivante  →", 0.24, (XM - 0.004, (p0 + p1) / 2, ph + 0.34), m["bandeau_texte"],
-            rot=(math.pi / 2, 0, -math.pi / 2), relief=0.004)
-    K.texte("Et_si", "Et si… ?", 0.46, (XM - 0.02, 0.7, 2.62), m["texte_laiton"],
+    K.texte("Et_si", "Et si… ?", 0.46, (XM - 0.02, -6.0, 3.0), m["texte_laiton"],
             rot=(math.pi / 2, 0, -math.pi / 2), relief=0.02)
-    K.texte("Et_si_sous", "Toute découverte commence par une question.", 0.13, (XM - 0.0085, 0.7, 2.18),
+    K.texte("Et_si_sous", "Toute découverte commence par une question.", 0.13, (XM - 0.0085, -6.0, 2.56),
             m["bandeau_texte"], rot=(math.pi / 2, 0, -math.pi / 2), relief=0.004)
 
 
@@ -448,20 +494,28 @@ def etape_tableau():
     yt = YF - 0.025 - 0.006        # textes : 4,5 mm devant l'ardoise
     craie = m["craie"]
     K.texte("Titre", "Les Savants Fous", 0.40, (0, yt, 3.05), craie, relief=0.0015)
-    K.texte("Sous_titre", "Découvertes scientifiques  ·  2033 → 2041", 0.16, (0, yt, 2.74), craie, relief=0.0015)
-    K.texte("Fiction", "Toutes les découvertes de cette salle sont imaginées.", 0.13, (0, yt, 2.53), craie,
-            relief=0.0015)
+    K.texte("Sous_titre", "Découvertes scientifiques  ·  2012 → 2041", 0.16, (0, yt, 2.74), craie, relief=0.0015)
+    K.texte("Fiction", "Jusqu'en 2026 : faits réels.  Après 2026 : découvertes imaginées.", 0.115, (0, yt, 2.53),
+            craie, relief=0.0015)
     yl = YF - 0.025 - 0.0045 - 0.0015
-    K.boite("Frise_trait", (4.2, 0.003, 0.012), (0, yl, 2.27), craie, col="Textes")
-    noms = ("L'Implant\nPolyglotte", "La Photosynthèse\nArtificielle", "Le Vaccin\nUniversel",
-            "L'Implant\nde Mémoire")
-    for i, (oe, nm) in enumerate(zip(OEUVRES, noms)):
-        x = -1.8 + 1.2 * i
-        K.cylindre(f"Frise_point_{i}", (x, yl + 0.0015, 2.27), (x, yl - 0.0015, 2.27), 0.03, craie, n=20,
-                   col="Textes")
-        K.texte(f"Frise_annee_{i}", str(oe["annee"]), 0.20, (x, yt, 2.06), craie, relief=0.0015)
-        ob = K.texte(f"Frise_nom_{i}", nm, 0.088, (x, yt, 1.92), craie, relief=0.0015)
-        ob.data.align_y = "TOP"
+    K.boite("Frise_trait", (4.4, 0.003, 0.012), (0, yl, 2.27), craie, col="Textes")
+    pas = 4.2 / (len(TOUTES) - 1)
+    for i, oe in enumerate(TOUTES):
+        x = -2.1 + pas * i
+        if oe.get("reel"):
+            K.cylindre(f"Frise_point_{i}", (x, yl + 0.0015, 2.27), (x, yl - 0.0015, 2.27), 0.034, craie, n=20,
+                       col="Textes")
+        else:
+            cercle = [(x + 0.034 * math.cos(2 * math.pi * k / 20), yl - 0.001, 2.27 + 0.034 * math.sin(2 * math.pi * k / 20))
+                      for k in range(20)]
+            K.tube(f"Frise_point_{i}", cercle, 0.0045, craie, col="Textes", cyclique=True)
+        K.texte(f"Frise_annee_{i}", str(oe["annee"]), 0.17, (x, yt, 2.06), craie, relief=0.0015)
+    K.cylindre("Legende_plein", (-1.05, yl + 0.0015, 1.78), (-1.05, yl - 0.0015, 1.78), 0.026, craie, n=20,
+               col="Textes")
+    K.texte("Legende_reel", "fait réel", 0.09, (-0.97, yt, 1.75), craie, align="LEFT", relief=0.0015)
+    K.tube("Legende_cercle", [(0.35 + 0.026 * math.cos(2 * math.pi * k / 20), yl - 0.001, 1.78 + 0.026 * math.sin(2 * math.pi * k / 20))
+                              for k in range(20)], 0.004, craie, col="Textes", cyclique=True)
+    K.texte("Legende_imagine", "découverte imaginée", 0.09, (0.43, yt, 1.75), craie, align="LEFT", relief=0.0015)
     # croquis a la craie : cycle du benzene a gauche, atome a droite
     yc = YF - 0.025 - 0.0045 - 0.004
 
@@ -485,29 +539,112 @@ def etape_tableau():
     K.cylindre("Croquis_noyau", (cx, yl + 0.0015, cz), (cx, yl - 0.0035, cz), 0.03, craie, n=20, col="Textes")
 
 
-def etape_panneau_reel():
-    """Panneau du mur gauche : quatre vraies decouvertes, pour situer les fictions."""
-    m = ETAT["m"]
-    x = -XM + 0.03
-    yc, zc = 0.7, 2.12
-    K.boite("Reel_panneau", (0.04, 3.6, 1.50), (x, yc, zc), m["cartel"], 0.008)
-    K.boite("Reel_cadre", (0.03, 3.68, 1.58), (x - 0.012, yc, zc), m["bois"], 0.008)
-    rot = (math.pi / 2, 0, math.pi / 2)
-    X = x + 0.0245
-    K.texte("Reel_titre", "De vraies découvertes", 0.155, (X, yc - 1.68, zc + 0.55), m["encre"], rot=rot,
-            align="LEFT")
-    K.boite("Reel_trait", (0.004, 3.3, 0.012), (x + 0.022, yc, zc + 0.42), m["bandeau"])
-    lignes = ("1779  ·  Jan Ingenhousz montre que les plantes, à la lumière,\n"
-              "          rejettent de l'oxygène.\n"
-              "1796  ·  Edward Jenner protège un enfant de la variole :\n"
-              "          c'est le premier vaccin.\n"
-              "1885  ·  Louis Pasteur vaccine contre la rage le jeune\n"
-              "          Joseph Meister, mordu par un chien enragé.\n"
-              "1953  ·  La structure en double hélice de l'ADN est décrite,\n"
-              "          grâce notamment aux clichés de Rosalind Franklin.")
-    ob = K.texte("Reel_texte", lignes, 0.098, (X, yc - 1.68, zc + 0.32), m["encre"], rot=rot, align="LEFT",
-                 interligne=1.25)
-    ob.data.align_y = "TOP"
+def _crispr(nom, m, o):
+    """Double helice d'ADN couchee, coupee au milieu par une paire de ciseaux d'acier."""
+    objs = []
+    zc, r, pas = 0.40, 0.075, 0.30
+    couleurs = (o["rouge"], o["jaune"], o["bleu"], o["virus_vert"])
+    for brin, phase in (("a", 0.0), ("b", math.pi)):
+        for cote, (t0, t1) in (("g", (-0.42, -0.05)), ("d", (0.05, 0.42))):
+            pts = []
+            for k in range(41):
+                x = t0 + (t1 - t0) * k / 40
+                a = 2 * math.pi * x / pas + phase
+                pts.append((x, r * math.sin(a), zc + r * math.cos(a)))
+            objs.append(K.tube(f"{nom}_brin_{brin}{cote}", pts, 0.012, o["blanc"], col="Oeuvres"))
+    k = 0
+    x = -0.40
+    while x < 0.41:
+        if abs(x) > 0.07:
+            a = 2 * math.pi * x / pas
+            p = Vector((x, r * math.sin(a), zc + r * math.cos(a)))
+            q = Vector((x, -r * math.sin(a), zc - r * math.cos(a)))
+            mil = (p + q) / 2
+            objs.append(K.cylindre(f"{nom}_barreau{k}a", p, mil, 0.008, couleurs[k % 4], n=8, col="Oeuvres"))
+            objs.append(K.cylindre(f"{nom}_barreau{k}b", mil, q, 0.008, couleurs[(k + 2) % 4], n=8, col="Oeuvres"))
+            k += 1
+        x += 0.05
+    # ciseaux ouverts autour de la coupure : pivot sous l'helice, lames vers le haut
+    yv, zp = -0.13, zc - 0.17
+    for s, a in (("a", math.radians(20)), ("b", math.radians(-20))):
+        d = Vector((math.sin(a), 0, math.cos(a)))
+        piv = Vector((0, yv, zp))
+        lame = K.boite(f"{nom}_lame_{s}", (0.024, 0.006, 0.30), (0, 0, 0), o["inox"], 0.002, col="Oeuvres")
+        lame.matrix_world = Matrix.Translation(piv) @ Matrix.Rotation(a, 4, "Y") @ Matrix.Translation((0, 0, 0.15))
+        objs.append(lame)
+        objs.append(K.cylindre(f"{nom}_branche_{s}", piv, piv - d * 0.085, 0.008, o["inox"], n=8, col="Oeuvres"))
+        cen = piv - d * 0.13
+        anneau = [(cen.x + 0.045 * math.cos(2 * math.pi * k / 20), yv, cen.z + 0.045 * math.sin(2 * math.pi * k / 20))
+                  for k in range(20)]
+        objs.append(K.tube(f"{nom}_anneau_{s}", anneau, 0.009, o["bleu"], col="Oeuvres", cyclique=True))
+    objs.append(K.cylindre(f"{nom}_pivot", (0, yv - 0.012, zp), (0, yv + 0.012, zp), 0.013, o["or"], n=12,
+                           col="Oeuvres"))
+    for s in (-1, 1):
+        objs.append(K.cylindre(f"{nom}_support{s}", (s * 0.3, 0, 0.0), (s * 0.3, 0, zc - r - 0.01), 0.008, m["laiton"],
+                               n=10, col="Oeuvres"))
+    return objs
+
+
+def _trou_noir(nom, m, o):
+    """L'image du trou noir de M87 : anneau orange, plus brillant en bas, autour d'une ombre noire."""
+    objs = []
+    zc, y = 0.47, 0.06
+    objs.append(K.boite(nom + "_cadre", (0.70, 0.03, 0.70), (0, y + 0.01, zc), m["bois"], 0.006, col="Oeuvres"))
+    objs.append(K.boite(nom + "_ciel", (0.62, 0.012, 0.62), (0, y - 0.01, zc), o["noir"], col="Oeuvres"))
+    n = 48
+    for nom_a, rr, ep, mat in (("halo", 0.158, 0.034, o["halo"]), ("anneau", 0.15, 0.014, o["anneau"])):
+        pts = [(rr * math.cos(2 * math.pi * k / n), y - 0.03, zc + rr * math.sin(2 * math.pi * k / n)) for k in range(n)]
+        objs.append(K.tube(f"{nom}_{nom_a}", pts, ep, mat, col="Oeuvres", cyclique=True))
+    arc = [(0.152 * math.cos(math.radians(a)), y - 0.045, zc + 0.152 * math.sin(math.radians(a)))
+           for a in range(200, 341, 7)]
+    objs.append(K.tube(nom + "_croissant", arc, 0.02, o["eclat"], col="Oeuvres"))
+    objs.append(K.cylindre(nom + "_ombre", (0, y - 0.02, zc), (0, y - 0.06, zc), 0.122, o["noir"], n=40,
+                           col="Oeuvres"))
+    objs.append(K.boite(nom + "_chevalet", (0.5, 0.06, 0.04), (0, y - 0.05, 0.11), m["bois"], 0.006, col="Oeuvres"))
+    return objs
+
+
+def _arn(nom, m, o):
+    """Trois flacons sur un portoir et, au-dessus, un brin unique d'ARN aux bases colorees."""
+    objs = []
+    objs.append(K.boite(nom + "_portoir", (0.56, 0.16, 0.05), (0, -0.02, 0.025), m["bois"], 0.008, col="Oeuvres"))
+    for i, x in enumerate((-0.18, 0.0, 0.18)):
+        objs.append(W.tour(f"{nom}_flacon{i}", [(0, 0), (0.04, 0), (0.04, 0.13), (0.022, 0.15), (0.022, 0.17), (0, 0.17)],
+                           o["verre"], 24, (x, -0.02, 0.05)))
+        objs.append(W.tour(f"{nom}_dose{i}", [(0, 0.004), (0.034, 0.004), (0.034, 0.08), (0, 0.082)],
+                           o["dose"], 20, (x, -0.02, 0.05)))
+        objs.append(W.tour(f"{nom}_capsule{i}", [(0, 0.165), (0.027, 0.165), (0.027, 0.2), (0, 0.2)],
+                           o["embout"], 20, (x, -0.02, 0.05)))
+    pts = [(-0.42 + 0.84 * k / 60, -0.05, 0.62 + 0.07 * math.sin(2 * math.pi * k / 20)) for k in range(61)]
+    objs.append(K.tube(nom + "_brin", pts, 0.011, o["blanc"], col="Oeuvres"))
+    couleurs = (o["rouge"], o["jaune"], o["bleu"], o["virus_vert"])
+    for k in range(2, 59, 3):
+        x, y, z = pts[k]
+        objs.append(K.cylindre(f"{nom}_base{k}", (x, y, z), (x, y, z - 0.07), 0.009, couleurs[(k * 7) % 4], n=8,
+                               col="Oeuvres"))
+    for s in (-1, 1):
+        objs.append(K.cylindre(f"{nom}_tige{s}", (s * 0.40, -0.05, 0.25), (s * 0.40, -0.05, pts[0][2] - 0.01), 0.006,
+                               m["laiton"], n=10, col="Oeuvres"))
+    return objs
+
+
+CONSTRUIRE_REELLE = {"crispr_cas9": _crispr, "image_trou_noir": _trou_noir, "vaccin_arn_messager": _arn}
+
+
+def etape_reelles():
+    """Mur gauche : trois vitrines murales (faits reels 2012-2020), chacune avec son cartel « FAIT REEL »."""
+    m, o = ETAT["m"], ETAT["o"]
+    for oe in REELLES:
+        c = oe["court"]
+        objs, inter, col = C.vitrine_murale("Vitrine_" + c, SPEC, oe["mur"], oe["u"], m, o["vitre"], m["panneau"],
+                                            m["lisere"])
+        objs += C.dans(CONSTRUIRE_REELLE[c]("Reel_" + c, m, o), inter)
+        ETAT["g"][c] = objs
+        oe["vitrine_col"] = col
+        oe["pos"] = tuple(inter.translation[:2])
+        _, pos = C.cartel_mural("Cartel_" + c, SPEC, oe["mur"], oe["u"] + DECALAGE_CARTEL, str(oe["annee"]),
+                                oe["titre"], oe["cartel"], m)
+        oe["cartel_pos"] = tuple(pos[:2])
 
 
 def bibliotheque(nom, x0, largeur=1.6, prof=0.38, haut=2.4, graine=1):
@@ -555,12 +692,90 @@ def bibliotheque(nom, x0, largeur=1.6, prof=0.38, haut=2.4, graine=1):
                 x += rnd.uniform(0.05, 0.12)
 
 
+def tableau_periodique(x_mur, yc, m):
+    """Grand tableau periodique du mur droit : cases colorees par famille, sur un panneau de noyer."""
+    familles = {"alcalin": (214, 92, 70), "alcalino": (226, 160, 70), "transition": (206, 190, 120),
+                "pauvre": (140, 170, 150), "metalloide": (120, 170, 190), "non_metal": (110, 190, 140),
+                "halogene": (200, 210, 100), "rare": (150, 140, 200), "lanthane": (210, 150, 190),
+                "actinide": (190, 130, 160)}
+    mats = {k: W.mat_web("Case_" + k, W.lin(c), 0.5) for k, c in familles.items()}
+    # (ligne, colonne, famille) ; lanthanides et actinides sur deux lignes a part
+    cases = [(0, 0, "non_metal"), (0, 17, "rare")]
+    for li in (1, 2):
+        cases += [(li, 0, "alcalin"), (li, 1, "alcalino")]
+        cases += [(li, c, "metalloide" if (li, c) in ((1, 12), (2, 13)) else "pauvre" if (li, c) == (2, 12)
+                   else "non_metal") for c in range(12, 16)]
+        cases += [(li, 16, "halogene"), (li, 17, "rare")]
+    for li in (3, 4, 5, 6):
+        cases += [(li, 0, "alcalin"), (li, 1, "alcalino")]
+        cases += [(li, c, "transition") for c in range(2, 12)]
+        cases += [(li, c, "pauvre" if c < 13 + (li - 3) // 2 else "metalloide") for c in range(12, 16)]
+        cases += [(li, 16, "halogene"), (li, 17, "rare")]
+    cases += [(8, c, "lanthane") for c in range(2, 17)] + [(9, c, "actinide") for c in range(2, 17)]
+    pas, cote = 0.205, 0.18
+    larg, haut = 18 * pas + 0.3, 10 * pas + 0.55
+    zc = 2.55
+    x = x_mur - 0.03
+    rot = (math.pi / 2, 0, -math.pi / 2)
+    K.boite("Periodique_panneau", (0.04, larg, haut), (x, yc, zc), m["bois"], 0.01, col="Mobilier")
+    K.texte("Periodique_titre", "Tableau périodique des éléments", 0.13, (x - 0.025, yc, zc + haut / 2 - 0.2),
+            m["texte_laiton"], rot=rot, relief=0.004, col="Mobilier")
+    y0 = yc + 8.5 * pas                  # le mur droit se lit de +Y (gauche du lecteur) vers -Y
+    z0 = zc + haut / 2 - 0.45
+    for i, (li, c, f) in enumerate(cases):
+        K.boite(f"Periodique_case{i}", (0.02, cote, cote), (x - 0.03, y0 - c * pas, z0 - li * pas), mats[f], 0.004,
+                col="Mobilier")
+
+
+PENDULE = (0.0, -5.4)
+
+
+def pendule_foucault(m):
+    """Pendule de Foucault de la zone d'entree : fil depuis le plafond, boule de laiton, cadran a garde-corps."""
+    o = ETAT["o"]
+    px, py = PENDULE
+    rc = 1.05
+    W.tour("Pendule_cadran", [(0, 0), (rc, 0), (rc, 0.06), (rc - 0.04, 0.08), (0, 0.08)], m["bois"], 64, (px, py, 0),
+           col="Mobilier")
+    W.tour("Pendule_sable", [(0, 0.079), (rc - 0.08, 0.079), (rc - 0.08, 0.09), (0, 0.092)], o["craie_sol"], 64,
+           (px, py, 0), col="Mobilier")
+    for k in range(24):
+        a = 2 * math.pi * k / 24
+        c, s_ = math.cos(a), math.sin(a)
+        K.boite(f"Pendule_graduation{k}", (0.16 if k % 6 == 0 else 0.08, 0.012, 0.004),
+                (px + (rc - 0.17) * c, py + (rc - 0.17) * s_, 0.094), m["laiton"], rot=(0, 0, a), col="Mobilier")
+    for k in range(8):
+        a = 2 * math.pi * k / 8
+        K.cylindre(f"Pendule_poteau{k}", (px + (rc + 0.12) * math.cos(a), py + (rc + 0.12) * math.sin(a), 0),
+                   (px + (rc + 0.12) * math.cos(a), py + (rc + 0.12) * math.sin(a), 0.9), 0.02, m["laiton"], n=12,
+                   col="Mobilier")
+    rail = [(px + (rc + 0.12) * math.cos(2 * math.pi * k / 48), py + (rc + 0.12) * math.sin(2 * math.pi * k / 48), 0.9)
+            for k in range(48)]
+    K.tube("Pendule_rail", rail, 0.022, m["laiton"], col="Mobilier", cyclique=True)
+    bx, by, bz = px + 0.35, py + 0.12, 0.42           # boule saisie en bout de course
+    K.cylindre("Pendule_fil", (px, py, H - 0.05), (bx, by, bz + 0.16), 0.003, m["metal"], n=6, col="Mobilier")
+    K.cylindre("Pendule_attache", (px, py, H - 0.02), (px, py, H - 0.12), 0.05, m["laiton"], n=16, col="Mobilier")
+    W.tour("Pendule_boule", [(0, -0.16), (0.07, -0.13), (0.15, -0.02), (0.15, 0.02), (0.09, 0.12), (0.025, 0.16),
+                             (0, 0.17)], m["laiton"], 40, (bx, by, bz), col="Mobilier")
+    K.cylindre("Pendule_pointe", (bx, by, bz - 0.16), (bx, by, bz - 0.24), 0.012, m["laiton"], r2=0.001, n=12,
+               col="Mobilier")
+    W.cartel("Cartel_pendule", (px + 1.9, py - 0.4, 0), math.radians(-30), "1851",
+             "Le pendule de Foucault",
+             "Léon Foucault montre au Panthéon de Paris que la Terre tourne : le plan d'oscillation du pendule "
+             "semble pivoter au fil des heures. Les savants fous ont toujours aimé les preuves simples.",
+             m, largeur=1.2, haut=0.8, inclinaison=math.radians(35), h_centre=0.56, taille_corps=0.052, car=40,
+             mention="FAIT RÉEL")
+
+
 def etape_decor():
     m = ETAT["m"]
-    bibliotheque("Biblio_gauche", -4.9, graine=3)
-    bibliotheque("Biblio_droite", 4.9, graine=8)
-    K.banc("Banc_gauche", (-XM + 0.55, -4.5, 0), math.radians(90), m)
-    K.banc("Banc_droit", (XM - 0.55, -4.5, 0), math.radians(-90), m)
+    bibliotheque("Biblio_gauche", -3.6, graine=3)
+    bibliotheque("Biblio_droite", 3.6, graine=8)
+    tableau_periodique(XM, 3.0, m)
+    pendule_foucault(m)
+    K.banc("Banc_gauche", (-XM + 0.55, -8.6, 0), math.radians(90), m)
+    K.banc("Banc_droit", (XM - 0.55, -8.6, 0), math.radians(-90), m)
+    K.banc("Banc_tableau", (0, 6.6, 0), math.radians(180), m)
     for oe in OEUVRES:
         x, y = oe["pos"]
         K.socle("Socle_" + oe["court"], SOCLE, (x, y, 0), m)
@@ -1065,7 +1280,7 @@ def etape_memoire():
 # ---------------------------------------------------------------- groupes, collisions, depart
 
 def etape_web():
-    for oe in OEUVRES:
+    for oe in TOUTES:
         x, y = oe["pos"]
         W.grouper(oe["id"], (x, y, 0), ETAT["g"][oe["court"]])
         objs = [ob for ob in bpy.data.objects if ob.name.startswith("Cartel_" + oe["court"])]
@@ -1074,25 +1289,24 @@ def etape_web():
     d = bpy.data.objects.new("depart_visiteur", None)
     d.empty_display_type = "SINGLE_ARROW"
     d.empty_display_size = 0.6
-    d.location = (0, -4.6, 0)
+    d.location = C.DEPART
     d["hauteur_yeux"] = 1.6
     K.lier(d, "Web")
-    for ob in list(bpy.data.objects):
-        if ob.type == "MESH" and (ob.name.startswith("Mur_") or ob.name.startswith("Sas_cote")
-                                  or ob.name.startswith("Sas_fond") or ob.name.startswith("Sas_bout")
-                                  or ob.name.startswith("Sas_retour")):
-            bb = [ob.matrix_world @ Vector(c) for c in ob.bound_box]
-            lo = Vector([min(v[i] for v in bb) for i in range(3)])
-            hi = Vector([max(v[i] for v in bb) for i in range(3)])
-            W.collision("col_" + ob.name.lower(), (lo + hi) / 2, hi - lo)
+    C.collisions_murs()
+    for oe in REELLES:
+        centre, taille = oe["vitrine_col"]
+        W.collision("col_vitrine_" + oe["court"], centre, taille)
     for i, oe in enumerate(OEUVRES):
         x, y = oe["pos"]
         W.collision("col_socle_" + oe["court"], (x, y, SOCLE[2] / 2), SOCLE)
         cxp, cyp = oe["cartel_pos"]
         W.collision(f"col_cartel_{i + 1}", (cxp, cyp + 0.05, 0.44), (1.56, 0.86, 0.88))
     for nom, x in (("gauche", -XM + 0.55), ("droit", XM - 0.55)):
-        W.collision("col_banc_" + nom, (x, -4.5, 0.45), (0.65, 1.85, 0.9))
-    for nom, x in (("gauche", -4.9), ("droite", 4.9)):
+        W.collision("col_banc_" + nom, (x, -8.6, 0.45), (0.65, 1.85, 0.9))
+    W.collision("col_banc_tableau", (0, 6.6, 0.45), (1.85, 0.65, 0.9))
+    W.collision("col_pendule", (PENDULE[0], PENDULE[1], 0.45), (2.4, 2.4, 0.9))
+    W.collision("col_cartel_pendule", (PENDULE[0] + 1.9, PENDULE[1] - 0.4, 0.44), (1.1, 1.1, 0.88))
+    for nom, x in (("gauche", -3.6), ("droite", 3.6)):
         W.collision("col_biblio_" + nom, (x, YF - 0.035 - 0.2, 1.2), (1.64, 0.42, 2.4))
     W.collision("col_sol", (0, 0, -0.05), (SPEC.largeur, SPEC.profondeur, 0.1))
 
@@ -1107,23 +1321,27 @@ def etape_lumieres():
         return K.projecteur("L_" + nom, pos, cible, w, angle, coul, flou, rayon, m, H)
 
     hz = H - 0.40
-    spot("Cle_implant_polyglotte", (-1.54, YAV - 1.7, hz), (XG, YAV + 0.05, 1.15), 380, 30, neutre, 0.55)
-    spot("Cle_photosynthese_artificielle", (-1.54, YAR - 1.9, hz), (XG, YAR, 1.75), 460, 38, neutre, 0.55)
-    spot("Cle_vaccin_universel", (1.54, YAR - 1.8, hz), (XD, YAR, ZS + 0.35), 360, 32, neutre, 0.55)
-    spot("Cle_implant_memoire", (1.54, YAV - 1.7, hz), (XD, YAV + 0.05, ZS + 0.4), 360, 30, neutre, 0.55)
+    spot("Cle_implant_polyglotte", (-1.6, YAV - 1.7, hz), (XG, YAV + 0.05, 1.15), 380, 30, neutre, 0.55)
+    spot("Cle_photosynthese_artificielle", (-1.6, YAR - 1.9, hz), (XG, YAR, 1.75), 460, 38, neutre, 0.55)
+    spot("Cle_vaccin_universel", (1.6, YAR - 1.8, hz), (XD, YAR, ZS + 0.35), 360, 32, neutre, 0.55)
+    spot("Cle_implant_memoire", (1.6, YAV - 1.7, hz), (XD, YAV + 0.05, ZS + 0.4), 360, 30, neutre, 0.55)
     for x, y, nom in ((XG, YAV, "implant_polyglotte"), (XG, YAR, "photosynthese_artificielle"),
                       (XD, YAR, "vaccin_universel"), (XD, YAV, "implant_memoire")):
-        sx = -3.94 if x < 0 else 3.94
+        sx = -SX if x < 0 else SX
         spot("Contre_" + nom, (sx, y + 2.0, hz), (x, y, ZS + 0.4), 200, 36, chaud, 0.7)
     for i, oe in enumerate(OEUVRES):
         x, y = oe["cartel_pos"]
-        sx = -3.94 if x < 0 else 3.94
+        sx = -SX if x < 0 else SX
         spot(f"Cartel_{i + 1}", (sx, y - 1.4, hz), (x, y, 0.58), 150, 26, neutre, 0.7)
     for s in (-1, 1):
         spot(f"Tableau_{'g' if s < 0 else 'd'}", (s * 1.54, YF - 2.2, hz), (s * 1.3, YF, 2.4), 260, 68, chaud, 0.9)
-        spot(f"Biblio_{'g' if s < 0 else 'd'}", (s * 3.94, YF - 2.2, hz), (s * 4.9, YF, 1.3), 200, 50, chaud, 0.85)
-    spot("Panneau_reel", (-3.94, 0.7, hz), (-XM, 0.7, 2.1), 260, 64, neutre, 0.9)
-    spot("Et_si", (3.94, 0.7, hz), (XM, 0.7, 2.4), 150, 50, chaud, 0.9)
+        spot(f"Biblio_{'g' if s < 0 else 'd'}", (s * 3.6, YF - 2.2, hz), (s * 3.6, YF, 1.3), 200, 50, chaud, 0.85)
+    for oe in REELLES:
+        u = oe["u"] + DECALAGE_CARTEL / 2
+        spot("Reel_" + oe["court"], (-SX, u, hz), (-XM, u, 1.45), 240, 56, neutre, 0.85)
+    spot("Pendule", (1.6, -7.2, hz), (PENDULE[0], PENDULE[1], 0.3), 300, 40, chaud, 0.7)
+    spot("Et_si", (SX, -6.0, hz), (XM, -6.0, 2.8), 150, 50, chaud, 0.9)
+    spot("Tableau_periodique", (SX, 3.0, hz), (XM, 3.0, 2.4), 260, 62, neutre, 0.9)
     li = bpy.data.lights.new("L_Soleil", "POINT")
     li.energy = 45
     li.color = (1.0, 0.80, 0.45)
@@ -1131,17 +1349,20 @@ def etape_lumieres():
     ob = bpy.data.objects.new("L_Soleil", li)
     ob.location = ETAT["soleil"]
     K.lier(ob, "Lumieres")
-    for i, yy in enumerate((-3.6, -1.2, 1.2, 3.6)):
+    for i, yy in enumerate((-7.5, -4.5, -1.5, 1.5, 4.5, 7.5)):
         K.lumiere_surface(f"L_Verriere_{i}", (0, yy, H - 0.06), (0, yy, 0), 170, 2.4, (0.95, 0.97, 1.0), 0.58)
 
 
 CAMERAS = {
-    "ensemble": ((0.0, -5.75, 2.15), (0.0, 1.0), 20.0, 1.95),
+    "ensemble": ((0.0, -9.6, 2.2), (0.0, 2.0), 20.0, 2.3),
     "piece_implant_polyglotte": ((XG + 1.9, YAV - 0.9, 1.62), (XG - 0.05, YAV + 0.15), 30.0, 1.45),
     "piece_photosynthese_artificielle": ((XG + 2.6, YAR - 0.9, 1.75), (XG - 0.05, YAR + 0.1), 24.0, 1.68),
     "piece_vaccin_universel": ((XD - 2.1, YAR - 0.55, 1.50), (XD + 0.05, YAR + 0.0), 32.0, 0.98),
     "piece_implant_memoire": ((XD - 2.0, YAV - 0.45, 1.50), (XD + 0.0, YAV + 0.05), 34.0, 1.02),
 }
+for _oe in REELLES:
+    _u = _oe["u"] + DECALAGE_CARTEL / 2
+    CAMERAS["piece_" + _oe["court"]] = ((-XM + 2.9, _u - 0.35, 1.55), (-XM, _u), 30.0, 1.45)
 
 
 def etape_cameras():
@@ -1157,7 +1378,7 @@ def etape_finitions():
     print("MATERIAUX non exportables :", fautes or "aucun", flush=True)
 
 
-ETAPES = [etape_materiaux, etape_architecture, etape_tableau, etape_panneau_reel, etape_decor, etape_implant,
+ETAPES = [etape_materiaux, etape_architecture, etape_tableau, etape_reelles, etape_decor, etape_implant,
           etape_photosynthese, etape_vaccin, etape_memoire, etape_web, etape_lumieres, etape_cameras,
           etape_finitions]
 
@@ -1165,6 +1386,17 @@ ETAPES = [etape_materiaux, etape_architecture, etape_tableau, etape_panneau_reel
 # ---------------------------------------------------------------- json
 
 ALT = {
+    "oeuvre_crispr_cas9": (
+        "Dans une vitrine murale éclairée, une double hélice d'ADN blanche couchée, aux barreaux rouges, jaunes, "
+        "bleus et verts, est coupée en son milieu. Devant la coupure, une paire de ciseaux d'acier ouverte, aux "
+        "anneaux bleus, pointe ses lames vers le haut de part et d'autre du vide."),
+    "oeuvre_image_trou_noir": (
+        "Dans une vitrine murale, un cadre de bois posé sur un chevalet montre un carré noir. Au centre, une "
+        "ombre ronde est entourée d'un anneau orange lumineux, plus brillant et jaune dans sa partie basse."),
+    "oeuvre_vaccin_arn_messager": (
+        "Dans une vitrine murale, trois petits flacons de verre à capsule bleue sont alignés sur un portoir de "
+        "bois. Au-dessus flotte, tenu par deux tiges de laiton, un long brin blanc ondulé d'où pendent de "
+        "petites bases rouges, jaunes, bleues et vertes."),
     "oeuvre_implant_polyglotte": (
         "Sur un socle de noyer sombre, un grand buste blanc lisse aux traits simplifiés, posé sur un piédestal "
         "doré, regarde droit devant. Derrière son oreille gauche brille une petite puce dorée à cœur turquoise "
@@ -1192,15 +1424,7 @@ ALT = {
 
 
 def ecrire_json(tris, taille):
-    oeuvres = []
-    for oe in OEUVRES:
-        ob = bpy.data.objects[oe["id"]]
-        oeuvres.append({
-            "id": oe["id"], "noeud": oe["id"], "annee": oe["annee"], "titre": oe["titre"],
-            "mention": "Découverte imaginée", "fiction": True, "cartel": oe["cartel"],
-            "texte_alternatif": ALT[oe["id"]], "position": W.vers_gltf(ob.location),
-            "cartel_noeud": "cartel_" + oe["court"],
-        })
+    oeuvres = [C.oeuvre_json(oe, ALT[oe["id"]], W.vers_gltf) for oe in TOUTES]
     lumieres = []
     for ob in bpy.data.objects:
         if ob.type != "LIGHT" or ob.name.startswith("L_sas"):
@@ -1225,10 +1449,10 @@ def ecrire_json(tris, taille):
                     "cible": W.vers_gltf((x, 0.7, 0.9)), "angle": 1.25, "penombre": 0.5, "intensite": 75.0,
                     "ombre": True, "remplace": [f"L_Cle_{oe['court']}" for oe in OEUVRES if
                                                 (oe["pos"][0] < 0) == (x < 0)]})
-    web.append({"nom": "Verriere_avant", "type": "point", "couleur": "#f8fbff", "position": W.vers_gltf((0, -2.4, H - 0.5)),
-                "intensite": 22.0, "ombre": False, "remplace": ["L_Verriere_0", "L_Verriere_1"]})
-    web.append({"nom": "Verriere_arriere", "type": "point", "couleur": "#f8fbff", "position": W.vers_gltf((0, 2.4, H - 0.5)),
-                "intensite": 22.0, "ombre": False, "remplace": ["L_Verriere_2", "L_Verriere_3"]})
+    web.append({"nom": "Verriere_avant", "type": "point", "couleur": "#f8fbff", "position": W.vers_gltf((0, -4.5, H - 0.5)),
+                "intensite": 30.0, "ombre": False, "remplace": ["L_Verriere_0", "L_Verriere_1", "L_Verriere_2"]})
+    web.append({"nom": "Verriere_arriere", "type": "point", "couleur": "#f8fbff", "position": W.vers_gltf((0, 4.5, H - 0.5)),
+                "intensite": 30.0, "ombre": False, "remplace": ["L_Verriere_3", "L_Verriere_4", "L_Verriere_5"]})
     web.append({"nom": "Tableau_et_bibliotheques", "type": "spot", "couleur": "#ffe6c9",
                 "position": W.vers_gltf((0, YF - 3.0, hz)), "cible": W.vers_gltf((0, YF, 1.9)), "angle": 2.4,
                 "penombre": 0.8, "intensite": 60.0, "ombre": False,
@@ -1238,9 +1462,11 @@ def ecrire_json(tris, taille):
     d = bpy.data.objects["depart_visiteur"]
     donnees = {
         "salle": "Les Savants Fous",
-        "theme": "Découvertes scientifiques (toutes imaginées)",
-        "mention_fiction": "Toutes les découvertes de cette salle sont imaginées.",
+        "theme": "Découvertes scientifiques, de 2012 à 2041",
+        "mention_fiction": "Jusqu'en 2026 : faits réels, avec leur source. Après 2026 : découvertes imaginées.",
         "fichier": "savants_fous.glb",
+        "gabarit": C.GABARIT,
+        "entree": {"noeud": "entree_salle", "largeur": C.LARGEUR_ENTREE, "hauteur": C.HAUTEUR_ENTREE},
         "unites": "mètres, Y vers le haut (glTF)",
         "repere": "gltf",
         "triangles": tris, "taille_octets": taille,

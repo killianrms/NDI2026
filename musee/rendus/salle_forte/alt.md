@@ -11,3 +11,7 @@ Vitrine d'acier et de verre dont la vitre avant est percée d'un grand trou en �
 ## salle_forte/it1/piece_premier_passeport_martien.png
 
 Vitrine intacte traversée de faisceaux laser rouges. À l'intérieur, un grand passeport rouge brique fermé se tient debout sur un pupitre sombre incliné. Sa couverture porte en lettres d'or « Passeport », « Première base martienne », « Citoyenne de l'Humanité » et « N° 000001 », autour d'un disque orange cerclé d'un anneau doré et d'une fine orbite. À droite, un globe de Mars orangé repose sur un anneau doré.
+
+## salle_forte/it2/ensemble.png
+
+Salle forte sombre aux murs bleu ardoise et au sol de grandes dalles grises. Au fond, sur un mur de panneaux blindés, une grande porte ronde de chambre forte en acier barrée de lasers rouges, sous le titre « La Salle Forte », « Les œuvres les plus précieuses · 2009 → 2045 » et « Jusqu'en 2026 : faits réels. Après 2026 : œuvres imaginées. » ; de part et d'autre, deux hautes fenêtres à barreaux sur un ciel de nuit et les années « 2044 » et « 2045 » en rouge. À gauche, une vitrine à la vitre brisée, barrée d'un ruban jaune et noir ; à droite, une vitrine intacte entourée de lasers rouges abrite un passeport rouge et un globe de Mars. Un cartel incliné précède chaque socle.
