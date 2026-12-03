@@ -1,50 +1,52 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# Constitution du projet NDI2026, musée virtuel
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Accessibilité d'abord
+Chaque contenu de la visite 3D MUST être atteignable sans 3D, au clavier, avec un texte alternatif
+fidèle à ce qui est affiché. `prefers-reduced-motion` MUST être respecté. Raison : le sujet demande un
+musée ouvert et accessible à tous.
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+### II. La fiction est signalée
+Chaque découverte imaginée MUST porter la mention « Découverte imaginée ». Un fait présenté comme réel
+MUST être vérifié. Les marques réelles sont évitées.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### III. Le contrat des salles est stable
+Les noms de fichiers, de nœuds (`oeuvre_*`, `col_*`, `depart_visiteur`), le gabarit 12 x 12 m et le
+format JSON décrits dans `CLAUDE.md` MUST NOT changer sans modifier le site et les salles dans le même
+commit. Un fichier de salle absent MUST laisser le site fonctionner avec une salle provisoire.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### IV. Tout est régénérable
+`.blend`, `.glb`, `.json`, rendus et images du site MUST être produits par des scripts, jamais retouchés
+à la main.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### V. Qualité vérifiée
+`npm test` et `npm run build` MUST réussir avant un commit. Une salle Blender MUST être jugée par un
+vérificateur indépendant selon `musee/GRILLE.md` : 8/10 sur chaque critère, aucun défaut bloquant,
+3 itérations au maximum.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+### VI. Simple et livrable
+Entre deux solutions, la plus simple qui tient l'échéance du 4 décembre 2026 à 8 h 01 l'emporte.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+## Contraintes techniques
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+- Site statique : Vite et Three.js ; pas de dépendance lourde ni de service d'IA sans accord. Un serveur
+  minimal n'est admis que s'il est justifié dans le README (défi pair-à-pair).
+- Salles : Blender 5.3 ; au plus 6 lumières temps réel (2 avec ombres), `.glb` sous 12 Mo, textures
+  2048 px au plus ; assets CC0 crédités dans `musee/CREDITS.md`.
+- Aucune donnée personnelle collectée, aucun jeu d'argent réel.
+- Textes en français, sans le caractère tiret cadratin (U+2014).
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+## Méthode de travail
+
+- Les tâches sont suivies dans `specs/001-musee-virtuel/tasks.md` ; une personne par salle ou module.
+- Le kit `musee/kit/` est figé : un besoin propre à une salle va dans son script.
+- La mise en ligne et le dépôt du rendu demandent l'accord de l'équipe.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+Cette constitution prime sur les habitudes de chacun. Un amendement est proposé à l'équipe, appliqué
+dans un commit dédié, avec une version sémantique mise à jour. Chaque relecture vérifie les principes
+I à V.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: 2026-12-03 | **Last Amended**: 2026-12-03

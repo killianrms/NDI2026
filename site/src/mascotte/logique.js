@@ -67,7 +67,7 @@ export function conseiller(situation, c = {}) {
             action('enquete', 'Revoir le journal'));
     case '3d':
       return conseil(
-        `${c.tactile ? 'Utilisez les boutons pour marcher et glissez le doigt pour regarder.' : 'Marchez avec ZQSD ou WASD, tournez avec les flèches, examinez avec E.'} Les portes mènent aux salles voisines${c.tactile ? '' : ', et M ouvre la liste des salles'}.${c.anomalie ? ' Au fait, le registre de la salle contient une anomalie à vérifier.' : ''}`,
+        `${c.tactile ? 'Utilisez les boutons pour marcher et glissez le doigt pour regarder.' : 'Marchez avec ZQSD ou WASD, tournez avec les flèches, examinez avec E.'} Les salles donnent sur le hall central : on passe de l’une à l’autre en marchant${c.tactile ? '' : ', et M ouvre la liste des salles'}.${c.anomalie ? ' Au fait, le registre de la salle contient une anomalie à vérifier.' : ''}`,
         OEUVRE,
         ...(c.anomalie ? [ENQUETER] : []),
       );

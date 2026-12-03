@@ -1,7 +1,9 @@
 // Salle provisoire, utilisée tant que le fichier GLB d'une salle est absent. Elle suit les
-// mêmes conventions que les vrais fichiers (oeuvre_*, col_*, depart_visiteur, 12 m de côté).
+// mêmes conventions que les vrais fichiers (oeuvre_*, col_*, depart_visiteur, 12 m de côté,
+// ouverture et sas dans le mur droit).
 import * as THREE from 'three';
 import { FORMES, maille, mat } from './formes.js';
+import { COQUE } from './plan-monde.js';
 
 const LARGEUR = 12;
 const PROFONDEUR = 12;
@@ -40,24 +42,25 @@ export function construireSalleRemplacement(donnees) {
   salle.name = 'salle_remplacement';
   const mur = mat(palette.mur);
   const accent = mat(palette.accent, { emissive: palette.accent, emissiveIntensity: 0.5 });
-  const l = LARGEUR / 2;
   const p = PROFONDEUR / 2;
   salle.add(
     maille(new THREE.BoxGeometry(LARGEUR, 0.1, PROFONDEUR), mat(palette.sol), 0, -0.05, 0, 'sol'),
     maille(new THREE.BoxGeometry(LARGEUR, 0.1, PROFONDEUR), mat(palette.plafond), 0, HAUTEUR + 0.05, 0, 'plafond'),
   );
-  for (const [nom, lx, lz, x, z] of [
-    ['nord', LARGEUR, 0.2, 0, -p - 0.1],
-    ['sud', LARGEUR, 0.2, 0, p + 0.1],
-    ['ouest', 0.2, PROFONDEUR, -l - 0.1, 0],
-    ['est', 0.2, PROFONDEUR, l + 0.1, 0],
-  ]) {
-    const geometrie = new THREE.BoxGeometry(lx, HAUTEUR, lz);
+  for (const [nom, minX, minY, minZ, maxX, maxY, maxZ] of COQUE) {
+    const geometrie = new THREE.BoxGeometry(maxX - minX, maxY - minY, maxZ - minZ);
+    const place = [(minX + maxX) / 2, (minY + maxY) / 2, (minZ + maxZ) / 2];
     salle.add(
-      maille(geometrie, mur, x, HAUTEUR / 2, z, `mur_${nom}`),
-      maille(geometrie, mur, x, HAUTEUR / 2, z, `col_mur_${nom}`),
+      maille(geometrie, mur, ...place, nom),
+      maille(geometrie, mur, ...place, `col_${nom.toLowerCase()}`),
     );
   }
+  // Sol et plafond du sas.
+  salle.add(
+    maille(new THREE.BoxGeometry(1.9, 0.1, 4.6), mat(palette.sol), 7.25, -0.05, -5.4, 'Sas_sol'),
+    maille(new THREE.BoxGeometry(1.9, 0.3, 4.6), mat(palette.plafond), 7.25, 2.85, -5.4, 'Sas_plafond'),
+    maille(new THREE.BoxGeometry(0.03, 0.04, 4.2), accent, 8.18, 0.09, -5.55, 'Sas_lisere_fond'),
+  );
   salle.add(maille(new THREE.BoxGeometry(LARGEUR, 0.08, 0.04), accent, 0, 4.02, -p + 0.03));
 
   const titre = panneau([[donnees.nom, 'bold 62px'], ['Découvertes imaginées', 'italic 40px']], {

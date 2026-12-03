@@ -10,18 +10,42 @@ import { construireSalleRemplacement } from './salle-remplacement.js';
 const MARCHE = 0.25;
 const TETE = 1.75;
 
-export async function construireScene(donnees, glb) {
+// Rendu rapproché des images Blender : courbe AgX, puis plus de contraste et de saturation.
+// Un seul réglage pour tout le monde : changer de courbe recompilerait tous les shaders.
+THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars_fragment.replace(
+  'vec3 CustomToneMapping( vec3 color ) { return color; }',
+  `vec3 CustomToneMapping( vec3 color ) {
+    vec3 c = max( AgXToneMapping( color ), vec3( 0.0 ) );
+    c = 0.18 * pow( c / 0.18, vec3( 1.14 ) );
+    float gris = dot( c, vec3( 0.2126, 0.7152, 0.0722 ) );
+    return clamp( mix( vec3( gris ), c, 1.3 ), 0.0, 1.0 );
+  }`,
+);
+
+/**
+ * @param {object} [options]
+ * @param {THREE.Object3D} [options.parent] repère dans lequel poser la salle
+ * @param {(racine: THREE.Object3D) => void} [options.preparer] retouche avant analyse
+ */
+export async function construireScene(donnees, glb, { parent = null, preparer = () => {} } = {}) {
+  const poser = (racine) => {
+    preparer(racine);
+    parent?.add(racine);
+    parent?.updateMatrixWorld(true);
+    return analyser(racine, donnees, parent);
+  };
   if (glb) {
     try {
       const gltf = await new GLTFLoader().parseAsync(glb, '');
-      const analyse = analyser(gltf.scene, donnees);
+      const analyse = poser(gltf.scene);
       if (analyse.oeuvres.length > 0) return { ...analyse, remplacement: false };
+      gltf.scene.removeFromParent();
       console.warn('GLB sans aucune œuvre reconnue : salle de remplacement utilisée.');
     } catch (erreur) {
       console.warn('GLB illisible : salle de remplacement utilisée.', erreur);
     }
   }
-  return { ...analyser(construireSalleRemplacement(donnees), donnees), remplacement: true };
+  return { ...poser(construireSalleRemplacement(donnees)), remplacement: true };
 }
 
 function empreinte(maille) {
@@ -40,7 +64,10 @@ function empreinte(maille) {
   };
 }
 
-function analyser(racine, donnees) {
+function analyser(racine, donnees, parent) {
+  // Les positions du JSON sont données dans le repère de la salle.
+  const versMonde = (v) => (parent ? parent.localToWorld(v) : v);
+  const versSalle = (v) => (parent ? parent.worldToLocal(v) : v);
   racine.updateMatrixWorld(true);
   const cols = [];
   let departObjet = null;
@@ -96,14 +123,18 @@ function analyser(racine, donnees) {
 
   let position;
   if (departObjet) position = departObjet.getWorldPosition(new THREE.Vector3());
-  else if (donnees.depart) position = new THREE.Vector3(...donnees.depart.position);
-  else position = new THREE.Vector3(centre.x, 0, centre.z + 4);
-  const cible = donnees.depart?.cible ? new THREE.Vector3(...donnees.depart.cible) : centre;
+  else if (donnees.depart) position = versMonde(new THREE.Vector3(...donnees.depart.position));
+  else {
+    const local = versSalle(centre.clone());
+    position = versMonde(new THREE.Vector3(local.x, 0, local.z + 4));
+  }
+  const cible = donnees.depart?.cible ? versMonde(new THREE.Vector3(...donnees.depart.cible)) : centre;
 
   return {
     racine,
     oeuvres,
     obstacles,
+    aDesCollisions: cols.length > 0,
     cliquables,
     limites,
     lumieresIncluses,
@@ -111,7 +142,7 @@ function analyser(racine, donnees) {
   };
 }
 
-/** Scène complète prête à rendre : ambiance, lumières, tone mapping et ombres. */
+/** Scène d'une salle seule (images de la visite guidée) : ambiance, lumières, tone mapping et ombres. */
 export function monterScene(renderer, analyse, donnees) {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x101014);
@@ -124,11 +155,8 @@ export function monterScene(renderer, analyse, donnees) {
   scene.environmentIntensity = 0.25;
   scene.add(analyse.racine);
   eclairer(scene, analyse, donnees);
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  if (!analyse.remplacement) {
-    if (donnees.rendu.agx) renderer.toneMapping = THREE.AgXToneMapping;
-    renderer.toneMappingExposure = donnees.rendu.exposition;
-  }
+  renderer.toneMapping = THREE.CustomToneMapping;
+  if (!analyse.remplacement) renderer.toneMappingExposure = donnees.rendu.exposition;
   if (scene.children.some((o) => o.isLight && o.castShadow)) {
     // Scène fixe : les ombres sont calculées une seule fois.
     renderer.shadowMap.enabled = true;
@@ -166,7 +194,7 @@ function eclairer(scene, analyse, donnees) {
   });
 }
 
-function creerLumiere({ genre, couleur, intensite, position, cible, portee, angle, penombre, ombre }) {
+export function creerLumiere({ genre, couleur, intensite, position, cible, portee, angle, penombre, ombre }) {
   if (genre === 'ambiante') return new THREE.AmbientLight(couleur, Math.min(intensite ?? 0.4, 2));
   if (genre === 'directionnelle') {
     const l = new THREE.DirectionalLight(couleur, Math.min(intensite ?? 1, 3));

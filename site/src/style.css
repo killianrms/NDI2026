@@ -45,6 +45,7 @@ a.carte:hover { border-color: var(--accent); }
 .reglage { display: flex; gap: 0.75rem; align-items: center; margin: 1.5rem 0; }
 .reglage input { width: 1.5rem; height: 1.5rem; flex: none; accent-color: var(--accent); }
 .oeuvre { background: var(--surface); border-radius: 0.75rem; padding: 0.5rem 1.25rem; margin: 1.25rem 0; }
+.fiche .mention, .carte-plan .mention { font-size: 1.05rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; background: #ffd166; color: #14151a; border: 2px solid #14151a; }
 .mention {
   display: inline-block; margin: 0.75rem 0 0; padding: 0.1rem 0.6rem;
   border: 2px solid var(--accent); border-radius: 99rem; color: var(--accent); font-weight: 700; font-size: 0.9rem;

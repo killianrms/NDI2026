@@ -1,4 +1,10 @@
-.claude
+.claude/*
+!.claude/skills/
+.claude/skills/*
+!.claude/skills/speckit-*/
 .idea
 
 site/node_modules
+__pycache__/
+musee/.rendu.lock
+*.blend1

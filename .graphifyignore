@@ -1,0 +1,16 @@
+# Graphe limite au code (AST, sans cout de modele)
+.claude/
+.idea/
+.specify/
+node_modules/
+site/dist/
+site/public/
+musee/assets/
+musee/rendus/
+*.md
+*.png
+*.jpg
+*.webp
+*.blend*
+*.glb
+package-lock.json
