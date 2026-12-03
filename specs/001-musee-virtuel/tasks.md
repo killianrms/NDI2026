@@ -53,6 +53,14 @@ Julian. L'équipe des défis garde les jeux, Hubert, le P2P et le cyber.
 - [x] T035 (Clément) Visite cinématique à caméra pilotée par le défilement et refonte de l'interface (`site/src/ui/`, `site/src/visite-guidee/`)
 - [ ] T036 (Clément, avec Julian pour les salles) Brancher la nef dans le site : `disposition.js` à 6 entrées, escalier `sol_*`, salles raccordées aux ouvertures de 4 m
 
+## IMPORTANT pour Julian (22 h 50) : nouveau gabarit des salles
+
+Lire `musee/carte/GABARIT-SALLES.md` avant de construire : salles de 15 x 20 x 6 m, entrée centrale de 4 m
+sans sas, fenêtres au fond, champ JSON `"gabarit": "nef-15x20"`, chaque salle unique et aussi détaillée que
+possible. Les salles Blender (T024 à T028) restent à Julian. Clément fait la nef, le dôme, les fenêtres,
+le branchement au site (T023 côté site, T036) et le personnage : ne pas modifier `site/` ni
+`musee/scripts/hall.py` sans en parler.
+
 ## Reprise sans les agents de Clément
 
 Si un lot « en cours » n'avance plus (limite d'usage), il est libre après accord avec Clément :
