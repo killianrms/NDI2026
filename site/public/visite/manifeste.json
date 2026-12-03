@@ -418,7 +418,7 @@
    }
   },
   "salle-forte": {
-   "signature": "0916ef1463449e7a",
+   "signature": "c62495e887aec17e",
    "ensemble": {
     "origine": "rendu",
     "sources": [
@@ -445,50 +445,52 @@
    },
    "oeuvres": {
     "oeuvre_lien_neuronal_1": {
-     "origine": "detail",
+     "origine": "rendu",
      "sources": [
       {
        "w": 640,
-       "src": "visite/salle-forte/ensemble-640.webp"
+       "src": "visite/salle-forte/oeuvre_lien_neuronal_1-640.webp"
       },
       {
        "w": 1280,
-       "src": "visite/salle-forte/ensemble-1280.webp"
+       "src": "visite/salle-forte/oeuvre_lien_neuronal_1-1280.webp"
       },
       {
        "w": 1920,
-       "src": "visite/salle-forte/ensemble-1920.webp"
+       "src": "visite/salle-forte/oeuvre_lien_neuronal_1-1920.webp"
       }
      ],
      "largeur": 1920,
      "hauteur": 1080,
      "foyer": [
-      0.25,
-      0.62
-     ]
+      0.5,
+      0.55
+     ],
+     "alt": "Vitrine d'acier et de verre dont la vitre avant est percée d'un grand trou en étoile, entouré de fissures blanches et barré d'un ruban jaune et noir en croix. À l'intérieur, un coussin de velours bleu nuit est vide : il garde le creux rond d'un disque et de cinq fins filaments. Derrière, une petite plaque noire gravée en or, « Avant le vol », dessine l'objet disparu. Des éclats de verre jonchent le fond de la vitrine et le rebord du socle, près de marqueurs jaunes numérotés. Une balise rouge allumée brille sur la vitrine ; à l'arrière-plan, la porte de chambre forte et ses lasers."
     },
     "oeuvre_premier_passeport_martien": {
-     "origine": "detail",
+     "origine": "rendu",
      "sources": [
       {
        "w": 640,
-       "src": "visite/salle-forte/ensemble-640.webp"
+       "src": "visite/salle-forte/oeuvre_premier_passeport_martien-640.webp"
       },
       {
        "w": 1280,
-       "src": "visite/salle-forte/ensemble-1280.webp"
+       "src": "visite/salle-forte/oeuvre_premier_passeport_martien-1280.webp"
       },
       {
        "w": 1920,
-       "src": "visite/salle-forte/ensemble-1920.webp"
+       "src": "visite/salle-forte/oeuvre_premier_passeport_martien-1920.webp"
       }
      ],
      "largeur": 1920,
      "hauteur": 1080,
      "foyer": [
-      0.75,
-      0.62
-     ]
+      0.5,
+      0.55
+     ],
+     "alt": "Vitrine intacte traversée de faisceaux laser rouges. À l'intérieur, un grand passeport rouge brique fermé se tient debout sur un pupitre sombre incliné. Sa couverture porte en lettres d'or « Passeport », « Première base martienne », « Citoyenne de l'Humanité » et « N° 000001 », autour d'un disque orange cerclé d'un anneau doré et d'une fine orbite. À droite, un globe de Mars orangé repose sur un anneau doré."
     }
    }
   }

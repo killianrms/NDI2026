@@ -8,6 +8,8 @@ import {
 export {
   APOTHEME, COQUE, COTE, DEPART_HALL, GABARIT, HAUTEUR_HALL, NOMBRE_COTES, PLACES, PLAN_HALL, placement, versMonde,
 };
+import { deplacer } from './collisions.js';
+
 export const HALL = 'hall';
 const MILIEU_SAS = (GABARIT.sas.minX + GABARIT.sas.maxX) / 2;
 
@@ -106,5 +108,17 @@ export function obstaclePlan({ x, z, angle, largeur, profondeur } = PLAN_HALL) {
     const u = (a * largeur) / 2;
     const v = (b * profondeur) / 2;
     return [x + c * u + s * v, z - s * u + c * v];
+  });
+}
+
+/** Peut-on franchir à pied les cinq seuils malgré ces obstacles ? Écarte un hall incompatible. */
+export function entreesLibres(obstacles) {
+  return PLACES.every((place) => {
+    for (let z = GABARIT.sortie - 0.6; z <= GABARIT.sortie + 0.6; z += 0.1) {
+      const p = versMonde(place, [MILIEU_SAS, z]);
+      const q = deplacer(p, [0, 0], obstacles);
+      if (Math.hypot(q[0] - p[0], q[1] - p[1]) > 1e-6) return false;
+    }
+    return true;
   });
 }

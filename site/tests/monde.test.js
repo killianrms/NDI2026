@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { deplacer } from '../src/trois/collisions.js';
 import {
-  APOTHEME, COQUE, DEPART_HALL, HALL, PLACES, entree, foyer, lieuDe, obstaclePlan, obstaclesGabarit, obstaclesHall,
+  APOTHEME, COQUE, DEPART_HALL, HALL, PLACES, entree, entreesLibres, foyer, lieuDe, obstaclePlan, obstaclesGabarit, obstaclesHall,
   salleVisible, versLocal, versMonde,
 } from '../src/trois/plan-monde.js';
 
@@ -116,4 +116,10 @@ test('l’intérieur d’une salle n’est visible du hall que dans l’axe de l
 
 test('les collisions de secours couvrent tous les murs du gabarit', () => {
   assert.equal(obstaclesGabarit(PLACES[0]).length, COQUE.filter((b) => b[2] < 1.75).length);
+});
+
+test('un hall modélisé qui ferme une entrée est écarté', () => {
+  assert.equal(entreesLibres(obstaclesHall()), true);
+  const [x, z] = entree(PLACES[1]);
+  assert.equal(entreesLibres([...obstaclesHall(), [[x - 1, z - 1], [x + 1, z - 1], [x + 1, z + 1], [x - 1, z + 1]]]), false);
 });

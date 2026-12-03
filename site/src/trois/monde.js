@@ -7,7 +7,7 @@ import { chargerDonnees, chargerGlb } from '../salles/chargeur.js';
 import { FICHIERS_HALL } from '../salles/disposition.js';
 import {
   APOTHEME, COTE, DEPART_HALL, GABARIT, HALL, HAUTEUR_HALL, PLACES, PLAN_HALL,
-  barriere, foyer, lieuDe, obstaclePlan, obstaclesGabarit, obstaclesHall, salleVisible, versLocal, versMonde,
+  barriere, entreesLibres, foyer, lieuDe, obstaclePlan, obstaclesGabarit, obstaclesHall, salleVisible, versLocal, versMonde,
 } from './plan-monde.js';
 import { panneau } from './salle-remplacement.js';
 import { collisionsDe, construireScene, creerLumiere } from './scene.js';
@@ -281,7 +281,7 @@ export function creerMonde({ renderer, salles, base }) {
   });
 
   const contact = new THREE.MeshBasicMaterial({
-    color: 0x000000, alphaMap: textureContact(), transparent: true, opacity: 0.5, depthWrite: false,
+    color: 0x000000, alphaMap: textureContact(), transparent: true, opacity: 0.6, depthWrite: false,
   });
   const dalleContact = new THREE.PlaneGeometry(1, 1);
 
@@ -309,7 +309,7 @@ export function creerMonde({ renderer, salles, base }) {
       if (Math.min(l, p) < 0.45 || Math.max(l, p) > 4) continue; // les murs font au plus 0,3 d'épaisseur
       const tache = new THREE.Mesh(dalleContact, contact);
       tache.rotation.x = -Math.PI / 2;
-      tache.scale.set(l * 1.45, p * 1.45, 1);
+      tache.scale.set(l * 1.8, p * 1.8, 1);
       tache.position.set((Math.max(...xs) + Math.min(...xs)) / 2, 0.006, (Math.max(...zs) + Math.min(...zs)) / 2);
       groupe.add(tache);
     }
@@ -326,8 +326,12 @@ export function creerMonde({ renderer, salles, base }) {
       console.warn('hall.glb illisible : hall de secours conservé.', erreur);
       return false;
     }
-    scene.add(racine);
     const { obstacles: cols, nombre } = collisionsDe(racine);
+    if (nombre && !entreesLibres(cols)) {
+      console.info('hall.glb écarté : ses collisions ferment des entrées de salles (voir README, disposition).');
+      return false;
+    }
+    scene.add(racine);
 
     const incluses = [];
     let departObjet = null;

@@ -140,6 +140,7 @@ Chaque entrée fait 1,9 m de large et 2,7 m de haut. Le seuil (0,3 m, vers la sa
 Copiés par `npm run salles`. Si `hall.glb` est présent et lisible, il remplace le sol, les murs et le plafond du hall de secours ; sinon celui-ci reste. Les salles, leurs positions et les enseignes des entrées ne changent pas.
 
 - Le GLB est exprimé dans le repère du musée ci-dessus (pas de déplacement à l'import).
+- Si ses `col_*` ferment l'un des cinq seuils, le site écarte tout le hall modélisé et garde le hall de secours (message dans la console).
 - Ne rien construire dans l'emprise des salles, au-delà du seuil de chaque entrée.
 - Prévoir la face des murs d'entrée 2 cm devant la ligne du seuil. Le site pose l'enseigne (2,5 x 0,83 m, centrée à 3,2 m) 4 cm devant cette ligne et l'encadrement lumineux de l'entrée 3 cm devant : laisser cette place libre.
 - `col_*` : collisions, une boîte par obstacle. Elles doivent fermer tout le tour de la place, jambages compris, sinon le visiteur peut sortir du musée. Sans aucun `col_*`, les murs invisibles du pentagone sont conservés.
