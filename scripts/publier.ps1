@@ -66,7 +66,7 @@ if ($fichiers.Count -gt 0) {
 # En mode partiel, des fichiers peuvent etre en cours d ecriture : on ne les remise pas.
 if ($Chemins) {
     git push
-    if ($LASTEXITCODE -ne 0) { Stop-Publication 'envoi refuse (travail des autres a recuperer) : le commit est garde en local' }
+    if ($LASTEXITCODE -ne 0) { Stop-Publication 'envoi echoue (reseau, ou travail des autres a recuperer) : le commit est garde en local, relance "git push"' }
     Write-Host 'Publie.' -ForegroundColor Green
     exit 0
 }
