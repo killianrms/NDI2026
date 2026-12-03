@@ -9,7 +9,7 @@ import { deplacer } from './collisions.js';
 import { REGLAGES, avancerCorps, creerCorps, obstaclesA } from './deplacement.js';
 import { creerMonde } from './monde.js';
 import { chargerPersonnage } from './personnage.js';
-import { HALL, PLACES, versLocal } from './plan-monde.js';
+import { HALL, PLACES, dansSalle, versLocal } from './plan-monde.js';
 import { QUALITES, creerRendu, mouvementReduit } from './rendu.js';
 import { MARCHE_MAX } from './sols.js';
 
@@ -79,7 +79,7 @@ export async function lancerVisite({
   }
   if (personnage) scene.add(personnage.racine);
 
-  const camera = new THREE.PerspectiveCamera(70, 1, 0.05, 200);
+  const camera = new THREE.PerspectiveCamera(70, 1, 0.05, 260);
   camera.rotation.order = 'YXZ';
   let fovBase = 70;
   let lacet; // orientation demandée
@@ -144,7 +144,7 @@ export async function lancerVisite({
       `${nom} en 3D. Se déplacer avec Z, Q, S, D ou les flèches, Maj pour courir, Espace pour sauter, V pour changer de vue, E pour examiner une œuvre, M pour la liste des salles. La visite cinématique propose le même contenu avec un parcours guidé.`,
     );
     const provisoire = lieu !== HALL && monde.salle(lieu)?.remplacement;
-    etat.textContent = provisoire ? 'Salle provisoire : formes simples en attendant le modèle définitif.' : '';
+    etat.textContent = provisoire ? 'Salle provisoire au nouveau gabarit, en attendant le modèle définitif.' : '';
   }
 
   const arret = new AbortController();
@@ -585,8 +585,7 @@ export async function lancerVisite({
             const angle = face + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * (Math.PI / 12);
             const px = c.x + Math.sin(angle) * distance;
             const pz = c.z + Math.cos(angle) * distance;
-            const [sx, sz] = versLocal(PLACES[lieu], [px, pz]);
-            if (Math.abs(sx) > 5.7 || Math.abs(sz) > 5.7) continue;
+            if (!dansSalle(versLocal(PLACES[lieu], [px, pz]), 0.3)) continue;
             const [lx, lz] = deplacer([px, pz], [0, 0], obstaclesA(monde.obstacles(), 0));
             if (Math.hypot(lx - px, lz - pz) > 0.01) continue;
             lacet = angle;

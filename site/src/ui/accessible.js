@@ -18,7 +18,7 @@ export function pageMenu(chrono, base) {
     { class: 'page large' },
     el('p', { class: 'surtitre' }, 'Les collections'),
     el('h1', { tabindex: '-1' }, 'Les salles du musée'),
-    el('p', { class: 'chapeau' }, `Le musée compte ${ouvertes.length} salles. Les découvertes exposées sont imaginées.`),
+    el('p', { class: 'chapeau' }, `Le musée compte ${ouvertes.length} salles. Chaque œuvre est marquée « Fait réel », avec sa source, ou « Découverte imaginée ».`),
     el('p', { class: 'boutons' },
       el('a', { class: 'bouton', href: '#/visite' }, 'Commencer la visite cinématique'),
       el('a', { class: 'bouton secondaire', href: '#/3d' }, 'Visite libre en 3D')),

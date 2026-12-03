@@ -22,10 +22,12 @@ const CLE = 'musee.qualite';
 // Réglage du système, ou bouton « Réduire les animations ».
 export const mouvementReduit = () => animationsReduites();
 
+/** Niveau demandé s'il existe vraiment (pas « toString » ni « constructor »), sinon « auto ». */
+export const qualiteValide = (v) => (typeof v === 'string' && Object.hasOwn(QUALITES, v) ? v : 'auto');
+
 export function preferenceQualite() {
   try {
-    const v = new URLSearchParams(location.search).get('qualite') ?? localStorage.getItem(CLE);
-    return v in QUALITES ? v : 'auto';
+    return qualiteValide(new URLSearchParams(location.search).get('qualite') ?? localStorage.getItem(CLE));
   } catch {
     return 'auto';
   }

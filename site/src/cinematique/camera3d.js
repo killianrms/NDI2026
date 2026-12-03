@@ -4,12 +4,12 @@ import * as THREE from 'three';
 import { trouverSalle } from '../salles/registre.js';
 import { cadrerOeuvre, tourner } from '../trois/cadrage.js';
 import { creerMonde } from '../trois/monde.js';
-import { HALL, PLACES, versLocal, versMonde } from '../trois/plan-monde.js';
+import { GABARIT, HALL, PLACES, versLocal, versMonde } from '../trois/plan-monde.js';
 import { QUALITES, creerRendu } from '../trois/rendu.js';
 import { preparerVol } from './trajet.js';
 
 const SALLES_PLACEES = PLACES.map((place) => trouverSalle(place.id));
-const LIMITE = 5.7;
+const borne = (n, m) => Math.max(-m, Math.min(m, n));
 
 export async function creerCamera3d({ conteneur, base, calme }) {
   const rendu = await creerRendu();
@@ -26,7 +26,7 @@ export async function creerCamera3d({ conteneur, base, calme }) {
     throw erreur;
   }
 
-  const camera = new THREE.PerspectiveCamera(45, 1, 0.05, 200);
+  const camera = new THREE.PerspectiveCamera(45, 1, 0.05, 260);
   canvas.setAttribute('aria-hidden', 'true'); // le contenu est porté par le texte
   conteneur.append(canvas);
 
@@ -54,7 +54,7 @@ export async function creerCamera3d({ conteneur, base, calme }) {
     const d = monde.departHall();
     return {
       position: [d.x, 2.3, d.z],
-      cible: [d.x - Math.sin(d.lacet) * 8, 1.9, d.z - Math.cos(d.lacet) * 8],
+      cible: [d.x - Math.sin(d.lacet) * 8, 2.3 + Math.tan(d.tangage) * 8, d.z - Math.cos(d.lacet) * 8],
       orbite: null,
     };
   }
@@ -62,8 +62,8 @@ export async function creerCamera3d({ conteneur, base, calme }) {
   function vueSalle(i) {
     const salle = monde.salle(i);
     const [cx, cz] = salle.depart.cible;
-    const [lx, lz] = versLocal(PLACES[i], salle.depart.position).map((n) => Math.max(-LIMITE, Math.min(LIMITE, n)));
-    const [px, pz] = versMonde(PLACES[i], [lx, lz]);
+    const [lx, lz] = versLocal(PLACES[i], salle.depart.position);
+    const [px, pz] = versMonde(PLACES[i], [borne(lx, GABARIT.demiLargeur - 0.3), borne(lz, GABARIT.demiProfondeur - 0.3)]);
     return { position: [px, 2.35, pz], cible: [cx, 1.2, cz], orbite: null };
   }
 

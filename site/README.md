@@ -106,12 +106,14 @@ src/enquete/                  détective de données : calcul et journal
 src/mascotte/                 Hubert : conseils, préférences, panneau, dessin
 src/trois/                    visite 3D, monde continu (plan-monde.js pur, monde.js), collisions, salle provisoire,
                               déplacement et sols (purs), personnage, rendu (WebGPU, repli WebGL 2)
-public/modeles/               personnage du visiteur (CC0)
+public/modeles/               personnages du visiteur (MIT, voir la licence jointe)
 src/ui/                       accueil, salles, visite cinématique, plan rapproché, enquête, écran de fin
 tests/                        tests node:test
 ```
 
-## Les cinq salles
+## Les salles
+
+> **Mise à jour (disposition `nef-6`, gabarit `nef-15x20`)** : six salles autour d'une nef rectangulaire, avec Le Casino du Futur. Le contrat à jour est dans `../CLAUDE.md`, `../musee/carte/GABARIT-SALLES.md` et `../musee/carte/DISPOSITION-NEF.md` ; les passages ci-dessous qui parlent du pentagone, des sas et du gabarit 12 x 12 m décrivent l'ancienne version.
 
 Les cinq salles se visitent en 3D et en visite cinématique : Les Savants Fous, Le Concours Lépine du Futur, Les Collectifs, Les Hasards Heureux et La Salle Forte. `#/3d` s'ouvre sur Les Hasards Heureux (`principale` dans le registre), `#/3d/<id>` dans la salle demandée, `#/3d/hall` dans le hall.
 
@@ -144,7 +146,12 @@ Un hall pentagonal, les cinq salles autour (la salle principale face au départ)
 
 ### Personnage : source et licence
 
-`public/modeles/visiteur.glb` : « Rogue » du **KayKit Character Pack : Adventurers 1.0** de Kay Lousberg (www.kaylousberg.com), licence **CC0 1.0** (domaine public), dépôt GitHub `KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0`, fichier `Characters/gltf/Rogue.glb`. Allégé pour le site (3,6 Mo vers 0,58 Mo) : seules les animations `Idle`, `Walking_A`, `Running_A`, `Jump_Start`, `Jump_Idle`, `Jump_Land` sont gardées et les accessoires (armes) retirés, sans autre modification.
+Deux visiteurs humains en civil, issus de la bibliothèque **Microsoft Rocketbox** (dépôt GitHub `microsoft/Microsoft-Rocketbox`), licence **MIT** (ce n'est pas du CC0 : la mention de droits et le texte de la licence, `public/modeles/LICENCE-Rocketbox.txt`, doivent accompagner les fichiers).
+
+- `public/modeles/visiteur.glb` (par défaut) : `Female_Adult_01`, chemisier rose et jean ;
+- `public/modeles/visiteur-2.glb` (`?visiteur=2` dans l'adresse) : `Male_Adult_08`, chemise bleue et pantalon sombre.
+
+Modifications : textures réduites (2048 px au plus, cartes spéculaires écartées), matériaux simplifiés, animations de la même bibliothèque (`idle_neutral_01`, `walk_fast_02`, `run_fast_01`) reportées sur le squelette et rendues sur place. La bibliothèque n'ayant pas de saut, `envol`, `air` et `reception` sont des poses composées pour le musée. Conversion faite avec Blender.
 
 ## Disposition du musée et hall modélisé
 

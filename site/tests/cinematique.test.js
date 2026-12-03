@@ -9,7 +9,7 @@ import { normaliserSalle } from '../src/salles/donnees.js';
 import { SALLES } from '../src/salles/registre.js';
 import { amortir, amortirSansTraverser } from '../src/trois/amorti.js';
 import { deplacer } from '../src/trois/collisions.js';
-import { HALL, PLACES, lieuDe, obstaclesGabarit, versLocal, versMonde } from '../src/trois/plan-monde.js';
+import { HALL, PLACES, lieuDe, obstaclesGabarit, obstaclesHall, versLocal, versMonde } from '../src/trois/plan-monde.js';
 
 const salles = SALLES.map((s) => normaliserSalle(s, null));
 
@@ -45,7 +45,7 @@ test('molette : un pas par geste, malgré l’inertie ; glissement et clavier', 
   assert.deepEqual([touche('PageDown'), touche('ArrowUp'), touche(' ', true), touche('Home'), touche('a')], [1, -1, -1, 'debut', 0]);
 });
 
-test('d’une salle à l’autre, la caméra passe par les sas sans toucher les murs', () => {
+test('d’une salle à l’autre, la caméra passe par les entrées et la nef sans toucher les murs', () => {
   const dans = (place) => {
     const [x, z] = versMonde(place, [0, 2]);
     return [x, 2, z];
@@ -54,7 +54,7 @@ test('d’une salle à l’autre, la caméra passe par les sas sans toucher les 
     for (const b of PLACES) {
       if (a === b) continue;
       const vol = preparerVol({ position: dans(a), cible: [0, 1, 0] }, { position: dans(b), cible: [0, 1, 0] });
-      const murs = [...obstaclesGabarit(a), ...obstaclesGabarit(b)];
+      const murs = [...obstaclesHall(), ...obstaclesGabarit(a), ...obstaclesGabarit(b)];
       for (let t = 0; t <= 1; t += 0.002) {
         const [x, , z] = vol.a(t).position;
         const [qx, qz] = deplacer([x, z], [0, 0], murs, { rayon: 0.08 });
@@ -81,10 +81,13 @@ test('amortissement indépendant de la fréquence d’images, jamais à travers 
 
 test('Hubert raconte la fiche sans rien perdre ni inventer', () => {
   const salle = salles.find((s) => s.id === 'hasards-heureux');
-  const oeuvre = salle.oeuvres[0];
+  const oeuvre = salle.oeuvres.find((o) => !o.reel);
   const lignes = repliques(oeuvre, { salle });
   assert.ok(lignes[0].includes(oeuvre.titre));
   assert.ok(lignes[1].includes(String(oeuvre.annee)) && lignes[1].includes('Découverte imaginée'));
+  const vrai = salle.oeuvres.find((o) => o.reel);
+  assert.ok(repliques(vrai, { salle })[1].includes('Fait réel') && repliques(vrai, { salle })[1].includes(vrai.source));
+  assert.ok(questions(vrai, { salle }).find((x) => x.id === 'vrai').reponse.startsWith('Oui'));
   for (const phrase of phrases(oeuvre.cartel)) assert.ok(lignes.includes(phrase));
   assert.deepEqual(phrases('Un. Deux ! Trois'), ['Un.', 'Deux !', 'Trois']);
   const q = questions(oeuvre, { salle, anomalie: true, suspecte: true });
@@ -96,7 +99,8 @@ test('Hubert raconte la fiche sans rien perdre ni inventer', () => {
 test('le hall modélisé n’est chargé que s’il déclare la disposition du site', () => {
   const lu = (json) => hallCompatible(normaliserSalle(FICHIERS_HALL, json));
   assert.equal(lu({ disposition: DISPOSITION }), true);
-  assert.equal(lu({ disposition: 'nef-6' }), false);
+  assert.equal(DISPOSITION, 'nef-6');
+  assert.equal(lu({ disposition: 'pentagone-5' }), false);
   assert.equal(lu({ lumieres: [] }), false);
   assert.equal(lu(null), false);
 });

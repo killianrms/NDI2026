@@ -1,28 +1,70 @@
 {
   "salle": "La Salle Forte",
-  "theme": "Les œuvres les plus précieuses, sous haute sécurité (toutes imaginées)",
-  "mention_fiction": "Toutes les œuvres de cette salle sont imaginées.",
+  "theme": "Les œuvres les plus précieuses, sous haute sécurité, de 2009 à 2045",
+  "mention_fiction": "Jusqu'en 2026 : faits réels, avec leur source. Après 2026 : œuvres imaginées.",
   "fichier": "salle_forte.glb",
+  "gabarit": "nef-15x20",
+  "entree": {
+    "noeud": "entree_salle",
+    "largeur": 4.0,
+    "hauteur": 3.4
+  },
   "unites": "mètres, Y vers le haut (glTF)",
   "repere": "gltf",
-  "triangles": 114687,
-  "taille_octets": 9193604,
+  "triangles": 130508,
+  "taille_octets": 10070428,
   "depart": {
     "noeud": "depart_visiteur",
     "position": [
       0.0,
       0.0,
-      4.6
+      8.0
     ],
     "cible": [
       0.0,
       1.2,
-      -1.0
+      -2.2
     ],
     "hauteur_yeux": 1.6,
     "regard": "vers -Z (fond de la salle : porte de coffre, titre et vitrines)"
   },
   "oeuvres": [
+    {
+      "id": "oeuvre_premier_bloc",
+      "noeud": "oeuvre_premier_bloc",
+      "annee": 2009,
+      "titre": "Le Premier Bloc de la Chaîne",
+      "mention": "Fait réel",
+      "fiction": false,
+      "reel": true,
+      "source": "S. Nakamoto, « Bitcoin: A Peer-to-Peer Electronic Cash System », 2008 ; bloc de genèse (bloc n° 0) horodaté du 3 janvier 2009",
+      "cartel": "Le 3 janvier 2009, une personne ou un groupe caché sous le nom de Satoshi Nakamoto crée le bloc n° 0 de la première chaîne de blocs, base d'une monnaie sans banque. Chaque bloc scelle le précédent par la cryptographie : en modifier un casse toute la chaîne.\nSource : bloc de genèse, 3 janvier 2009.",
+      "texte_alternatif": "Dans une vitrine murale, trois cubes de verre fumé à cœur vert lumineux montent en escalier, reliés par des maillons de chaîne dorés. Le premier, marqué « BLOC 0 », se dresse au-dessus d'une pièce d'or posée à plat.",
+      "position": [
+        -7.33,
+        0.0,
+        5.6
+      ],
+      "cartel_noeud": "cartel_premier_bloc"
+    },
+    {
+      "id": "oeuvre_rgpd",
+      "noeud": "oeuvre_rgpd",
+      "annee": 2018,
+      "titre": "Le RGPD",
+      "mention": "Fait réel",
+      "fiction": false,
+      "reel": true,
+      "source": "Règlement (UE) 2016/679 du Parlement européen et du Conseil du 27 avril 2016, applicable depuis le 25 mai 2018",
+      "cartel": "Le 25 mai 2018, le Règlement général sur la protection des données entre en application dans toute l'Union européenne. Chacun peut savoir quelles données on garde sur lui, les faire corriger ou effacer.\nSource : Règlement (UE) 2016/679.",
+      "texte_alternatif": "Dans une vitrine murale, un livret bleu foncé se tient debout, orné d'un cercle de douze étoiles d'or et du titre « RGPD 2016/679 ». Devant lui, sur un dossier crème, un cadenas doré est fermé.",
+      "position": [
+        -7.33,
+        0.0,
+        2.6
+      ],
+      "cartel_noeud": "cartel_rgpd"
+    },
     {
       "id": "oeuvre_lien_neuronal_1",
       "noeud": "oeuvre_lien_neuronal_1",
@@ -30,12 +72,13 @@
       "titre": "Lien Neuronal 1",
       "mention": "Œuvre imaginée",
       "fiction": true,
+      "reel": false,
       "cartel": "En 2044, le Lien Neuronal 1 devient le premier lien cerveau-ordinateur proposé à tous : il permet d'écrire par la pensée, et chacun le retire quand il veut. Le tout premier exemplaire a été volé dans cette vitrine. Il n'en reste que l'empreinte.",
       "texte_alternatif": "Sur un socle de granit sombre, une vitrine d'acier et de verre dont la vitre avant est brisée : un grand trou aux bords en dents de scie, entouré de fissures, et des éclats de verre au fond de la vitrine et sur le rebord du socle, près de trois marqueurs jaunes numérotés 1, 2 et 3. Deux bandes de ruban jaune et noir barrent la vitre en croix. À l'intérieur, un coussin de velours bleu nuit est vide : il garde le creux rond d'un disque et de cinq fins filaments. Derrière, une plaque noire gravée en or, « Avant le vol », montre l'objet disparu : un anneau et cinq filaments. Une balise rouge allumée coiffe la vitrine ; ses quatre poteaux d'alarme sont éteints.",
       "position": [
-        -2.6,
+        -3.2,
         0.0,
-        -1.0
+        -2.2
       ],
       "cartel_noeud": "cartel_lien_neuronal_1"
     },
@@ -46,12 +89,13 @@
       "titre": "Le Premier Passeport Martien",
       "mention": "Œuvre imaginée",
       "fiction": true,
+      "reel": false,
       "cartel": "En 2045, une habitante de la première base martienne reçoit le passeport n° 000001. Il ne ferme aucune frontière : ses titulaires restent citoyens de l'Humanité, sur Terre comme sur Mars.",
       "texte_alternatif": "Sur un socle de granit sombre, une vitrine d'acier et de verre intacte, entourée de faisceaux laser rouges tendus entre quatre poteaux : deux lignes horizontales devant, une croix sur chaque côté. À l'intérieur, un grand passeport rouge brique fermé se tient debout sur un pupitre incliné. Sa couverture porte en lettres d'or « Passeport », « Première base martienne », « Citoyenne de l'Humanité » et « N° 000001 », autour d'un disque orange cerclé d'un anneau doré et d'une orbite. Devant à droite, un globe de Mars orangé repose sur un anneau doré.",
       "position": [
-        2.6,
+        3.2,
         0.0,
-        -1.0
+        -2.2
       ],
       "cartel_noeud": "cartel_premier_passeport_martien"
     }
@@ -61,17 +105,17 @@
       "nom": "L_Cle_lien",
       "couleur": "#fff9f1",
       "position": [
-        -1.6,
-        3.8,
-        1.2
+        -2.2,
+        5.6,
+        1.0
       ],
       "intensite": 41.38,
       "watts_cycles": 520.0,
       "type": "spot",
       "cible": [
-        -2.381,
-        1.463,
-        -0.511
+        -2.714,
+        3.14,
+        -0.638
       ],
       "angle": 0.454,
       "penombre": 0.5,
@@ -81,17 +125,17 @@
       "nom": "L_Cle_passeport",
       "couleur": "#fff9f1",
       "position": [
-        1.6,
-        3.8,
-        1.2
+        2.2,
+        5.6,
+        1.0
       ],
       "intensite": 38.2,
       "watts_cycles": 480.0,
       "type": "spot",
       "cible": [
-        2.335,
-        1.579,
-        -0.678
+        2.672,
+        3.206,
+        -0.745
       ],
       "angle": 0.454,
       "penombre": 0.5,
@@ -103,14 +147,15 @@
       "couleur": "#f1f7ff",
       "position": [
         0.0,
-        3.74,
-        2.4
+        5.54,
+        4.5
       ],
-      "intensite": 19.1,
+      "intensite": 28.65,
       "ombre": false,
       "remplace": [
         "L_Dalle_0",
-        "L_Dalle_1"
+        "L_Dalle_1",
+        "L_Dalle_2"
       ]
     },
     {
@@ -119,14 +164,15 @@
       "couleur": "#f1f7ff",
       "position": [
         0.0,
-        3.74,
-        -2.4
+        5.54,
+        -4.5
       ],
-      "intensite": 19.1,
+      "intensite": 28.65,
       "ombre": false,
       "remplace": [
-        "L_Dalle_2",
-        "L_Dalle_3"
+        "L_Dalle_3",
+        "L_Dalle_4",
+        "L_Dalle_5"
       ]
     },
     {
@@ -134,16 +180,16 @@
       "couleur": "#ffecd3",
       "position": [
         0.0,
-        3.8,
-        -3.4
+        5.6,
+        -7.4
       ],
       "intensite": 53.47,
       "watts_cycles": 420.0,
       "type": "spot",
       "cible": [
         0.0,
-        1.915,
-        -5.734
+        3.104,
+        -9.064
       ],
       "angle": 1.6,
       "penombre": 0.8,
@@ -153,9 +199,9 @@
       "nom": "L_Balise",
       "couleur": "#ff6141",
       "position": [
-        -3.335,
+        -3.935,
         1.81,
-        -1.485
+        -2.685
       ],
       "intensite": 2.5,
       "watts_cycles": 18.0,
@@ -167,9 +213,9 @@
       "nom": "L_Balise",
       "couleur": "#ff6141",
       "position": [
-        -3.335,
+        -3.935,
         1.81,
-        -1.485
+        -2.685
       ],
       "intensite": 1.43,
       "watts_cycles": 18.0,
@@ -179,17 +225,17 @@
       "nom": "L_Cartel_1",
       "couleur": "#fff9f1",
       "position": [
-        -2.6,
-        3.8,
-        1.85
+        -3.2,
+        5.6,
+        0.65
       ],
       "intensite": 11.94,
       "watts_cycles": 150.0,
       "type": "spot",
       "cible": [
-        -2.6,
-        1.113,
-        0.515
+        -3.2,
+        2.742,
+        -0.261
       ],
       "angle": 0.454,
       "penombre": 0.7,
@@ -199,17 +245,17 @@
       "nom": "L_Cartel_2",
       "couleur": "#fff9f1",
       "position": [
-        2.6,
-        3.8,
-        1.85
+        3.2,
+        5.6,
+        0.65
       ],
       "intensite": 11.94,
       "watts_cycles": 150.0,
       "type": "spot",
       "cible": [
-        2.6,
-        1.113,
-        0.515
+        3.2,
+        2.742,
+        -0.261
       ],
       "angle": 0.454,
       "penombre": 0.7,
@@ -219,17 +265,17 @@
       "nom": "L_Cle_lien",
       "couleur": "#fff9f1",
       "position": [
-        -1.6,
-        3.8,
-        1.2
+        -2.2,
+        5.6,
+        1.0
       ],
       "intensite": 41.38,
       "watts_cycles": 520.0,
       "type": "spot",
       "cible": [
-        -2.381,
-        1.463,
-        -0.511
+        -2.714,
+        3.14,
+        -0.638
       ],
       "angle": 0.454,
       "penombre": 0.5,
@@ -239,17 +285,17 @@
       "nom": "L_Cle_passeport",
       "couleur": "#fff9f1",
       "position": [
-        1.6,
-        3.8,
-        1.2
+        2.2,
+        5.6,
+        1.0
       ],
       "intensite": 38.2,
       "watts_cycles": 480.0,
       "type": "spot",
       "cible": [
-        2.335,
-        1.579,
-        -0.678
+        2.672,
+        3.206,
+        -0.745
       ],
       "angle": 0.454,
       "penombre": 0.5,
@@ -260,16 +306,16 @@
       "couleur": "#ffecd3",
       "position": [
         0.0,
-        3.8,
-        -3.4
+        5.6,
+        -7.4
       ],
       "intensite": 33.42,
       "watts_cycles": 420.0,
       "type": "spot",
       "cible": [
         0.0,
-        1.915,
-        -5.734
+        3.104,
+        -9.064
       ],
       "angle": 0.977,
       "penombre": 0.8,
@@ -279,17 +325,17 @@
       "nom": "L_Contre_lien",
       "couleur": "#eef6ff",
       "position": [
-        -3.4,
-        3.8,
-        -3.6
+        -4.0,
+        5.6,
+        -4.8
       ],
       "intensite": 12.73,
       "watts_cycles": 160.0,
       "type": "spot",
       "cible": [
-        -2.772,
-        1.695,
-        -1.557
+        -3.542,
+        3.036,
+        -3.312
       ],
       "angle": 0.628,
       "penombre": 0.7,
@@ -299,17 +345,17 @@
       "nom": "L_Contre_passeport",
       "couleur": "#eef6ff",
       "position": [
-        3.4,
-        3.8,
-        -3.6
+        4.0,
+        5.6,
+        -4.8
       ],
       "intensite": 12.73,
       "watts_cycles": 160.0,
       "type": "spot",
       "cible": [
-        2.772,
-        1.695,
-        -1.557
+        3.542,
+        3.036,
+        -3.312
       ],
       "angle": 0.628,
       "penombre": 0.7,
@@ -320,8 +366,8 @@
       "couleur": "#f1f7ff",
       "position": [
         0.0,
-        4.14,
-        3.6
+        5.94,
+        7.5
       ],
       "intensite": 9.55,
       "watts_cycles": 120.0,
@@ -332,8 +378,8 @@
       "couleur": "#f1f7ff",
       "position": [
         0.0,
-        4.14,
-        1.2
+        5.94,
+        4.5
       ],
       "intensite": 9.55,
       "watts_cycles": 120.0,
@@ -344,8 +390,8 @@
       "couleur": "#f1f7ff",
       "position": [
         0.0,
-        4.14,
-        -1.2
+        5.94,
+        1.5
       ],
       "intensite": 9.55,
       "watts_cycles": 120.0,
@@ -356,8 +402,32 @@
       "couleur": "#f1f7ff",
       "position": [
         0.0,
-        4.14,
-        -3.6
+        5.94,
+        -1.5
+      ],
+      "intensite": 9.55,
+      "watts_cycles": 120.0,
+      "type": "point"
+    },
+    {
+      "nom": "L_Dalle_4",
+      "couleur": "#f1f7ff",
+      "position": [
+        0.0,
+        5.94,
+        -4.5
+      ],
+      "intensite": 9.55,
+      "watts_cycles": 120.0,
+      "type": "point"
+    },
+    {
+      "nom": "L_Dalle_5",
+      "couleur": "#f1f7ff",
+      "position": [
+        0.0,
+        5.94,
+        -7.5
       ],
       "intensite": 9.55,
       "watts_cycles": 120.0,
@@ -368,16 +438,16 @@
       "couleur": "#eef6ff",
       "position": [
         3.4,
-        3.8,
-        -4.0
+        5.6,
+        -8.0
       ],
       "intensite": 12.73,
       "watts_cycles": 160.0,
       "type": "spot",
       "cible": [
         3.4,
-        2.257,
-        -6.572
+        3.104,
+        -9.664
       ],
       "angle": 1.047,
       "penombre": 0.9,
@@ -388,39 +458,79 @@
       "couleur": "#eef6ff",
       "position": [
         -3.4,
-        3.8,
-        -4.0
+        5.6,
+        -8.0
       ],
       "intensite": 12.73,
       "watts_cycles": 160.0,
       "type": "spot",
       "cible": [
         -3.4,
-        2.257,
-        -6.572
+        3.104,
+        -9.664
       ],
       "angle": 1.047,
       "penombre": 0.9,
       "ombre": false
     },
     {
-      "nom": "L_Panneau_reel",
-      "couleur": "#fff9f1",
+      "nom": "L_Portique",
+      "couleur": "#eef6ff",
       "position": [
-        -3.8,
-        3.8,
-        1.0
+        1.4,
+        5.6,
+        7.8
       ],
-      "intensite": 18.3,
-      "watts_cycles": 230.0,
+      "intensite": 17.51,
+      "watts_cycles": 220.0,
       "type": "spot",
       "cible": [
-        -6.122,
-        1.9,
-        1.0
+        0.524,
+        2.911,
+        6.799
       ],
-      "angle": 1.117,
-      "penombre": 0.9,
+      "angle": 0.768,
+      "penombre": 0.7,
+      "ombre": false
+    },
+    {
+      "nom": "L_Reel_premier_bloc",
+      "couleur": "#fff9f1",
+      "position": [
+        -5.4,
+        5.6,
+        5.02
+      ],
+      "intensite": 19.1,
+      "watts_cycles": 240.0,
+      "type": "spot",
+      "cible": [
+        -6.768,
+        2.93,
+        5.02
+      ],
+      "angle": 0.977,
+      "penombre": 0.85,
+      "ombre": false
+    },
+    {
+      "nom": "L_Reel_rgpd",
+      "couleur": "#fff9f1",
+      "position": [
+        -5.4,
+        5.6,
+        2.02
+      ],
+      "intensite": 19.1,
+      "watts_cycles": 240.0,
+      "type": "spot",
+      "cible": [
+        -6.768,
+        2.93,
+        2.02
+      ],
+      "angle": 0.977,
+      "penombre": 0.85,
       "ombre": false
     }
   ],

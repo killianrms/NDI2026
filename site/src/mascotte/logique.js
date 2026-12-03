@@ -53,12 +53,12 @@ export function conseiller(situation, c = {}) {
     }
     case 'menu':
       return conseil(
-        'Cinq salles sont ouvertes. Je vous conseille Les Hasards Heureux : un souvenir y demande une enquête.',
+        'Six salles sont ouvertes. Je vous conseille Les Hasards Heureux : un souvenir y demande une enquête.',
         action('salle', 'Entrer dans Les Hasards Heureux'),
       );
     case 'salle':
       if (c.enquete === false) {
-        return conseil('Molette, glissement, flèches ou « Suivant » : la caméra passe d’un point de vue à l’autre. Toutes les découvertes exposées sont imaginées.',
+        return conseil('Molette, glissement, flèches ou « Suivant » : la caméra passe d’un point de vue à l’autre. Chaque œuvre porte sa mention : « Fait réel », avec sa source, ou « Découverte imaginée ».',
           action('salles', 'Voir la liste des salles'));
       }
       return c.anomalie
@@ -78,7 +78,7 @@ export function conseiller(situation, c = {}) {
     case 'fiche':
       return c.anomalie && c.suspecte
         ? conseil('Cette découverte semble apparaître deux fois dans le registre de la salle. Les sources vous diront la vérité.', ENQUETER)
-        : conseil('Cette découverte est imaginée. Le texte complet de la fiche est disponible ci-dessous. Pour revenir à la salle, appuyez sur Échap ou sur Quitter.');
+        : conseil(`${c.reel ? 'C’est un fait réel : sa source est citée.' : 'Cette découverte est imaginée.'} Le texte complet de la fiche est disponible ci-dessous. Pour revenir à la salle, appuyez sur Échap ou sur Quitter.`);
     case 'chrono':
       return conseil(
         c.palier === 'une'

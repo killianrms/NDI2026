@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { salleAuGabarit } from '../salles/disposition.js';
 import { enveloppeConvexe } from './collisions.js';
 import { construireSalleRemplacement } from './salle-remplacement.js';
 
@@ -25,24 +26,66 @@ THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars
  * @param {(racine: THREE.Object3D) => void} [options.preparer] retouche avant analyse
  */
 export async function construireScene(donnees, glb, { parent = null, preparer = () => {} } = {}) {
-  const poser = (racine) => {
+  const poser = (racine, d = donnees) => {
     preparer(racine);
     parent?.add(racine);
     parent?.updateMatrixWorld(true);
-    return analyser(racine, donnees, parent);
+    return analyser(racine, d, parent);
   };
+  let ancien = null;
   if (glb) {
     try {
-      const gltf = await new GLTFLoader().parseAsync(glb, '');
-      const analyse = poser(gltf.scene);
-      if (analyse.oeuvres.length > 0) return { ...analyse, remplacement: false };
-      gltf.scene.removeFromParent();
-      console.warn('GLB sans aucune œuvre reconnue : salle de remplacement utilisée.');
+      ancien = (await new GLTFLoader().parseAsync(glb, '')).scene;
     } catch (erreur) {
-      console.warn('GLB illisible : salle de remplacement utilisée.', erreur);
+      console.warn('GLB illisible : salle provisoire utilisée.', erreur);
     }
   }
-  return { ...poser(construireSalleRemplacement(donnees)), remplacement: true };
+  // Seul un GLB au gabarit courant (champ « gabarit » de son JSON) est affiché tel quel.
+  if (ancien && salleAuGabarit(donnees)) {
+    const analyse = poser(ancien);
+    if (analyse.oeuvres.length > 0) return { ...analyse, remplacement: false };
+    ancien.removeFromParent();
+    console.warn('GLB sans aucune œuvre reconnue : salle provisoire utilisée.');
+  }
+  // Sinon, salle provisoire au gabarit, qui reprend les œuvres détaillées de l'ancien GLB.
+  const extraits = ancien ? extraireOeuvres(ancien, donnees) : new Map();
+  const provisoire = { ...donnees, depart: null };
+  const racine = construireSalleRemplacement(provisoire, extraits);
+  return { ...poser(racine, provisoire), remplacement: true, reprises: extraits.size, ambiance: racine.userData.ambiance };
+}
+
+/**
+ * Détache d'un ancien GLB (gabarit 12 x 12 m) les groupes `oeuvre_*` et leur `cartel_*`, pour les
+ * poser dans la salle provisoire. Chaque objet rendu est centré au sol, face (côté cartel) vers +Z.
+ */
+export function extraireOeuvres(racine, donnees) {
+  racine.updateMatrixWorld(true);
+  const parNom = new Map();
+  racine.traverse((o) => {
+    if (o.name && !parNom.has(o.name)) parNom.set(o.name, o);
+  });
+  const extraits = new Map();
+  for (const oeuvre of donnees.oeuvres) {
+    if (oeuvre.reel) continue; // les faits réels ont leur cadre
+    const objet = parNom.get(oeuvre.noeud ?? oeuvre.id) ?? parNom.get(oeuvre.id);
+    if (!objet || !/^oeuvre_/i.test(objet.name)) continue;
+    const base = objet.getWorldPosition(new THREE.Vector3()).setY(0);
+    const cartel = oeuvre.cartelNoeud ? parNom.get(oeuvre.cartelNoeud) : null;
+    const decalage = cartel?.getWorldPosition(new THREE.Vector3()).sub(base);
+    const avecCartel = decalage && Math.hypot(decalage.x, decalage.z) < 3;
+    const face = avecCartel ? Math.atan2(decalage.x, decalage.z) : 0;
+    const pivot = new THREE.Group();
+    pivot.rotation.y = -face;
+    for (const o of avecCartel ? [objet, cartel] : [objet]) {
+      const m = o.matrixWorld.clone();
+      o.removeFromParent();
+      m.decompose(o.position, o.quaternion, o.scale);
+      o.position.sub(base);
+      pivot.add(o);
+    }
+    extraits.set(oeuvre.id, new THREE.Group().add(pivot));
+  }
+  return extraits;
 }
 
 function empreinte(maille) {

@@ -17,7 +17,7 @@ test('fichier absent, page HTML ou réseau en panne : textes de secours', async 
   ]) {
     const d = await chargerDonnees(salle, { fetchImpl });
     assert.equal(d.jsonLu, false);
-    assert.deepEqual(d.oeuvres.map((o) => o.annee), [2030, 2038]);
+    assert.deepEqual(d.oeuvres.map((o) => o.annee), [2017, 2018, 2030, 2038]);
   }
 });
 
@@ -42,7 +42,7 @@ test('noms de champs variés, dictionnaire d’œuvres et repère Blender', () =
   });
   const b = d.oeuvres.find((o) => o.id === 'oeuvre_batterie_sel');
   assert.deepEqual([b.annee, b.titre, b.cartel, b.alt], [2039, 'Titre B', 'Texte B', 'Alt B']);
-  assert.equal(d.oeuvres.length, 2);
+  assert.equal(d.oeuvres.length, 4);
   assert.deepEqual(d.lumieres[0].position, [1, 3, -2]);
   assert.equal(d.lumieres[0].genre, 'spot');
   assert.equal(d.lumieres[0].couleur, '#ff0000');
@@ -53,7 +53,7 @@ test('noms de champs variés, dictionnaire d’œuvres et repère Blender', () =
 test('contenu inattendu : aucun plantage', () => {
   for (const json of [null, 42, [], { oeuvres: [null, 3, {}], lumieres: 'x', depart: 'y' }]) {
     const d = normaliserSalle(salle, json);
-    assert.equal(d.oeuvres.length, 2);
+    assert.equal(d.oeuvres.length, 4);
     assert.equal(d.depart, null);
   }
 });
@@ -72,28 +72,34 @@ test('réglages de rendu, spots et cartels', () => {
   assert.equal(d.rendu.ambiance.intensite, 0.35);
 });
 
-test('cinq salles ouvertes, œuvres complètes et identifiants uniques', () => {
+test('six salles ouvertes (plan 6 salles), œuvres complètes et identifiants uniques', () => {
   assert.deepEqual(SALLES.map((s) => [s.id, s.ouverte, s.oeuvres.length]), [
-    ['savants-fous', true, 4], ['concours-lepine', true, 4], ['collectifs', true, 3],
-    ['hasards-heureux', true, 2], ['salle-forte', true, 2],
+    ['savants-fous', true, 7], ['concours-lepine', true, 7], ['collectifs', true, 6],
+    ['hasards-heureux', true, 4], ['salle-forte', true, 4], ['casino-futur', true, 8],
   ]);
   const oeuvres = SALLES.flatMap((s) => s.oeuvres);
-  assert.equal(new Set(oeuvres.map((o) => o.id)).size, 15);
-  for (const o of oeuvres) assert.ok(o.annee > 2026 && o.titre && o.cartel && o.alt && o.forme, o.id);
+  assert.equal(new Set(oeuvres.map((o) => o.id)).size, 36);
+  for (const o of oeuvres) assert.ok(o.annee >= 2006 && o.annee <= 2046 && o.titre && o.cartel && o.alt && o.forme, o.id);
+  // Faits réels : jusqu'en 2026, avec une source ; découvertes imaginées : après 2026, sans source.
+  for (const o of oeuvres) {
+    if (o.reel) assert.ok(o.annee <= 2026 && o.source && o.alt.includes('Fait réel'), o.id);
+    else assert.ok(o.annee > 2026 && !o.source, o.id);
+  }
+  assert.equal(oeuvres.filter((o) => o.reel).length, 16);
   assert.doesNotMatch(JSON.stringify(SALLES), /neuralink|\u2014/i);
   assert.equal(salleParDefaut().id, 'hasards-heureux');
 });
 
-test('les portes forment une boucle qui passe par les cinq salles', () => {
+test('les portes forment une boucle qui passe par les six salles', () => {
   let id = 'savants-fous';
   const vues = [];
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 6; i++) {
     vues.push(id);
     assert.equal(voisines(voisines(id).suivante.id).precedente.id, id);
     id = voisines(id).suivante.id;
   }
   assert.equal(id, 'savants-fous');
-  assert.equal(new Set(vues).size, 5);
+  assert.equal(new Set(vues).size, 6);
   assert.deepEqual(voisines('inconnue'), {});
 });
 

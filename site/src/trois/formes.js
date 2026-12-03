@@ -277,6 +277,83 @@ export const FORMES = {
       maille(sphere(0.1), mat(0xc1552e), 0.2, 0.11, 0.2),
     ));
   },
+  // Casino du Futur : chaque texte alternatif est dans contenus.js (CASINO_FUTUR).
+  bandit_manchot() {
+    const or = mat(0xd9a93a, { metalness: 0.7, roughness: 0.3 });
+    const g = groupe(
+      maille(boite(0.6, 0.85, 0.45), mat(0xb3162b, { roughness: 0.4 }), 0, 0.43),
+      maille(boite(0.5, 0.26, 0.02), mat(0x111116), 0, 0.56, 0.225),
+      maille(boite(0.66, 0.05, 0.5), or, 0, 0.87),
+      ajuster(maille(boite(0.62, 0.03, 0.42), lumineux(0x2d5fd6), 0, 0.97), { rotation: [-0.35, 0, 0] }),
+      tige([0, 0.89, -0.18], [0, 0.97, -0.05], 0.015, or),
+      tige([0.31, 0.5, 0], [0.42, 0.85, 0], 0.02, or),
+      maille(sphere(0.06), lumineux(0xe02020), 0.42, 0.88, 0),
+    );
+    const symboles = [lumineux(0xffd21f), lumineux(0xd81b2a), lumineux(0xe0b04a)];
+    [-0.16, 0, 0.16].forEach((x, i) => {
+      g.add(maille(boite(0.13, 0.2, 0.01), mat(0xf4f1ea), x, 0.56, 0.232));
+      const s = i === 0 ? sphere(0.045) : i === 1 ? sphere(0.035) : boite(0.05, 0.09, 0.01);
+      g.add(maille(s, symboles[i], x, 0.56, 0.245));
+    });
+    return g;
+  },
+  poker() {
+    const g = groupe(
+      maille(cylindre(0.08, 0.12, 0.5), mat(0x3b2416), 0, 0.25),
+      maille(cylindre(0.45, 0.45, 0.06, 40), mat(0x5a3a22, { roughness: 0.5 }), 0, 0.53),
+      maille(cylindre(0.4, 0.4, 0.065, 40), mat(0x1f6b3a, { roughness: 0.95 }), 0, 0.535),
+      ajuster(maille(boite(0.5, 0.28, 0.02), lumineux(0x3aa0ff), 0, 1.05, -0.05), { rotation: [-0.2, 0, 0] }),
+      tige([0, 0.57, -0.05], [0, 0.9, -0.05], 0.01, mat(0x9aa3ad, { metalness: 0.8 })),
+    );
+    for (const x of [-0.1, 0.1]) g.add(ajuster(maille(boite(0.12, 0.005, 0.17), mat(0xf7f5ef), x, 0.57, 0.18), { rotation: [0, x * 1.5, 0] }));
+    [[-0.25, 0xc62828], [0.25, 0x1e5bd6]].forEach(([x, c]) => {
+      for (let k = 0; k < 4; k++) g.add(maille(cylindre(0.05, 0.05, 0.015), mat(c), x, 0.575 + k * 0.016, 0.05));
+    });
+    return g;
+  },
+  roulette() {
+    const g = groupe(
+      maille(cylindre(0.1, 0.14, 0.45), mat(0x2b1a12), 0, 0.22),
+      maille(cylindre(0.46, 0.42, 0.12, 48), mat(0x3e2616, { roughness: 0.45 }), 0, 0.5),
+    );
+    const couleurs = [0xffd21f, 0x9aa1ab, 0x2f7de0];
+    for (let k = 0; k < 12; k++) {
+      const secteur = new THREE.CylinderGeometry(0.36, 0.36, 0.02, 8, 1, false, (k * Math.PI) / 6, Math.PI / 6);
+      g.add(maille(secteur, mat(couleurs[k % 3], { roughness: 0.4 }), 0, 0.57));
+    }
+    g.add(
+      maille(cylindre(0.06, 0.08, 0.08), mat(0xd9a93a, { metalness: 0.7, roughness: 0.3 }), 0, 0.61),
+      maille(sphere(0.03), mat(0xffffff, { roughness: 0.2 }), 0.25, 0.6, 0.05),
+      ajuster(maille(sphere(0.14), mat(0xffffff), 0.25, 1.05, 0.05), { echelle: [1.5, 0.7, 1] }),
+      ajuster(maille(sphere(0.1), mat(0xffffff), 0.12, 1.07, 0.05), { echelle: [1.3, 0.8, 1] }),
+    );
+    return g;
+  },
+  blackjack() {
+    const carte = (x, a) => ajuster(maille(boite(0.32, 0.46, 0.01), mat(0xf7f5ef, { roughness: 0.4 }), x, 0.3, 0), { rotation: [0, 0, a] });
+    const violet = lumineux(0xa55cff);
+    const g = groupe(carte(-0.2, 0.08), carte(0.2, -0.08));
+    g.add(maille(new THREE.CircleGeometry(0.07, 3), mat(0x111111), -0.2, 0.34, 0.006));
+    g.add(maille(sphere(0.05), mat(0x111111), -0.2, 0.28, 0.006));
+    for (const d of [-0.04, 0.05]) {
+      const bord = new THREE.EdgesGeometry(new THREE.BoxGeometry(0.32, 0.46, 0.01));
+      const ligne = new THREE.LineSegments(bord, new THREE.LineBasicMaterial({ color: 0xc58cff }));
+      ligne.position.set(0.2 + d, 0.3 + d * 0.6, 0.03);
+      ligne.rotation.z = -0.08 + d;
+      g.add(ligne);
+    }
+    g.add(maille(boite(0.3, 0.02, 0.01), violet, 0.2, 0.3, 0.008));
+    return g;
+  },
+  piece() {
+    const or = mat(0xe0b04a, { metalness: 0.85, roughness: 0.25 });
+    return groupe(
+      maille(cylindre(0.32, 0.36, 0.08, 32), mat(0xb5442a, { roughness: 1 }), 0, 0.04),
+      maille(cylindre(0.2, 0.2, 0.04, 40), or, 0, 0.55).rotateX(Math.PI / 2),
+      maille(anneau(0.12, 0.008), lumineux(0xffd27a), 0, 0.55, 0.025),
+      maille(anneau(0.34, 0.012), lumineux(0xff8a3a), 0, 0.55, 0).rotateX(Math.PI / 2.4),
+    );
+  },
   generique() {
     return groupe(maille(new THREE.IcosahedronGeometry(0.3), mat(0xe0b04a, { metalness: 0.4 }), 0, 0.35));
   },

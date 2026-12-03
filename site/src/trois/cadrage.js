@@ -1,9 +1,9 @@
 // Point de vue sur une œuvre, calculé d'après sa boîte englobante : sert à la visite
 // cinématique et au plan rapproché de la visite libre.
 import * as THREE from 'three';
-import { versLocal } from './plan-monde.js';
+import { dansSalle, versLocal } from './plan-monde.js';
 
-const LIMITE = 5.7; // la caméra reste à l'intérieur des 12 x 12 m
+// La caméra reste à l'intérieur de la salle (gabarit de disposition.js), à 30 cm des murs.
 const AMPLITUDES = [0.6, 0.45, 0.3, 0.15];
 const BON = 0.8; // note à partir de laquelle on cesse de chercher
 
@@ -99,8 +99,7 @@ export function cadrerOeuvre({ salle, id, place, fov, aspect, occulteurs = salle
   );
   const note = (angle, distance) => {
     const p = placer(angle, distance);
-    const [lx, lz] = versLocal(place, [p.x, p.z]);
-    if (Math.abs(lx) > LIMITE || Math.abs(lz) > LIMITE) return -1;
+    if (!dansSalle(versLocal(place, [p.x, p.z]), 0.3)) return -1;
     return noter(occulteurs, id, p, centre, reperes);
   };
 

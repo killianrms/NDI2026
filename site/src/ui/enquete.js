@@ -187,7 +187,7 @@ export function pageEnquete(salle, { surChangement = () => {} } = {}) {
       el('a', { href: `#/3d/${salle.id}` }, 'Retour à la salle en 3D'),
     ),
     el('h1', { tabindex: '-1' }, `Enquête : ${enquete.titre}`),
-    el('p', { class: 'mention' }, 'Données imaginées'),
+    el('p', { class: 'mention' }, 'Registre imaginé : seules les fiches des faits réels citent une vraie source.'),
     el('p', {}, `La salle « ${salle.nom} » expose ${salle.oeuvres.length} découvertes. Le total de son registre est-il juste ? Vérifiez.`),
     resultat,
     el('h2', {}, '1. Consulter les sources et la règle'),

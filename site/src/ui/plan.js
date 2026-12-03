@@ -2,7 +2,7 @@
 // La boîte de dialogue native gère le piège à focus, l'arrière-plan inerte et Échap.
 import { hibou } from '../mascotte/dessin.js';
 import { questions, repliques } from '../mascotte/dialogue.js';
-import { MENTION_FICTION } from '../salles/registre.js';
+import { MENTION_FICTION, mentionDe } from '../salles/registre.js';
 import { animationsReduites } from '../visite-guidee/preference.js';
 import { el, fleche } from './dom.js';
 
@@ -115,6 +115,7 @@ export function creerPlan(dialogue, { surAction = () => {} } = {}) {
       surFermeture = quand;
       titre.textContent = oeuvre.titre;
       annee.textContent = oeuvre.annee ? String(oeuvre.annee) : '';
+      mention.textContent = mentionDe(oeuvre);
       lignes = repliques(oeuvre, { salle });
       choix.replaceChildren(
         ...questions(oeuvre, { salle, anomalie, suspecte }).map((q) => {
@@ -135,7 +136,8 @@ export function creerPlan(dialogue, { surAction = () => {} } = {}) {
       );
       tout.open = false;
       complet.replaceChildren(
-        el('p', {}, `${oeuvre.titre}${oeuvre.annee ? `, ${oeuvre.annee}` : ''}. ${MENTION_FICTION}.`),
+        el('p', {}, `${oeuvre.titre}${oeuvre.annee ? `, ${oeuvre.annee}` : ''}. ${mentionDe(oeuvre)}.`),
+        ...(oeuvre.reel && oeuvre.source && !/Source\s*:/.test(oeuvre.cartel ?? '') ? [el('p', { class: 'source' }, `Source : ${oeuvre.source}`)] : []),
         el('p', { class: 'cartel' }, oeuvre.cartel),
         ...(oeuvre.alt ? [el('h3', {}, 'Description de l’œuvre'), el('p', { class: 'cartel' }, oeuvre.alt)] : []),
       );

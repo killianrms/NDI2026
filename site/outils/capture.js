@@ -34,9 +34,11 @@ function cadrer(cle) {
   const centre = boite.getCenter(new THREE.Vector3());
   const taille = Math.max(...boite.getSize(new THREE.Vector3()).toArray());
   const distance = THREE.MathUtils.clamp(taille * 2.7, 1.8, 4);
-  const face = new THREE.Vector3(dx - centre.x, 0, dz - centre.z).normalize().multiplyScalar(0.35);
+  let face = new THREE.Vector3(dx - centre.x, 0, dz - centre.z).normalize().multiplyScalar(0.35);
   face.z += 1;
   face.normalize();
+  // Cadre mural d'un fait réel : vu de face, pour que son texte reste lisible.
+  if (trouve.oeuvre.reel) face = trouve.objet.getWorldDirection(new THREE.Vector3()).setY(0).normalize();
   camera.fov = 38;
   camera.position.copy(centre).addScaledVector(face, distance);
   camera.position.y += distance * 0.24;

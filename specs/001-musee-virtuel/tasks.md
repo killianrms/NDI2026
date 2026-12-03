@@ -32,8 +32,8 @@
 Julian et Claude reprennent toutes les salles Blender (T010 à T012 compris), rendues sur le serveur GPU de
 Julian. L'équipe des défis garde les jeux, Hubert, le P2P et le cyber.
 
-- [ ] T023 (Clément pour le site) Contrat à 6 salles : identifiant `casino_futur`, nef `nef-6` (remplace le hall
-  hexagonal), mention « Fait réel » et champ `source` ; salles livrées, côté site en cours, non publié
+- [x] T023 (Clément pour le site) Contrat à 6 salles : identifiant `casino_futur`, nef `nef-6` (remplace le hall
+  hexagonal), mention « Fait réel » et champ `source` ; salles livrées, site branché
 - [x] T024 (Julian + Claude) Œuvres réelles 2006-2026 ajoutées dans chaque salle, dates vérifiées sur leur source
 - [x] T025 (Julian + Claude) Les Savants Fous it. 2 et La Salle Forte it. 2 : corrections du vérificateur et œuvres réelles
 - [x] T026 (Julian + Claude) Les Hasards Heureux reconstruite avec ses 2 œuvres réelles
@@ -50,7 +50,7 @@ jugés sur une itération antérieure : voir `musee/ETAT-5-SALLES.md`.
 - [x] T030 Salles ouvertes sans porte : remplacée par la nef et le gabarit `nef-15x20`
 - [ ] T031 (Clément) Publier la nef à dôme et fenêtres (`musee/web/hall.glb`, it. 3) avec le branchement du site
 - [ ] T032 Passe de détails réalistes du hall (pierre, oculus, charpente)
-- [ ] T038 (Clément) Personnages détaillés (Rocketbox, licence MIT jointe) : prêts, publiés avec T036
+- [x] T038 (Clément) Personnages détaillés (Rocketbox, licence MIT jointe) : publiés avec T036
 - [ ] T039 Choisir la vue extérieure des fenêtres de la nef (photo de Londres actuelle, à remplacer ?)
 
 ## Lots pris par Clément à 22 h (ne pas y toucher sans en parler)
@@ -58,7 +58,7 @@ jugés sur une itération antérieure : voir `musee/ETAT-5-SALLES.md`.
 - [x] T033 (Clément) Moteur 3D : marche, course, saut, sols en hauteur (`sol_*`), personnage CC0, WebGPU avec repli WebGL 2, rendu cinéma (`site/src/trois/`)
 - [x] T034 (Clément) Nef centrale à 6 accès : `musee/scripts/hall.py`, `carte.py`, rendus `musee/rendus/carte/it2/`, cotes dans `musee/carte/DISPOSITION-NEF.md`. Reste T036
 - [x] T035 (Clément) Visite cinématique à caméra pilotée par le défilement et refonte de l'interface (`site/src/ui/`, `site/src/visite-guidee/`)
-- [ ] T036 (Clément, avec Julian pour les salles) Brancher la nef dans le site : `disposition.js` à 6 entrées, escalier `sol_*`, salles raccordées aux ouvertures de 4 m
+- [x] T036 (Clément, avec Julian pour les salles) Brancher la nef dans le site : `disposition.js` à 6 entrées, escalier `sol_*`, salles raccordées aux ouvertures de 4 m
 
 ## IMPORTANT pour Julian (22 h 50) : nouveau gabarit des salles
 

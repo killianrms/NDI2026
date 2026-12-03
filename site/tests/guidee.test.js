@@ -21,7 +21,8 @@ test('dossiers et noms de plans acceptés', () => {
   assert.ok(dossiersPossibles(trouverSalle('salle-forte')).includes('salle_forte'));
   assert.ok(dossiersPossibles(trouverSalle('concours-lepine')).includes('lepine'));
   const savants = trouverSalle('savants-fous');
-  assert.deepEqual(nomsPlan(savants, savants.oeuvres[0]), ['piece_implant_polyglotte']);
+  const implant = savants.oeuvres.find((o) => o.id === 'oeuvre_implant_polyglotte');
+  assert.deepEqual(nomsPlan(savants, implant), ['piece_implant_polyglotte']);
 });
 
 test('textes alternatifs lus dans alt.md', () => {
@@ -32,8 +33,8 @@ test('textes alternatifs lus dans alt.md', () => {
 test('un plan d’ensemble puis un plan par œuvre, même sans aucune image', () => {
   const donnees = normaliserSalle(trouverSalle('savants-fous'), null);
   const plans = construirePlans(donnees, null);
-  assert.equal(plans.length, 5);
-  assert.deepEqual(plans.map((p) => p.genre), ['ensemble', 'oeuvre', 'oeuvre', 'oeuvre', 'oeuvre']);
+  assert.equal(plans.length, 8);
+  assert.deepEqual(plans.map((p) => p.genre), ['ensemble', ...Array(7).fill('oeuvre')]);
   assert.ok(plans.every((p) => p.image === null && p.alt.length > 20));
   const detail = { origine: 'detail', sources: [{ w: 640, src: 'a.webp' }], foyer: [0.3, 0.6] };
   const avec = construirePlans(donnees, { salles: { 'savants-fous': { oeuvres: { [donnees.oeuvres[0].id]: detail, [donnees.oeuvres[1].id]: { sources: [] } } } } });

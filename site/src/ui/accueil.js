@@ -22,7 +22,7 @@ export function pageAccueil(chrono, base) {
       { class: 'fronton' },
       el('p', { class: 'surtitre' }, 'Collections de 2026 à 2046'),
       el('h1', { tabindex: '-1' }, 'Musée des réussites de l’Humanité'),
-      el('p', { class: 'chapeau' }, 'Un voyage vers 2046, ouvert et accessible à tous. Les découvertes exposées sont imaginées.'),
+      el('p', { class: 'chapeau' }, 'Un voyage vers 2046, ouvert et accessible à tous. Faits réels de 2006 à 2026 et découvertes imaginées jusqu’en 2046.'),
       el(
         'ul',
         { class: 'entrees' },

@@ -1,4 +1,4 @@
-// Le musée en un seul monde : hall central, cinq salles chargées progressivement,
+// Le musée en un seul monde : nef centrale, six salles chargées progressivement,
 // visibilité par salle et réserve fixe de lumières.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -6,8 +6,9 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { PMREMGenerator as PMREMGenerateurGPU } from 'three/webgpu';
 import { chargerDonnees, chargerGlb } from '../salles/chargeur.js';
 import { DISPOSITION, FICHIERS_HALL, hallCompatible } from '../salles/disposition.js';
+import { FACE_NEF, FACE_SALLE } from '../salles/disposition.js';
 import {
-  APOTHEME, COTE, DEPART_HALL, GABARIT, HALL, HAUTEUR_HALL, PLACES, PLAN_HALL,
+  DEPART_HALL, GABARIT, HALL, HAUTEUR_HALL, NEF, PLACES, PLAN_HALL,
   barriere, entreesLibres, foyer, lieuDe, obstaclePlan, obstaclesGabarit, obstaclesHall, salleVisible, versLocal, versMonde,
 } from './plan-monde.js';
 import { panneau } from './salle-remplacement.js';
@@ -36,14 +37,14 @@ function bloc(largeur, hauteur, profondeur, materiau, x, y, z) {
   return m;
 }
 
-/** Plan du musée vu de dessus, le nord (premier côté) en haut, comme le visiteur au départ. */
+/** Plan du musée vu de dessus, le nord en haut, comme le visiteur au départ. */
 function dessinerPlan(salles) {
   const toile = document.createElement('canvas');
   toile.width = toile.height = 1024;
   const c = toile.getContext('2d');
   c.fillStyle = FONCE;
   c.fillRect(0, 0, 1024, 1024);
-  const px = ([x, z]) => [512 + x * 18, 560 + z * 18];
+  const px = ([x, z]) => [512 + x * 14.5, 548 + z * 14.5];
   const tracer = (points, remplissage) => {
     c.beginPath();
     points.forEach((p, i) => c[i ? 'lineTo' : 'moveTo'](...px(p)));
@@ -54,17 +55,15 @@ function dessinerPlan(salles) {
     c.lineWidth = 4;
     c.stroke();
   };
-  const rayon = APOTHEME / Math.cos(Math.PI / PLACES.length);
-  tracer(PLACES.map((_, i) => {
-    const a = ((i + 0.5) * 2 * Math.PI) / PLACES.length;
-    return [Math.sin(a) * rayon, -Math.cos(a) * rayon];
-  }), '#3a3b45');
+  const { demiLargeur: X, demiLongueur: Z } = NEF;
+  tracer([[-X, -Z], [X, -Z], [X, Z], [-X, Z]], '#3a3b45');
   c.textAlign = 'center';
   c.textBaseline = 'middle';
-  c.font = 'bold 30px system-ui, sans-serif';
+  c.font = 'bold 26px system-ui, sans-serif';
+  const { demiLargeur: L, demiProfondeur: P } = GABARIT;
   PLACES.forEach((place) => {
     const salle = salles[place.i];
-    tracer([[-6, -6], [6, -6], [6, 6], [-6, 6]].map((p) => versMonde(place, p)), salle.palette?.mur ?? '#6b6478');
+    tracer([[-L, -P], [L, -P], [L, P], [-L, P]].map((p) => versMonde(place, p)), salle.palette?.mur ?? '#6b6478');
     const [x, y] = px(versMonde(place, [0, 0]));
     const mots = salle.nom.split(' ');
     const lignes = [mots.slice(0, 2).join(' '), mots.slice(2).join(' ')].filter(Boolean);
@@ -72,93 +71,89 @@ function dessinerPlan(salles) {
     c.strokeStyle = FONCE;
     c.fillStyle = '#ffffff';
     lignes.forEach((l, k) => {
-      const ly = y + (k - (lignes.length - 1) / 2) * 34;
-      c.strokeText(l, x, ly, 260);
-      c.fillText(l, x, ly, 260);
+      const ly = y + (k - (lignes.length - 1) / 2) * 30;
+      c.strokeText(l, x, ly, 270);
+      c.fillText(l, x, ly, 270);
     });
   });
+  c.fillStyle = '#9a9cab';
+  c.fillText('Nef', ...px([0, -4]));
   c.fillStyle = ACCENT;
-  const [vx, vy] = px([0, 2.5]);
+  const [vx, vy] = px([PLAN_HALL.x, PLAN_HALL.z]);
   c.beginPath();
-  c.arc(vx, vy, 13, 0, 7);
+  c.arc(vx, vy, 12, 0, 7);
   c.fill();
-  c.fillText('Vous êtes ici', vx, vy + 34);
-  c.font = 'bold 46px system-ui, sans-serif';
-  c.fillText('Plan du musée', 512, 40);
+  c.fillText('Vous êtes ici', vx, vy - 30);
+  c.font = 'bold 42px system-ui, sans-serif';
+  c.fillText('Plan du musée', 512, 36);
   const texture = new THREE.CanvasTexture(toile);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 8;
   return texture;
 }
 
-/** Hall de secours (`coque`), enseignes des entrées et pupitre du plan. */
+/** Hall de secours (`coque`, nef rectangulaire), enseignes des six entrées et pupitre du plan. */
 function construireHall(salles) {
   const hall = new THREE.Group();
   hall.name = 'hall';
   const enseignes = new THREE.Group();
   const mur = new THREE.MeshStandardMaterial({ color: MUR_HALL, roughness: 0.95 });
-  const sol = new THREE.MeshStandardMaterial({ color: '#6e5b4b', roughness: 0.55 });
-  const plafond = new THREE.MeshStandardMaterial({ color: '#2c2933', roughness: 1 });
-
-  const rayon = APOTHEME / Math.cos(Math.PI / PLACES.length);
-  const forme = new THREE.Shape(PLACES.map((_, i) => {
-    const a = ((i + 0.5) * 2 * Math.PI) / PLACES.length;
-    // Plan XY de la forme, basculé ensuite : y devient -z.
-    return new THREE.Vector2(Math.sin(a) * rayon, Math.cos(a) * rayon);
-  }));
-  const dalle = new THREE.ShapeGeometry(forme);
-  const plancher = new THREE.Mesh(dalle, sol);
-  plancher.rotation.x = -Math.PI / 2;
-  plancher.receiveShadow = true;
-  const toit = new THREE.Mesh(dalle, new THREE.MeshStandardMaterial({ color: '#2c2933', roughness: 1, side: THREE.BackSide }));
+  const sol = new THREE.MeshStandardMaterial({ color: '#8f8170', roughness: 0.55 });
+  const tapis = new THREE.MeshStandardMaterial({ color: '#7a2a2a', roughness: 0.9 });
+  const { demiLargeur: X, demiLongueur: Z, mur: e } = NEF;
+  hall.add(
+    bloc(2 * X, 0.1, 2 * Z, sol, 0, -0.05, 0),
+    bloc(3, 0.012, 2 * Z - 4, tapis, 0, 0.006, 0),
+  );
+  const toit = new THREE.Mesh(new THREE.PlaneGeometry(2 * X + 2 * e, 2 * Z + 2 * e),
+    new THREE.MeshStandardMaterial({ color: '#2c2933', roughness: 1, side: THREE.BackSide }));
   toit.rotation.x = -Math.PI / 2;
   toit.position.y = HAUTEUR_HALL;
-  hall.add(plancher, toit);
-
-  const { sas, sortie, epaisseurSeuil: e, hauteurOuverture: h } = GABARIT;
-  const largeur = sas.maxX - sas.minX;
-  const axe = (sas.minX + sas.maxX) / 2;
+  hall.add(toit);
+  // Murs pleins (les boîtes de collision du hall), puis linteaux et seuils des entrées.
+  const h = GABARIT.entree.hauteur;
+  for (const boite of obstaclesHall()) {
+    const xs = boite.map((p) => p[0]);
+    const zs = boite.map((p) => p[1]);
+    const [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
+    hall.add(bloc(x1 - x0, HAUTEUR_HALL, z1 - z0, mur, (x0 + x1) / 2, HAUTEUR_HALL / 2, (z0 + z1) / 2));
+  }
+  const largeur = GABARIT.entree.largeur;
   PLACES.forEach((place) => {
     const cote = new THREE.Group();
     cote.position.set(place.origine[0], 0, place.origine[1]);
     cote.rotation.y = place.angle;
-    const debut = 1.1 - COTE / 2 - 0.15;
-    const fin = 1.1 + COTE / 2 + 0.15;
-    // Face côté hall avancée de 2 cm : pas de faces confondues avec le fond du sas.
-    const z = sortie + (e - 0.02) / 2;
-    const ep = e + 0.02;
+    const milieu = (FACE_SALLE + FACE_NEF) / 2;
     cote.add(
-      bloc(sas.minX - debut, HAUTEUR_HALL, ep, mur, (debut + sas.minX) / 2, HAUTEUR_HALL / 2, z),
-      bloc(fin - sas.maxX, HAUTEUR_HALL, ep, mur, (sas.maxX + fin) / 2, HAUTEUR_HALL / 2, z),
-      bloc(largeur, HAUTEUR_HALL - h, ep, mur, axe, (HAUTEUR_HALL + h) / 2, z),
-      bloc(largeur, 0.1, e, plafond, axe, -0.05, sortie + e / 2), // seuil
+      bloc(largeur, HAUTEUR_HALL - h, e, mur, 0, (HAUTEUR_HALL + h) / 2, milieu),
+      bloc(largeur, 0.1, e, sol, 0, -0.05, milieu), // seuil
     );
+    hall.add(cote);
     const salle = salles[place.i];
-    const enseigne = panneau([[salle.nom, 'bold 60px'], [salle.theme, 'italic 38px']], {
-      largeur: 2.5, fond: FONCE, encre: '#ffffff', bord: salle.palette?.accent ?? ACCENT,
-    });
-    enseigne.position.set(axe, h + 0.5, sortie - 0.04);
-    enseigne.rotation.y = Math.PI;
     const entree = new THREE.Group();
     entree.position.copy(cote.position);
     entree.rotation.copy(cote.rotation);
+    const enseigne = panneau([[salle.nom, 'bold 60px'], [salle.theme, 'italic 38px']], {
+      largeur: 2.7, fond: FONCE, encre: '#ffffff', bord: salle.palette?.accent ?? ACCENT,
+    });
+    enseigne.position.set(0, h + 0.62, FACE_NEF + 0.04);
     entree.add(enseigne);
-    enseignes.add(entree);
-    // Encadrement lumineux de l'entrée.
+    // Encadrement lumineux de l'entrée, côté nef.
     const liseré = new THREE.MeshBasicMaterial({ color: salle.palette?.accent ?? ACCENT, toneMapped: false });
     const [g, d, haut] = [[0.06, h], [0.06, h], [largeur + 0.06, 0.06]].map(
       ([l, ht]) => new THREE.Mesh(new THREE.BoxGeometry(l, ht, 0.04), liseré),
     );
-    g.position.set(sas.minX, h / 2, sortie - 0.03);
-    d.position.set(sas.maxX, h / 2, sortie - 0.03);
-    haut.position.set(axe, h, sortie - 0.03);
+    g.position.set(-largeur / 2, h / 2, FACE_NEF + 0.03);
+    d.position.set(largeur / 2, h / 2, FACE_NEF + 0.03);
+    haut.position.set(0, h, FACE_NEF + 0.03);
     entree.add(g, d, haut);
-    hall.add(cote);
+    enseignes.add(entree);
   });
 
   // Plan incliné sur son pupitre, face au point de départ.
   const pupitre = new THREE.Group();
   pupitre.position.set(PLAN_HALL.x, 0, PLAN_HALL.z);
+  pupitre.rotation.y = PLAN_HALL.angle;
   const bois = new THREE.MeshStandardMaterial({ color: '#4a3a30', roughness: 0.7 });
   const plan = new THREE.Mesh(
     new THREE.PlaneGeometry(1.5, 1.5),
@@ -223,6 +218,19 @@ function lumieresDe(analyse, donnees, groupe) {
   return resultat.sort((a, b) => Number(b.ombre) - Number(a.ombre));
 }
 
+/** Libère géométries, matériaux, textures et ombres d'un arbre d'objets. */
+export function jeter(racine) {
+  racine.traverse((o) => {
+    o.geometry?.dispose();
+    for (const m of [o.material].flat()) {
+      if (!m) continue;
+      for (const v of Object.values(m)) if (v?.isTexture) v.dispose();
+      m.dispose();
+    }
+    o.shadow?.dispose?.();
+  });
+}
+
 export function creerMonde({ renderer, salles, base }) {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x101014);
@@ -259,16 +267,16 @@ export function creerMonde({ renderer, salles, base }) {
 
   const hemisphere = new THREE.HemisphereLight(AMBIANCE_HALL.ciel, AMBIANCE_HALL.sol, AMBIANCE_HALL.intensite);
   scene.add(hemisphere);
-  const lampesHall = [0, 1, 2].map((i) => {
-    const a = (i * 2 * Math.PI) / 3;
-    const l = new THREE.PointLight(0xfff0dc, 26, 15);
-    l.position.set(Math.sin(a) * 4.5, HAUTEUR_HALL - 0.6, Math.cos(a) * 4.5);
+  const lampesHall = [14, 0, -14].map((z) => {
+    const l = new THREE.PointLight(0xfff0dc, 45, 26);
+    l.position.set(0, HAUTEUR_HALL - 1.2, z);
     scene.add(l);
     return l;
   });
   // Soleil de la verrière, éteint tant que hall.json n'en demande pas. Ses ombres dépendent de la qualité.
   const soleil = new THREE.DirectionalLight(0xffffff, 0);
-  Object.assign(soleil.shadow.camera, { left: -15, right: 15, top: 15, bottom: -15, near: 1, far: 80 });
+  // La caméra d'ombre couvre la nef (20 x 54 m) et ses six salles.
+  Object.assign(soleil.shadow.camera, { left: -32, right: 32, top: 32, bottom: -32, near: 1, far: 120 });
   soleil.shadow.bias = -0.0004;
   soleil.shadow.normalBias = 0.03;
   scene.add(soleil, soleil.target);
@@ -327,6 +335,11 @@ export function creerMonde({ renderer, salles, base }) {
     }
   }
 
+  const cielDe = (o) => {
+    for (let p = o; p; p = p.parent) if (/^Nef_ciel/i.test(p.name)) return p.name;
+    return '';
+  };
+
   /** Remplace le hall de secours par musee/web/hall.glb et hall.json s'ils existent. */
   async function chargerHall() {
     const donnees = await chargerDonnees(FICHIERS_HALL, { base });
@@ -359,7 +372,11 @@ export function creerMonde({ renderer, salles, base }) {
       if (o.isLight) incluses.push(o);
       if (o.name === 'depart_visiteur') departObjet = o;
       if (o.name === 'plan_hall') planObjet = o;
-      if (o.isMesh && !caches.has(o)) {
+      if (o.isMesh && !caches.has(o) && /^Nef_ciel/i.test(cielDe(o))) {
+        // Panorama émissif (sphère de 90 m) : hors ombres et brouillard.
+        o.castShadow = o.receiveShadow = false;
+        for (const m of [o.material].flat()) m.fog = false;
+      } else if (o.isMesh && !caches.has(o)) {
         o.receiveShadow = true;
         // Les vitres laissent passer le soleil de la verrière.
         o.castShadow = ![o.material].flat().some((m) => m.transparent || m.transmission > 0);
@@ -398,8 +415,11 @@ export function creerMonde({ renderer, salles, base }) {
     const position = departObjet?.getWorldPosition(new THREE.Vector3())
       ?? (donnees.depart && new THREE.Vector3(...donnees.depart.position));
     if (position) {
-      const [cx, , cz] = donnees.depart?.cible ?? [0, 0, plan.z];
-      departHall = { x: position.x, z: position.z, lacet: Math.atan2(position.x - cx, position.z - cz), tangage: -0.1 };
+      const [cx, cy, cz] = donnees.depart?.cible ?? [0, 1.6, plan.z];
+      const loin = Math.hypot(position.x - cx, position.z - cz);
+      // Regard vers la cible déclarée (relevée vers la coupole), borné pour garder l'allée en vue.
+      const tangage = Math.max(-0.2, Math.min(0.3, Math.atan2(cy - 1.6, loin || 1)));
+      departHall = { x: position.x, z: position.z, lacet: Math.atan2(position.x - cx, position.z - cz), tangage };
     }
 
     hall.coque.removeFromParent();
@@ -433,16 +453,22 @@ export function creerMonde({ renderer, salles, base }) {
         for (const o of retirer) o.removeFromParent();
       },
     });
+    // Le monde a pu être libéré pendant la construction : on jette la salle au lieu de l'installer.
+    if (libere) {
+      groupe.removeFromParent();
+      jeter(groupe);
+      return null;
+    }
     const lumieres = lumieresDe(analyse, donnees, groupe);
 
     const retour = panneau([['Hall central', 'bold 84px']], {
       largeur: 1.7, fond: FONCE, encre: '#ffffff', bord: ACCENT,
     });
-    retour.position.set(GABARIT.interieur - 0.03, 3.04, (GABARIT.ouverture.minZ + GABARIT.ouverture.maxZ) / 2);
-    retour.rotation.y = -Math.PI / 2;
+    retour.position.set(0, GABARIT.entree.hauteur + 0.42, FACE_SALLE - 0.08);
+    retour.rotation.y = Math.PI;
     groupe.add(retour);
 
-    // Le sas et le mur percé restent toujours affichés ; le reste suit la visibilité.
+    // Le mur de l'entrée reste toujours affiché ; le reste suit la visibilité.
     groupe.updateMatrixWorld(true);
     const interieur = [];
     const boite = new THREE.Box3();
@@ -452,8 +478,8 @@ export function creerMonde({ renderer, salles, base }) {
       maille.castShadow = !vitre;
       maille.receiveShadow = true;
       boite.setFromObject(maille).applyMatrix4(inverse);
-      const bordSas = boite.max.x >= 6.2 && boite.min.z <= GABARIT.ouverture.maxZ + 0.3;
-      if (!bordSas) interieur.push(maille);
+      const murEntree = boite.min.z >= FACE_SALLE - 0.05;
+      if (!murEntree) interieur.push(maille);
     }
     ombresDeContact(analyse, place, groupe);
     groupe.traverse((o) => {
@@ -467,6 +493,7 @@ export function creerMonde({ renderer, salles, base }) {
       lumieres,
       oeuvres: analyse.oeuvres,
       remplacement: analyse.remplacement,
+      ambiance: analyse.ambiance ?? null,
       cliquables: [...analyse.cliquables, retour],
       obstacles: analyse.aDesCollisions ? analyse.obstacles : [...obstaclesGabarit(place), ...analyse.obstacles],
       triangles: analyse.triangles,
@@ -543,8 +570,8 @@ export function creerMonde({ renderer, salles, base }) {
   function suivre(position, dt) {
     lieu = lieuDe(position, lieu);
     voulue = foyer(position, lieu, voulue);
-    // Du fond d'une salle, aucune autre n'est visible : seulement depuis le hall ou son propre sas.
-    const dehors = lieu === HALL || versLocal(PLACES[lieu], position)[0] > 5.5;
+    // Du fond d'une salle, aucune autre n'est visible : seulement depuis la nef ou près de l'entrée.
+    const dehors = lieu === HALL || versLocal(PLACES[lieu], position)[1] > GABARIT.demiProfondeur - 3;
     for (const etat of etats) {
       const c = etat.charge;
       if (!c) continue;
@@ -563,7 +590,7 @@ export function creerMonde({ renderer, salles, base }) {
     for (const l of [...projecteurs, ...ponctuelles]) l.intensity = (l.userData.cible ?? 0) * montee;
 
     const c = lieu === HALL ? null : etats[lieu].charge;
-    const ambiance = !c ? ambianceHall : (!c.remplacement && c.donnees.rendu.ambiance) || AMBIANCE_PROVISOIRE;
+    const ambiance = !c ? ambianceHall : (c.remplacement ? c.ambiance : c.donnees.rendu.ambiance) || AMBIANCE_PROVISOIRE;
     const k = Math.min(1, dt * 4);
     hemisphere.color.lerp(couleur.set(ambiance.ciel), k);
     hemisphere.groundColor.lerp(couleur.set(ambiance.sol), k);
@@ -613,15 +640,7 @@ export function creerMonde({ renderer, salles, base }) {
     liberer() {
       libere = true;
       if (!hall.coque.parent) scene.add(hall.coque); // à libérer aussi
-      scene.traverse((o) => {
-        o.geometry?.dispose();
-        for (const m of [o.material].flat()) {
-          if (!m) continue;
-          for (const v of Object.values(m)) if (v?.isTexture) v.dispose();
-          m.dispose();
-        }
-        o.shadow?.dispose?.();
-      });
+      jeter(scene);
       environnement.dispose();
     },
   };

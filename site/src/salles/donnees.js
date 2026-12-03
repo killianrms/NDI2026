@@ -82,7 +82,15 @@ function normaliserOeuvre(brute) {
   const cartelBrut = champ(brute, 'cartel');
   const source = estObjet(cartelBrut) ? { ...brute, ...cartelBrut } : brute;
   const annee = Number(champ(source, 'annee', 'an', 'year', 'date'));
+  const estReel = champ(brute, 'reel', 'fait_reel');
+  const fiction = champ(brute, 'fiction');
+  const mention = sansAccents(champ(brute, 'mention') ?? '');
+  let reel;
+  if (estReel === true || mention.includes('fait reel')) reel = true;
+  else if (estReel === false || fiction === true || mention.includes('imagin')) reel = false;
   return {
+    reel,
+    source: texte(champ(brute, 'source', 'sources', 'reference')),
     id: texte(champ(brute, 'id', 'objet', 'nom_objet', 'object', 'name')),
     annee: Number.isFinite(annee) && annee > 0 ? annee : undefined,
     titre: texte(champ(source, 'titre', 'title', 'nom')),
@@ -113,6 +121,8 @@ function fusionnerOeuvres(secours, brutes) {
       // L'identifiant du registre est conservé ; `noeud` désigne l'objet dans la scène.
       if (brute.id && brute.id !== cible.id) definis.noeud ??= brute.id;
       delete definis.id;
+      // Texte de la forme simple du registre, si la salle provisoire ne peut pas reprendre l'objet du GLB.
+      if (definis.alt && cible.forme) definis.altSecours = cible.alt;
       Object.assign(cible, definis);
       reprises.add(cible);
     } else if (brute.id && brute.titre) {
@@ -201,6 +211,7 @@ export function normaliserSalle(salle, json) {
     theme: salle.theme,
     palette: salle.palette,
     disposition: texte(champ(racine, 'disposition')), // lu pour hall.json seulement
+    gabarit: texte(champ(racine, 'gabarit')), // `nef-15x20` attendu (disposition.js)
     oeuvres: oeuvres.sort((a, b) => (a.annee ?? 0) - (b.annee ?? 0)),
     lumieres: enListe(champ(racine, 'lumieres', 'lights', 'eclairages')).map((l) => normaliserLumiere(l, zEnHaut)),
     rendu: normaliserRendu(champ(racine, 'rendu_threejs', 'rendu')),

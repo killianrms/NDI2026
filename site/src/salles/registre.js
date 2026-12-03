@@ -1,10 +1,14 @@
-import { COLLECTIFS, CONCOURS_LEPINE, SALLE_FORTE, SAVANTS_FOUS } from './contenus.js';
+import { CASINO_FUTUR, COLLECTIFS, CONCOURS_LEPINE, SALLE_FORTE, SAVANTS_FOUS, reel } from './contenus.js';
 
 // Registre des salles, dans l'ordre du parcours. `oeuvres` contient les textes de la salle
 // provisoire ; les fichiers <id>.glb et <id>.json les remplacent dès qu'ils sont copiés.
 // Données pures, sans Three.js : ce module sert aussi au script de copie et aux tests.
 
 export const MENTION_FICTION = 'Découverte imaginée';
+export const MENTION_REEL = 'Fait réel';
+
+/** Mention d'une œuvre : « Fait réel » (avec sa source) ou « Découverte imaginée ». */
+export const mentionDe = (oeuvre) => (oeuvre?.reel ? MENTION_REEL : MENTION_FICTION);
 
 const enSoulignes = (texte) =>
   texte.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
@@ -74,20 +78,34 @@ export const SALLES = [
       fiches: [
         {
           ref: 'F-01',
+          titre: 'La chenille qui mange le plastique',
+          annee: 2017,
+          source: 'Bombelli, Howe, Bertocchini, Current Biology, avril 2017',
+          note: 'Fait réel.',
+        },
+        {
+          ref: 'F-02',
+          titre: 'L’enzyme améliorée par accident',
+          annee: 2018,
+          source: 'Austin et al., PNAS, avril 2018',
+          note: 'Fait réel.',
+        },
+        {
+          ref: 'F-03',
           titre: 'Le Plastique Mangeable',
           annee: 2030,
           source: 'Carnet de laboratoire, page 4',
           note: 'Café renversé sur une culture de bactéries.',
         },
         {
-          ref: 'F-02',
+          ref: 'F-04',
           titre: 'La Super-Batterie au Sel',
           annee: 2038,
           source: 'Carnet de cuisine, page 12',
           note: 'Recette de pâtes ratée.',
         },
         {
-          ref: 'F-03',
+          ref: 'F-05',
           titre: 'la super batterie au sel',
           annee: 2038,
           source: 'Bulletin du musée, qui recopie le carnet de cuisine, page 12',
@@ -96,6 +114,12 @@ export const SALLES = [
       ],
     },
     oeuvres: [
+      reel('chenille_plastique', 2017, 'La chenille qui mange le plastique',
+        'Une apicultrice-chercheuse retire des chenilles de fausse teigne de ses ruches et les met dans un sac plastique, qui se retrouve troué. Cette découverte annonce le Plastique Mangeable imaginé de 2030.',
+        'Bombelli, Howe, Bertocchini, Current Biology, avril 2017'),
+      reel('enzyme_pet', 2018, 'L’enzyme améliorée par accident',
+        'En étudiant une enzyme qui digère le plastique PET, des chercheurs la rendent plus efficace sans le vouloir.',
+        'Austin et al., PNAS, avril 2018'),
       {
         id: 'oeuvre_plastique_mangeable',
         annee: 2030,
@@ -122,6 +146,14 @@ export const SALLES = [
     ouverte: true,
     fichiers: fichiers('salle-forte'),
     ...SALLE_FORTE,
+  },
+  {
+    id: 'casino-futur',
+    nom: 'Le Casino du Futur',
+    theme: 'Jeux et intelligences artificielles',
+    ouverte: true,
+    fichiers: fichiers('casino-futur'),
+    ...CASINO_FUTUR,
   },
 ];
 

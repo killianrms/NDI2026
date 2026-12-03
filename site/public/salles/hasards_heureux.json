@@ -1,28 +1,70 @@
 {
   "salle": "Les Hasards Heureux",
-  "theme": "Découvertes accidentelles (toutes imaginées)",
-  "mention_fiction": "Toutes les découvertes de cette salle sont imaginées.",
+  "theme": "Découvertes accidentelles, de 2017 à 2038",
+  "mention_fiction": "Jusqu'en 2026 : faits réels, avec leur source. Après 2026 : découvertes imaginées.",
   "fichier": "hasards_heureux.glb",
+  "gabarit": "nef-15x20",
+  "entree": {
+    "noeud": "entree_salle",
+    "largeur": 4.0,
+    "hauteur": 3.4
+  },
   "unites": "mètres, Y vers le haut (glTF)",
   "repere": "gltf",
-  "triangles": 122667,
-  "taille_octets": 10678864,
+  "triangles": 133909,
+  "taille_octets": 11357700,
   "depart": {
     "noeud": "depart_visiteur",
     "position": [
       0.0,
       0.0,
-      4.6
+      8.0
     ],
     "cible": [
       0.0,
       1.0,
-      -1.0
+      -2.2
     ],
     "hauteur_yeux": 1.6,
     "regard": "vers -Z (fond de la salle, titre et oeuvres)"
   },
   "oeuvres": [
+    {
+      "id": "oeuvre_chenille_plastique",
+      "noeud": "oeuvre_chenille_plastique",
+      "annee": 2017,
+      "titre": "Les Chenilles Mangeuses",
+      "mention": "Fait réel",
+      "fiction": false,
+      "reel": true,
+      "source": "P. Bombelli, C. J. Howe, F. Bertocchini, « Polyethylene bio-degradation by caterpillars of the wax moth Galleria mellonella », Current Biology 27, avril 2017",
+      "cartel": "En 2017, Federica Bertocchini, chercheuse et apicultrice, retire de ses ruches des chenilles de fausse teigne et les enferme dans un sac plastique. Peu après, le sac est criblé de trous : les chenilles digèrent le polyéthylène.\nSource : Bombelli et al., Current Biology, 2017.",
+      "texte_alternatif": "Dans une vitrine murale, devant un morceau de cadre de ruche aux alvéoles de cire dorée, un sac plastique translucide est percé de trous sombres. Trois petites chenilles crème à tête brune rampent sur le sac, près des trous.",
+      "position": [
+        -7.33,
+        0.0,
+        5.6
+      ],
+      "cartel_noeud": "cartel_chenille_plastique"
+    },
+    {
+      "id": "oeuvre_enzyme_pet",
+      "noeud": "oeuvre_enzyme_pet",
+      "annee": 2018,
+      "titre": "L'Enzyme Améliorée",
+      "mention": "Fait réel",
+      "fiction": false,
+      "reel": true,
+      "source": "H. P. Austin et al., « Characterization and engineering of a plastic-degrading aromatic polyesterase », PNAS 115, avril 2018",
+      "cartel": "En 2018, des chercheurs étudient une enzyme qui digère le plastique des bouteilles, trouvée au Japon en 2016. En modifiant sa forme pour la comprendre, ils la rendent par hasard plus efficace.\nSource : Austin et al., PNAS, 2018.",
+      "texte_alternatif": "Dans une vitrine murale, une petite bouteille en plastique transparent à bouchon bleu se dresse sur un pied de bois. Quatre rubans colorés, vert menthe, moutarde, orange et bleu, s'enroulent autour d'elle comme une maquette de protéine qui l'enserre.",
+      "position": [
+        -7.33,
+        0.0,
+        2.6
+      ],
+      "cartel_noeud": "cartel_enzyme_pet"
+    },
     {
       "id": "oeuvre_plastique_mangeable",
       "noeud": "oeuvre_plastique_mangeable",
@@ -30,12 +72,13 @@
       "titre": "Le Plastique Mangeable",
       "mention": "Découverte imaginée",
       "fiction": true,
+      "reel": false,
       "cartel": "En 2030, un chercheur renverse son café sur une culture de bactéries. Le lendemain, les bactéries arrosées de café dévorent une bouteille en plastique oubliée dans la boîte. Leurs descendantes digèrent aujourd'hui nos déchets plastiques en quelques semaines.",
       "texte_alternatif": "Sur un socle clair, une grande boîte de laboratoire ronde en verre, remplie de gélose ambrée. Derrière, une tasse blanche renversée, ouverture tournée vers le visiteur, garde un fond de café ; sa lèvre repose sur le bord de la boîte et un dernier filet de café coule jusqu'à une tache brune sur la gélose. Couchée dans la boîte, une bouteille en plastique transparente est trouée de morsures aux bords grignotés et son fond a disparu ; de petites colonies de bactéries vertes et orange, en gouttes brillantes, sont posées près des trous et sur la tache de café. À gauche, quelques éclats de plastique transparent légèrement bleuté, détachés de la bouteille, et plus loin le bouchon bleu.",
       "position": [
-        -2.6,
+        -3.2,
         0.0,
-        -1.0
+        -2.2
       ],
       "cartel_noeud": "cartel_plastique_mangeable"
     },
@@ -46,12 +89,13 @@
       "titre": "La Super-Batterie au Sel",
       "mention": "Découverte imaginée",
       "fiction": true,
+      "reel": false,
       "cartel": "En 2038, une chimiste rate sa recette de pâtes : beaucoup trop de sel, et l'eau qui déborde sur deux fils oubliés près de la casserole. Les cristaux formés au fond gardent l'électricité dix fois mieux qu'une batterie de l'époque, avec du simple sel de cuisine.",
       "texte_alternatif": "Sur un socle clair, une casserole en inox brillant posée sur une plaque de cuisson noire déborde de spaghettis, crus en éventail et cuits par-dessus le bord. Une croûte de cristaux de sel blancs et translucides, cubes et prismes de toutes tailles, couvre le bord et coule le long de la casserole ; une flaque de sel granuleux s'étale sur la plaque. Deux électrodes, cuivre marqué plus et zinc marqué moins, trempent dans l'eau ; leurs câbles rouge et noir allument une grosse ampoule posée sur un bloc de bois. Devant, une jauge de batterie verte affiche 100 % et quelques spaghettis crus attendent à plat. Entre la casserole et l'ampoule, une grande salière en verre pleine de sel et un petit tas de sel renversé.",
       "position": [
-        2.6,
+        3.2,
         0.0,
-        -1.0
+        -2.2
       ],
       "cartel_noeud": "cartel_batterie_sel"
     }
@@ -61,17 +105,17 @@
       "nom": "L_Cle_plastique",
       "couleur": "#fff6e9",
       "position": [
-        -1.35,
-        3.8,
-        1.6
+        -1.95,
+        5.6,
+        0.4
       ],
       "intensite": 33.42,
       "watts_cycles": 420.0,
       "type": "spot",
       "cible": [
-        -2.293,
-        1.611,
-        -0.221
+        -2.644,
+        3.008,
+        -0.941
       ],
       "angle": 0.489,
       "penombre": 0.55,
@@ -81,17 +125,17 @@
       "nom": "L_Cle_batterie",
       "couleur": "#fff6e9",
       "position": [
-        1.3,
-        3.8,
-        1.6
+        1.9,
+        5.6,
+        0.4
       ],
       "intensite": 23.87,
       "watts_cycles": 300.0,
       "type": "spot",
       "cible": [
-        2.182,
-        1.697,
-        -0.349
+        2.555,
+        3.055,
+        -1.047
       ],
       "angle": 0.489,
       "penombre": 0.55,
@@ -103,14 +147,15 @@
       "couleur": "#fff3e4",
       "position": [
         0.0,
-        3.74,
-        2.4
+        5.54,
+        4.5
       ],
-      "intensite": 28.64,
+      "intensite": 42.96,
       "ombre": false,
       "remplace": [
         "L_Dalle_0",
-        "L_Dalle_1"
+        "L_Dalle_1",
+        "L_Dalle_2"
       ]
     },
     {
@@ -119,14 +164,15 @@
       "couleur": "#fff3e4",
       "position": [
         0.0,
-        3.74,
-        -2.4
+        5.54,
+        -4.5
       ],
-      "intensite": 28.64,
+      "intensite": 42.96,
       "ombre": false,
       "remplace": [
-        "L_Dalle_2",
-        "L_Dalle_3"
+        "L_Dalle_3",
+        "L_Dalle_4",
+        "L_Dalle_5"
       ]
     },
     {
@@ -134,8 +180,8 @@
       "couleur": "#ffe6ca",
       "position": [
         0.0,
-        3.8,
-        -4.0
+        5.6,
+        -8.0
       ],
       "intensite": 38.2,
       "watts_cycles": 240.0,
@@ -143,7 +189,7 @@
       "cible": [
         0.0,
         2.4,
-        -6.0
+        -10.0
       ],
       "angle": 2.2,
       "penombre": 0.9,
@@ -153,9 +199,9 @@
       "nom": "L_Ampoule_batterie",
       "couleur": "#ffcd94",
       "position": [
-        3.325,
+        3.925,
         1.142,
-        -1.25
+        -2.45
       ],
       "intensite": 4.0,
       "watts_cycles": 30.0,
@@ -167,9 +213,9 @@
       "nom": "L_Ampoule_batterie",
       "couleur": "#ffcd94",
       "position": [
-        3.325,
+        3.925,
         1.142,
-        -1.25
+        -2.45
       ],
       "intensite": 2.39,
       "watts_cycles": 30.0,
@@ -179,17 +225,17 @@
       "nom": "L_Cartel_1",
       "couleur": "#fff6e9",
       "position": [
-        -2.6,
-        3.8,
-        1.85
+        -3.2,
+        5.6,
+        0.65
       ],
       "intensite": 12.73,
       "watts_cycles": 160.0,
       "type": "spot",
       "cible": [
-        -2.6,
-        1.113,
-        0.515
+        -3.2,
+        2.742,
+        -0.261
       ],
       "angle": 0.454,
       "penombre": 0.7,
@@ -199,17 +245,17 @@
       "nom": "L_Cartel_2",
       "couleur": "#fff6e9",
       "position": [
-        2.6,
-        3.8,
-        1.85
+        3.2,
+        5.6,
+        0.65
       ],
       "intensite": 12.73,
       "watts_cycles": 160.0,
       "type": "spot",
       "cible": [
-        2.6,
-        1.113,
-        0.515
+        3.2,
+        2.742,
+        -0.261
       ],
       "angle": 0.454,
       "penombre": 0.7,
@@ -219,17 +265,17 @@
       "nom": "L_Cle_batterie",
       "couleur": "#fff6e9",
       "position": [
-        1.3,
-        3.8,
-        1.6
+        1.9,
+        5.6,
+        0.4
       ],
       "intensite": 23.87,
       "watts_cycles": 300.0,
       "type": "spot",
       "cible": [
-        2.182,
-        1.697,
-        -0.349
+        2.555,
+        3.055,
+        -1.047
       ],
       "angle": 0.489,
       "penombre": 0.55,
@@ -239,17 +285,17 @@
       "nom": "L_Cle_plastique",
       "couleur": "#fff6e9",
       "position": [
-        -1.35,
-        3.8,
-        1.6
+        -1.95,
+        5.6,
+        0.4
       ],
       "intensite": 33.42,
       "watts_cycles": 420.0,
       "type": "spot",
       "cible": [
-        -2.293,
-        1.611,
-        -0.221
+        -2.644,
+        3.008,
+        -0.941
       ],
       "angle": 0.489,
       "penombre": 0.55,
@@ -259,17 +305,17 @@
       "nom": "L_Contre_batterie",
       "couleur": "#ffe6ca",
       "position": [
-        3.2,
         3.8,
-        -3.6
+        5.6,
+        -4.8
       ],
       "intensite": 17.51,
       "watts_cycles": 220.0,
       "type": "spot",
       "cible": [
-        2.742,
-        1.599,
-        -1.613
+        3.466,
+        2.994,
+        -3.352
       ],
       "angle": 0.593,
       "penombre": 0.7,
@@ -279,17 +325,17 @@
       "nom": "L_Contre_plastique",
       "couleur": "#ffe6ca",
       "position": [
-        -3.2,
-        3.8,
-        -3.6
+        -3.8,
+        5.6,
+        -4.8
       ],
       "intensite": 17.51,
       "watts_cycles": 220.0,
       "type": "spot",
       "cible": [
-        -2.742,
-        1.599,
-        -1.613
+        -3.466,
+        2.994,
+        -3.352
       ],
       "angle": 0.593,
       "penombre": 0.7,
@@ -300,8 +346,8 @@
       "couleur": "#fff3e4",
       "position": [
         0.0,
-        4.14,
-        3.6
+        5.94,
+        7.5
       ],
       "intensite": 14.32,
       "watts_cycles": 180.0,
@@ -312,8 +358,8 @@
       "couleur": "#fff3e4",
       "position": [
         0.0,
-        4.14,
-        1.2
+        5.94,
+        4.5
       ],
       "intensite": 14.32,
       "watts_cycles": 180.0,
@@ -324,8 +370,8 @@
       "couleur": "#fff3e4",
       "position": [
         0.0,
-        4.14,
-        -1.2
+        5.94,
+        1.5
       ],
       "intensite": 14.32,
       "watts_cycles": 180.0,
@@ -336,8 +382,32 @@
       "couleur": "#fff3e4",
       "position": [
         0.0,
-        4.14,
-        -3.6
+        5.94,
+        -1.5
+      ],
+      "intensite": 14.32,
+      "watts_cycles": 180.0,
+      "type": "point"
+    },
+    {
+      "nom": "L_Dalle_4",
+      "couleur": "#fff3e4",
+      "position": [
+        0.0,
+        5.94,
+        -4.5
+      ],
+      "intensite": 14.32,
+      "watts_cycles": 180.0,
+      "type": "point"
+    },
+    {
+      "nom": "L_Dalle_5",
+      "couleur": "#fff3e4",
+      "position": [
+        0.0,
+        5.94,
+        -7.5
       ],
       "intensite": 14.32,
       "watts_cycles": 180.0,
@@ -348,16 +418,16 @@
       "couleur": "#ffe6ca",
       "position": [
         2.3,
-        3.8,
-        -4.0
+        5.6,
+        -8.0
       ],
       "intensite": 19.1,
       "watts_cycles": 240.0,
       "type": "spot",
       "cible": [
         2.3,
-        2.08,
-        -6.458
+        3.056,
+        -9.59
       ],
       "angle": 1.222,
       "penombre": 0.9,
@@ -368,16 +438,16 @@
       "couleur": "#ffe6ca",
       "position": [
         -2.3,
-        3.8,
-        -4.0
+        5.6,
+        -8.0
       ],
       "intensite": 19.1,
       "watts_cycles": 240.0,
       "type": "spot",
       "cible": [
         -2.3,
-        2.08,
-        -6.458
+        3.056,
+        -9.59
       ],
       "angle": 1.222,
       "penombre": 0.9,
@@ -387,49 +457,69 @@
       "nom": "L_Oups",
       "couleur": "#ffe6ca",
       "position": [
-        3.8,
-        3.8,
-        1.2
+        5.3,
+        5.6,
+        4.0
       ],
       "intensite": 11.14,
       "watts_cycles": 140.0,
       "type": "spot",
       "cible": [
-        6.331,
-        2.189,
-        1.2
+        7.0,
+        3.128,
+        4.0
       ],
       "angle": 0.873,
       "penombre": 0.9,
       "ombre": false
     },
     {
-      "nom": "L_Panneau_reel",
+      "nom": "L_Reel_chenille_plastique",
       "couleur": "#fff6e9",
       "position": [
-        -3.8,
-        3.8,
-        0.9
+        -5.4,
+        5.6,
+        5.02
       ],
-      "intensite": 18.3,
-      "watts_cycles": 230.0,
+      "intensite": 19.1,
+      "watts_cycles": 240.0,
       "type": "spot",
       "cible": [
-        -6.122,
-        1.9,
-        0.9
+        -6.768,
+        2.93,
+        5.02
       ],
-      "angle": 1.117,
-      "penombre": 0.9,
+      "angle": 0.977,
+      "penombre": 0.85,
+      "ombre": false
+    },
+    {
+      "nom": "L_Reel_enzyme_pet",
+      "couleur": "#fff6e9",
+      "position": [
+        -5.4,
+        5.6,
+        2.02
+      ],
+      "intensite": 19.1,
+      "watts_cycles": 240.0,
+      "type": "spot",
+      "cible": [
+        -6.768,
+        2.93,
+        2.02
+      ],
+      "angle": 0.977,
+      "penombre": 0.85,
       "ombre": false
     },
     {
       "nom": "L_Suspension_batterie",
       "couleur": "#ffdeb3",
       "position": [
-        2.5,
+        3.1,
         2.72,
-        -1.05
+        -2.25
       ],
       "intensite": 4.38,
       "watts_cycles": 55.0,
@@ -439,9 +529,9 @@
       "nom": "L_Suspension_plastique",
       "couleur": "#ffdeb3",
       "position": [
-        -2.5,
+        -3.1,
         2.72,
-        -1.05
+        -2.25
       ],
       "intensite": 4.38,
       "watts_cycles": 55.0,

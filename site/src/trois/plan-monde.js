@@ -1,17 +1,15 @@
 // Géométrie du musée continu (collisions, lieu courant, visibilité), sans Three.js.
-// Les dimensions et positions viennent de ../salles/disposition.js.
+// Les dimensions et positions viennent de ../salles/disposition.js (disposition `nef-6`).
 import {
-  APOTHEME, COQUE, COTE, DECALAGE_SALLE, DEPART_HALL, GABARIT, HAUTEUR_HALL, NOMBRE_COTES, PLACES, PLAN_HALL,
-  placement, versMonde,
+  COQUE, DEPART_HALL, FACE_NEF, FACE_SALLE, GABARIT, HAUTEUR_HALL, NEF, PLACES, PLAN_HALL, dansSalle, placement,
+  versMonde,
 } from '../salles/disposition.js';
 
-export {
-  APOTHEME, COQUE, COTE, DEPART_HALL, GABARIT, HAUTEUR_HALL, NOMBRE_COTES, PLACES, PLAN_HALL, placement, versMonde,
-};
+export { COQUE, DEPART_HALL, GABARIT, HAUTEUR_HALL, NEF, PLACES, PLAN_HALL, dansSalle, placement, versMonde };
 import { deplacer } from './collisions.js';
 
 export const HALL = 'hall';
-const MILIEU_SAS = (GABARIT.sas.minX + GABARIT.sas.maxX) / 2;
+const DEMI_ENTREE = GABARIT.entree.largeur / 2;
 
 export function versLocal(place, [x, z]) {
   const c = Math.cos(place.angle);
@@ -23,64 +21,60 @@ export function versLocal(place, [x, z]) {
 
 const rectangle = (place, minX, minZ, maxX, maxZ) =>
   [[minX, minZ], [maxX, minZ], [maxX, maxZ], [minX, maxZ]].map((p) => versMonde(place, p));
+const boite = (minX, minZ, maxX, maxZ) => [[minX, minZ], [maxX, minZ], [maxX, maxZ], [minX, maxZ]];
 
-/** Collisions du hall : chaque côté est un mur percé de l'entrée d'un sas. */
+/** Collisions du hall de secours : deux murs longs percés de trois entrées, deux murs de bout. */
 export function obstaclesHall() {
-  const obstacles = [];
-  for (const place of PLACES) {
-    // Le milieu du côté est à x local = -DECALAGE_SALLE.
-    const debut = -DECALAGE_SALLE - COTE / 2 - 0.15;
-    const fin = -DECALAGE_SALLE + COTE / 2 + 0.15;
-    const z = [GABARIT.sortie, GABARIT.sortie + GABARIT.epaisseurSeuil];
-    obstacles.push(rectangle(place, debut, z[0], GABARIT.sas.minX, z[1]));
-    obstacles.push(rectangle(place, GABARIT.sas.maxX, z[0], fin, z[1]));
+  const { demiLargeur: X, demiLongueur: Z, mur: e } = NEF;
+  const obstacles = [boite(-X - e, -Z - e, X + e, -Z), boite(-X - e, Z, X + e, Z + e)];
+  for (const cote of [-1, 1]) {
+    const trous = PLACES.filter((p) => p.cote === cote).map((p) => p.origine[1]).sort((a, b) => a - b);
+    const bords = [-Z - e, ...trous.flatMap((z) => [z - DEMI_ENTREE, z + DEMI_ENTREE]), Z + e];
+    const [x0, x1] = cote < 0 ? [-X - e, -X] : [X, X + e];
+    for (let k = 0; k < bords.length; k += 2) obstacles.push(boite(x0, bords[k], x1, bords[k + 1]));
   }
   return obstacles;
 }
 
 /** Barrière provisoire devant une salle pas encore chargée. */
-export const barriere = (place) =>
-  rectangle(place, GABARIT.sas.minX, GABARIT.sortie, GABARIT.sas.maxX, GABARIT.sortie + 0.1);
+export const barriere = (place) => rectangle(place, -DEMI_ENTREE, FACE_NEF - 0.1, DEMI_ENTREE, FACE_NEF);
 
 /** Collisions de secours d'une salle : les boîtes du gabarit à hauteur de visiteur. */
 export const obstaclesGabarit = (place) =>
-  COQUE.filter(([, , minY]) => minY < 1.75).map(([, minX, , minZ, maxX, , maxZ]) =>
-    rectangle(place, minX, minZ, maxX, maxZ));
+  COQUE.filter(([, , minY]) => minY < 1.75).map(([, minX, , minZ, maxX, , maxZ]) => rectangle(place, minX, minZ, maxX, maxZ));
 
 /**
- * Lieu où se trouve le visiteur : indice d'une salle (sas compris), sinon `hall`, quelle
- * que soit la forme du hall. Dans l'épaisseur d'un seuil, le lieu précédent est conservé.
+ * Lieu où se trouve le visiteur : indice d'une salle, sinon `hall`. Dans l'épaisseur du mur
+ * de la nef (le seuil), le lieu précédent est conservé.
  */
 export function lieuDe(position, precedent = HALL) {
-  const { sas, sortie, epaisseurSeuil } = GABARIT;
+  const { demiLargeur: L, demiProfondeur: P, mur: M } = GABARIT;
   for (const place of PLACES) {
     const [x, z] = versLocal(place, position);
-    if (x < -6.3 || x > 8.5 || z > 6.3 || z < sortie) continue;
-    if (z >= sortie + epaisseurSeuil) return place.i;
-    if (x >= sas.minX && x <= sas.maxX) return precedent;
+    if (Math.abs(x) > L + M || z < -P - M || z > FACE_NEF) continue;
+    if (z <= FACE_SALLE) return place.i;
+    return precedent === place.i ? place.i : HALL;
   }
   return HALL;
 }
 
 /**
- * Peut-on voir l'intérieur de la salle depuis ce point, à travers l'entrée du sas puis
- * l'ouverture de la salle ? Test en plan : le sas en L masque presque tout.
+ * Peut-on voir l'intérieur de la salle depuis la nef, à travers l'ouverture de 4 m dans un mur de
+ * 0,5 m ? On vise des points à 3 m derrière l'entrée : un regard rasant ne compte pas.
  */
 export function salleVisible(place, position) {
   const [x, z] = versLocal(place, position);
-  if (z >= GABARIT.sortie + 0.3) return false; // derrière le côté du hall : traité par lieuDe
-  const { ouverture, sas } = GABARIT;
-  for (let k = 0; k <= 12; k++) {
-    const cz = ouverture.minZ + ((ouverture.maxZ - ouverture.minZ) * k) / 12;
-    const t = (GABARIT.sortie - z) / (cz - z);
-    const passage = x + (ouverture.x - x) * t;
-    if (passage >= sas.minX - 0.25 && passage <= sas.maxX + 0.25) return true;
+  if (z <= FACE_NEF) return false; // dans la salle ou sur le seuil : traité par lieuDe
+  const profond = FACE_SALLE - 3;
+  const traverse = (a, face) => x + (a - x) * ((z - face) / (z - profond));
+  for (let a = -GABARIT.demiLargeur + 0.5; a <= GABARIT.demiLargeur - 0.5; a += 1) {
+    if (Math.abs(traverse(a, FACE_NEF)) <= DEMI_ENTREE && Math.abs(traverse(a, FACE_SALLE)) <= DEMI_ENTREE) return true;
   }
   return false;
 }
 
 /** Milieu de l'entrée d'une salle, `recul` mètres côté hall. */
-export const entree = (place, recul = 0) => versMonde(place, [MILIEU_SAS, GABARIT.sortie - recul]);
+export const entree = (place, recul = 0) => versMonde(place, [0, FACE_NEF + recul]);
 
 /**
  * Salle à éclairer : celle où l'on est ; sinon, depuis le hall, une salle visible, sinon
@@ -111,11 +105,11 @@ export function obstaclePlan({ x, z, angle, largeur, profondeur } = PLAN_HALL) {
   });
 }
 
-/** Peut-on franchir à pied les cinq seuils malgré ces obstacles ? Écarte un hall incompatible. */
+/** Peut-on franchir à pied les six seuils malgré ces obstacles ? Écarte un hall incompatible. */
 export function entreesLibres(obstacles) {
   return PLACES.every((place) => {
-    for (let z = GABARIT.sortie - 0.6; z <= GABARIT.sortie + 0.6; z += 0.1) {
-      const p = versMonde(place, [MILIEU_SAS, z]);
+    for (let z = FACE_SALLE - 0.6; z <= FACE_NEF + 1.2; z += 0.1) {
+      const p = versMonde(place, [0, z]);
       const q = deplacer(p, [0, 0], obstacles);
       if (Math.hypot(q[0] - p[0], q[1] - p[1]) > 1e-6) return false;
     }

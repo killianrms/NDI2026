@@ -1,18 +1,24 @@
 {
   "salle": "Les Savants Fous",
-  "theme": "Découvertes scientifiques (toutes imaginées)",
-  "mention_fiction": "Toutes les découvertes de cette salle sont imaginées.",
+  "theme": "Découvertes scientifiques, de 2012 à 2041",
+  "mention_fiction": "Jusqu'en 2026 : faits réels, avec leur source. Après 2026 : découvertes imaginées.",
   "fichier": "savants_fous.glb",
+  "gabarit": "nef-15x20",
+  "entree": {
+    "noeud": "entree_salle",
+    "largeur": 4.0,
+    "hauteur": 3.4
+  },
   "unites": "mètres, Y vers le haut (glTF)",
   "repere": "gltf",
-  "triangles": 159046,
-  "taille_octets": 10076240,
+  "triangles": 215107,
+  "taille_octets": 13047236,
   "depart": {
     "noeud": "depart_visiteur",
     "position": [
       0.0,
       0.0,
-      4.6
+      8.0
     ],
     "cible": [
       0.0,
@@ -24,18 +30,73 @@
   },
   "oeuvres": [
     {
+      "id": "oeuvre_crispr_cas9",
+      "noeud": "oeuvre_crispr_cas9",
+      "annee": 2012,
+      "titre": "Les Ciseaux CRISPR-Cas9",
+      "mention": "Fait réel",
+      "fiction": false,
+      "reel": true,
+      "source": "M. Jinek, K. Chylinski, I. Fonfara, M. Hauer, J. A. Doudna, E. Charpentier, « A programmable dual-RNA-guided DNA endonuclease in adaptive bacterial immunity », Science 337, 2012 ; prix Nobel de chimie 2020",
+      "cartel": "En 2012, Emmanuelle Charpentier, Jennifer Doudna et leurs équipes montrent qu'une protéine de bactérie, Cas9, guidée par un court ARN, coupe l'ADN à l'endroit choisi. Ces « ciseaux génétiques » leur valent le prix Nobel de chimie 2020.\nSource : Jinek et al., Science, 2012.",
+      "texte_alternatif": "Dans une vitrine murale éclairée, une double hélice d'ADN blanche couchée, aux barreaux rouges, jaunes, bleus et verts, est coupée en son milieu. Devant la coupure, une paire de ciseaux d'acier ouverte, aux anneaux bleus, pointe ses lames vers le haut de part et d'autre du vide.",
+      "position": [
+        -7.33,
+        0.0,
+        6.6
+      ],
+      "cartel_noeud": "cartel_crispr_cas9"
+    },
+    {
+      "id": "oeuvre_image_trou_noir",
+      "noeud": "oeuvre_image_trou_noir",
+      "annee": 2019,
+      "titre": "L'Image d'un Trou Noir",
+      "mention": "Fait réel",
+      "fiction": false,
+      "reel": true,
+      "source": "Event Horizon Telescope Collaboration, « First M87 Event Horizon Telescope Results », The Astrophysical Journal Letters 875, 10 avril 2019",
+      "cartel": "Le 10 avril 2019, la collaboration Event Horizon Telescope dévoile la première image d'un trou noir, au cœur de la galaxie M87. Huit radiotélescopes répartis sur la Terre l'ont observé ensemble, comme un seul télescope grand comme la planète.\nSource : EHT, 10 avril 2019.",
+      "texte_alternatif": "Dans une vitrine murale, un cadre de bois posé sur un chevalet montre un carré noir. Au centre, une ombre ronde est entourée d'un anneau orange lumineux, plus brillant et jaune dans sa partie basse.",
+      "position": [
+        -7.33,
+        0.0,
+        3.5
+      ],
+      "cartel_noeud": "cartel_image_trou_noir"
+    },
+    {
+      "id": "oeuvre_vaccin_arn_messager",
+      "noeud": "oeuvre_vaccin_arn_messager",
+      "annee": 2020,
+      "titre": "Le Vaccin à ARN Messager",
+      "mention": "Fait réel",
+      "fiction": false,
+      "reel": true,
+      "source": "Agence britannique du médicament (MHRA), autorisation du 2 décembre 2020 ; prix Nobel de physiologie ou médecine 2023 (K. Karikó, D. Weissman)",
+      "cartel": "Le 2 décembre 2020, le Royaume-Uni autorise le premier vaccin à ARN messager, contre le Covid-19. Ce brin de message apprend aux cellules à montrer une protéine du virus au corps. Katalin Karikó et Drew Weissman reçoivent pour cette technique le prix Nobel de médecine 2023.\nSource : MHRA, 2 décembre 2020.",
+      "texte_alternatif": "Dans une vitrine murale, trois petits flacons de verre à capsule bleue sont alignés sur un portoir de bois. Au-dessus flotte, tenu par deux tiges de laiton, un long brin blanc ondulé d'où pendent de petites bases rouges, jaunes, bleues et vertes.",
+      "position": [
+        -7.33,
+        0.0,
+        0.4
+      ],
+      "cartel_noeud": "cartel_vaccin_arn_messager"
+    },
+    {
       "id": "oeuvre_implant_polyglotte",
       "noeud": "oeuvre_implant_polyglotte",
       "annee": 2033,
       "titre": "L'Implant Polyglotte",
       "mention": "Découverte imaginée",
       "fiction": true,
+      "reel": false,
       "cartel": "En 2033, une neurologue et un linguiste glissent derrière l'oreille une puce grosse comme un grain de riz. Elle traduit chaque langue à mesure qu'on l'entend : deux inconnus discutent enfin sans interprète, chacun dans sa langue.",
       "texte_alternatif": "Sur un socle de noyer sombre, un grand buste blanc lisse aux traits simplifiés, posé sur un piédestal doré, regarde droit devant. Derrière son oreille gauche brille une petite puce dorée à cœur turquoise lumineux. Autour de la tête, trois bulles de parole tenues par de fines tiges de laiton : une rouge « Hola », une jaune « Hallo » et, au-dessus, une bleue « Bonjour ».",
       "position": [
-        -2.8,
+        -3.0,
         0.0,
-        0.9
+        2.0
       ],
       "cartel_noeud": "cartel_implant_polyglotte"
     },
@@ -46,12 +107,13 @@
       "titre": "La Photosynthèse Artificielle",
       "mention": "Découverte imaginée",
       "fiction": true,
+      "reel": false,
       "cartel": "En 2035, des chimistes fabriquent une feuille qui imite les plantes. Elle capte la lumière et le gaz carbonique de l'air, rejette de l'oxygène et produit assez d'énergie pour alimenter une maison.",
       "texte_alternatif": "Sur un socle de noyer sombre, une grande fiole de verre en forme de cône, à moitié pleine d'eau où montent des bulles. De son col sort une tige qui porte une immense feuille verte, haute comme un enfant, quadrillée de petites cellules et parcourue de nervures argentées. Une lampe de laiton recourbée tient au-dessus un globe jaune lumineux, comme un soleil. Au pied, un câble noir relie la fiole à une petite maison blanche au toit rouge dont les fenêtres sont allumées.",
       "position": [
-        -2.8,
+        -3.0,
         0.0,
-        -3.0
+        -3.2
       ],
       "cartel_noeud": "cartel_photosynthese_artificielle"
     },
@@ -62,12 +124,13 @@
       "titre": "Le Vaccin Universel",
       "mention": "Découverte imaginée",
       "fiction": true,
+      "reel": false,
       "cartel": "En 2037, des immunologistes mettent au point une seule injection qui apprend au corps à reconnaître des familles entières de virus, même ceux qui n'existent pas encore. Ses inventeurs l'offrent à tous les pays.",
       "texte_alternatif": "Sur un socle de noyer sombre, une seringue géante, longue comme un banc, couchée sur deux berceaux de bois et légèrement relevée vers l'arrière gauche. Son corps transparent gradué, marqué « UNIVERSEL », est rempli d'un liquide bleu lumineux ; une goutte perle au bout de la fine aiguille d'acier. Devant, trois maquettes de virus de familles différentes : une boule rouge hérissée de pointes, une capside verte à facettes avec des fibres, et un virus violet debout sur six pattes.",
       "position": [
-        2.8,
+        3.0,
         0.0,
-        -3.0
+        -3.2
       ],
       "cartel_noeud": "cartel_vaccin_universel"
     },
@@ -78,12 +141,13 @@
       "titre": "L'Implant de Mémoire",
       "mention": "Découverte imaginée",
       "fiction": true,
+      "reel": false,
       "cartel": "En 2041, un implant aide les personnes qui perdent leurs souvenirs à les retrouver. Il ne lit et n'enregistre rien à leur insu : chacun reste seul maître de ce qu'il garde et de ce qu'il oublie.",
       "texte_alternatif": "Sur un socle de noyer sombre, une puce électronique géante, carrée et noire, posée sur des pattes dorées, avec une fenêtre turquoise lumineuse au centre. Au-dessus, un cerveau rose aux plis bien visibles, vu de profil, repose sur trois bras de laiton ; des fibres de lumière turquoise montent de la puce jusqu'à sa base. Devant, à gauche, trois photos souvenirs sont glissées dans un porte-cartes : une plage, une maison et un arbre.",
       "position": [
-        2.8,
+        3.0,
         0.0,
-        0.9
+        2.0
       ],
       "cartel_noeud": "cartel_implant_memoire"
     }
@@ -95,11 +159,11 @@
       "couleur": "#fff6ec",
       "position": [
         -0.924,
-        3.8,
+        5.6,
         2.5
       ],
       "cible": [
-        -2.8,
+        -3.0,
         0.9,
         -0.7
       ],
@@ -118,11 +182,11 @@
       "couleur": "#fff6ec",
       "position": [
         0.924,
-        3.8,
+        5.6,
         2.5
       ],
       "cible": [
-        2.8,
+        3.0,
         0.9,
         -0.7
       ],
@@ -141,14 +205,15 @@
       "couleur": "#f8fbff",
       "position": [
         0,
-        3.7,
-        2.4
+        5.5,
+        4.5
       ],
-      "intensite": 22.0,
+      "intensite": 30.0,
       "ombre": false,
       "remplace": [
         "L_Verriere_0",
-        "L_Verriere_1"
+        "L_Verriere_1",
+        "L_Verriere_2"
       ]
     },
     {
@@ -157,14 +222,15 @@
       "couleur": "#f8fbff",
       "position": [
         0,
-        3.7,
-        -2.4
+        5.5,
+        -4.5
       ],
-      "intensite": 22.0,
+      "intensite": 30.0,
       "ombre": false,
       "remplace": [
-        "L_Verriere_2",
-        "L_Verriere_3"
+        "L_Verriere_3",
+        "L_Verriere_4",
+        "L_Verriere_5"
       ]
     },
     {
@@ -173,13 +239,13 @@
       "couleur": "#ffe6c9",
       "position": [
         0,
-        3.8,
-        -3.0
+        5.6,
+        -7.0
       ],
       "cible": [
         0,
         1.9,
-        -6.0
+        -10.0
       ],
       "angle": 2.4,
       "penombre": 0.8,
@@ -197,9 +263,9 @@
       "type": "point",
       "couleur": "#ffd08a",
       "position": [
-        -2.38,
+        -2.58,
         2.3,
-        -2.42
+        -2.62
       ],
       "intensite": 3.5,
       "ombre": false,
@@ -213,17 +279,17 @@
       "nom": "L_Biblio_d",
       "couleur": "#ffe6ca",
       "position": [
-        3.94,
-        3.8,
-        -3.8
+        3.6,
+        5.6,
+        -7.8
       ],
       "intensite": 15.92,
       "watts_cycles": 200.0,
       "type": "spot",
       "cible": [
-        4.771,
-        1.636,
-        -5.704
+        3.6,
+        2.929,
+        -9.166
       ],
       "angle": 0.873,
       "penombre": 0.85,
@@ -233,17 +299,17 @@
       "nom": "L_Biblio_g",
       "couleur": "#ffe6ca",
       "position": [
-        -3.94,
-        3.8,
-        -3.8
+        -3.6,
+        5.6,
+        -7.8
       ],
       "intensite": 15.92,
       "watts_cycles": 200.0,
       "type": "spot",
       "cible": [
-        -4.771,
-        1.636,
-        -5.704
+        -3.6,
+        2.929,
+        -9.166
       ],
       "angle": 0.873,
       "penombre": 0.85,
@@ -253,17 +319,17 @@
       "nom": "L_Cartel_1",
       "couleur": "#fff7ec",
       "position": [
-        -3.94,
-        3.8,
-        3.45
+        -4.4,
+        5.6,
+        4.55
       ],
       "intensite": 11.94,
       "watts_cycles": 150.0,
       "type": "spot",
       "cible": [
-        -3.014,
-        1.183,
-        2.312
+        -3.622,
+        2.809,
+        3.772
       ],
       "angle": 0.454,
       "penombre": 0.7,
@@ -273,17 +339,17 @@
       "nom": "L_Cartel_2",
       "couleur": "#fff7ec",
       "position": [
-        -3.94,
-        3.8,
-        -0.45
+        -4.4,
+        5.6,
+        -0.65
       ],
       "intensite": 11.94,
       "watts_cycles": 150.0,
       "type": "spot",
       "cible": [
-        -3.014,
-        1.183,
-        -1.588
+        -3.622,
+        2.809,
+        -1.428
       ],
       "angle": 0.454,
       "penombre": 0.7,
@@ -293,17 +359,17 @@
       "nom": "L_Cartel_3",
       "couleur": "#fff7ec",
       "position": [
-        3.94,
-        3.8,
-        -0.45
+        4.4,
+        5.6,
+        -0.65
       ],
       "intensite": 11.94,
       "watts_cycles": 150.0,
       "type": "spot",
       "cible": [
-        3.014,
-        1.183,
-        -1.588
+        3.622,
+        2.809,
+        -1.428
       ],
       "angle": 0.454,
       "penombre": 0.7,
@@ -313,17 +379,17 @@
       "nom": "L_Cartel_4",
       "couleur": "#fff7ec",
       "position": [
-        3.94,
-        3.8,
-        3.45
+        4.4,
+        5.6,
+        4.55
       ],
       "intensite": 11.94,
       "watts_cycles": 150.0,
       "type": "spot",
       "cible": [
-        3.014,
-        1.183,
-        2.312
+        3.622,
+        2.809,
+        3.772
       ],
       "angle": 0.454,
       "penombre": 0.7,
@@ -333,17 +399,17 @@
       "nom": "L_Cle_implant_memoire",
       "couleur": "#fff7ec",
       "position": [
-        1.54,
-        3.8,
-        2.6
+        1.6,
+        5.6,
+        3.7
       ],
       "intensite": 28.65,
       "watts_cycles": 360.0,
       "type": "spot",
       "cible": [
-        2.624,
-        1.443,
-        1.094
+        2.43,
+        2.91,
+        2.663
       ],
       "angle": 0.524,
       "penombre": 0.55,
@@ -353,17 +419,17 @@
       "nom": "L_Cle_implant_polyglotte",
       "couleur": "#fff7ec",
       "position": [
-        -1.54,
-        3.8,
-        2.6
+        -1.6,
+        5.6,
+        3.7
       ],
       "intensite": 30.24,
       "watts_cycles": 380.0,
       "type": "spot",
       "cible": [
-        -2.646,
-        1.473,
-        1.063
+        -2.443,
+        2.921,
+        2.646
       ],
       "angle": 0.524,
       "penombre": 0.55,
@@ -373,17 +439,17 @@
       "nom": "L_Cle_photosynthese_artificielle",
       "couleur": "#fff7ec",
       "position": [
-        -1.54,
-        3.8,
-        -1.1
+        -1.6,
+        5.6,
+        -1.3
       ],
       "intensite": 36.61,
       "watts_cycles": 460.0,
       "type": "spot",
       "cible": [
-        -2.773,
-        1.794,
-        -2.959
+        -2.53,
+        3.042,
+        -2.562
       ],
       "angle": 0.663,
       "penombre": 0.55,
@@ -393,17 +459,17 @@
       "nom": "L_Cle_vaccin_universel",
       "couleur": "#fff7ec",
       "position": [
-        1.54,
-        3.8,
-        -1.2
+        1.6,
+        5.6,
+        -1.4
       ],
       "intensite": 28.65,
       "watts_cycles": 360.0,
       "type": "spot",
       "cible": [
-        2.604,
-        1.443,
-        -2.721
+        2.419,
+        2.913,
+        -2.454
       ],
       "angle": 0.559,
       "penombre": 0.55,
@@ -413,17 +479,17 @@
       "nom": "L_Contre_implant_memoire",
       "couleur": "#ffe6ca",
       "position": [
-        3.94,
-        3.8,
-        -1.1
+        4.4,
+        5.6,
+        -0.0
       ],
       "intensite": 15.92,
       "watts_cycles": 200.0,
       "type": "spot",
       "cible": [
-        2.984,
-        1.503,
-        0.577
+        3.585,
+        2.958,
+        1.164
       ],
       "angle": 0.628,
       "penombre": 0.7,
@@ -433,17 +499,17 @@
       "nom": "L_Contre_implant_polyglotte",
       "couleur": "#ffe6ca",
       "position": [
-        -3.94,
-        3.8,
-        -1.1
+        -4.4,
+        5.6,
+        -0.0
       ],
       "intensite": 15.92,
       "watts_cycles": 200.0,
       "type": "spot",
       "cible": [
-        -2.984,
-        1.503,
-        0.577
+        -3.585,
+        2.958,
+        1.164
       ],
       "angle": 0.628,
       "penombre": 0.7,
@@ -453,17 +519,17 @@
       "nom": "L_Contre_photosynthese_artificielle",
       "couleur": "#ffe6ca",
       "position": [
-        -3.94,
-        3.8,
-        -5.0
+        -4.4,
+        5.6,
+        -5.2
       ],
       "intensite": 15.92,
       "watts_cycles": 200.0,
       "type": "spot",
       "cible": [
-        -2.984,
-        1.503,
-        -3.323
+        -3.585,
+        2.958,
+        -4.036
       ],
       "angle": 0.628,
       "penombre": 0.7,
@@ -473,17 +539,17 @@
       "nom": "L_Contre_vaccin_universel",
       "couleur": "#ffe6ca",
       "position": [
-        3.94,
-        3.8,
-        -5.0
+        4.4,
+        5.6,
+        -5.2
       ],
       "intensite": 15.92,
       "watts_cycles": 200.0,
       "type": "spot",
       "cible": [
-        2.984,
-        1.503,
-        -3.323
+        3.585,
+        2.958,
+        -4.036
       ],
       "angle": 0.628,
       "penombre": 0.7,
@@ -493,49 +559,109 @@
       "nom": "L_Et_si",
       "couleur": "#ffe6ca",
       "position": [
-        3.94,
-        3.8,
-        -0.7
+        4.4,
+        5.6,
+        6.0
       ],
       "intensite": 11.94,
       "watts_cycles": 150.0,
       "type": "spot",
       "cible": [
-        6.421,
-        2.114,
-        -0.7
+        6.626,
+        3.589,
+        6.0
       ],
       "angle": 0.873,
       "penombre": 0.9,
       "ombre": false
     },
     {
-      "nom": "L_Panneau_reel",
-      "couleur": "#fff7ec",
+      "nom": "L_Pendule",
+      "couleur": "#ffe6ca",
       "position": [
-        -3.94,
-        3.8,
-        -0.7
+        1.6,
+        5.6,
+        7.2
       ],
-      "intensite": 20.69,
-      "watts_cycles": 260.0,
+      "intensite": 23.87,
+      "watts_cycles": 300.0,
       "type": "spot",
       "cible": [
-        -6.254,
-        1.891,
-        -0.7
+        0.775,
+        2.869,
+        6.272
       ],
-      "angle": 1.117,
-      "penombre": 0.9,
+      "angle": 0.698,
+      "penombre": 0.7,
+      "ombre": false
+    },
+    {
+      "nom": "L_Reel_crispr_cas9",
+      "couleur": "#fff7ec",
+      "position": [
+        -4.4,
+        5.6,
+        6.02
+      ],
+      "intensite": 19.1,
+      "watts_cycles": 240.0,
+      "type": "spot",
+      "cible": [
+        -6.195,
+        3.197,
+        6.02
+      ],
+      "angle": 0.977,
+      "penombre": 0.85,
+      "ombre": false
+    },
+    {
+      "nom": "L_Reel_image_trou_noir",
+      "couleur": "#fff7ec",
+      "position": [
+        -4.4,
+        5.6,
+        2.92
+      ],
+      "intensite": 19.1,
+      "watts_cycles": 240.0,
+      "type": "spot",
+      "cible": [
+        -6.195,
+        3.197,
+        2.92
+      ],
+      "angle": 0.977,
+      "penombre": 0.85,
+      "ombre": false
+    },
+    {
+      "nom": "L_Reel_vaccin_arn_messager",
+      "couleur": "#fff7ec",
+      "position": [
+        -4.4,
+        5.6,
+        -0.18
+      ],
+      "intensite": 19.1,
+      "watts_cycles": 240.0,
+      "type": "spot",
+      "cible": [
+        -6.195,
+        3.197,
+        -0.18
+      ],
+      "angle": 0.977,
+      "penombre": 0.85,
       "ombre": false
     },
     {
       "nom": "L_Soleil",
       "couleur": "#ffe6b1",
       "position": [
-        -2.38,
+        -2.58,
         2.3,
-        -2.42
+        -2.62
       ],
       "intensite": 3.58,
       "watts_cycles": 45.0,
@@ -546,16 +672,16 @@
       "couleur": "#ffe6ca",
       "position": [
         1.54,
-        3.8,
-        -3.8
+        5.6,
+        -7.8
       ],
       "intensite": 20.69,
       "watts_cycles": 260.0,
       "type": "spot",
       "cible": [
-        1.265,
-        2.196,
-        -6.32
+        1.355,
+        3.133,
+        -9.496
       ],
       "angle": 1.187,
       "penombre": 0.9,
@@ -566,18 +692,38 @@
       "couleur": "#ffe6ca",
       "position": [
         -1.54,
-        3.8,
-        -3.8
+        5.6,
+        -7.8
       ],
       "intensite": 20.69,
       "watts_cycles": 260.0,
       "type": "spot",
       "cible": [
-        -1.265,
-        2.196,
-        -6.32
+        -1.355,
+        3.133,
+        -9.496
       ],
       "angle": 1.187,
+      "penombre": 0.9,
+      "ombre": false
+    },
+    {
+      "nom": "L_Tableau_periodique",
+      "couleur": "#fff7ec",
+      "position": [
+        4.4,
+        5.6,
+        -3.0
+      ],
+      "intensite": 20.69,
+      "watts_cycles": 260.0,
+      "type": "spot",
+      "cible": [
+        6.487,
+        3.445,
+        -3.0
+      ],
+      "angle": 1.082,
       "penombre": 0.9,
       "ombre": false
     },
@@ -586,8 +732,8 @@
       "couleur": "#f9fbff",
       "position": [
         0.0,
-        4.14,
-        3.6
+        5.94,
+        7.5
       ],
       "intensite": 13.53,
       "watts_cycles": 170.0,
@@ -598,8 +744,8 @@
       "couleur": "#f9fbff",
       "position": [
         0.0,
-        4.14,
-        1.2
+        5.94,
+        4.5
       ],
       "intensite": 13.53,
       "watts_cycles": 170.0,
@@ -610,8 +756,8 @@
       "couleur": "#f9fbff",
       "position": [
         0.0,
-        4.14,
-        -1.2
+        5.94,
+        1.5
       ],
       "intensite": 13.53,
       "watts_cycles": 170.0,
@@ -622,8 +768,32 @@
       "couleur": "#f9fbff",
       "position": [
         0.0,
-        4.14,
-        -3.6
+        5.94,
+        -1.5
+      ],
+      "intensite": 13.53,
+      "watts_cycles": 170.0,
+      "type": "point"
+    },
+    {
+      "nom": "L_Verriere_4",
+      "couleur": "#f9fbff",
+      "position": [
+        0.0,
+        5.94,
+        -4.5
+      ],
+      "intensite": 13.53,
+      "watts_cycles": 170.0,
+      "type": "point"
+    },
+    {
+      "nom": "L_Verriere_5",
+      "couleur": "#f9fbff",
+      "position": [
+        0.0,
+        5.94,
+        -7.5
       ],
       "intensite": 13.53,
       "watts_cycles": 170.0,

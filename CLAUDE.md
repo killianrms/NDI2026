@@ -1,6 +1,6 @@
 # NDI2026 : musée des réussites de l'Humanité
 
-Nuit de l'Info, rendu le **4 décembre 2026 à 8 h 01**. Musée virtuel 2026-2046 en 5 salles.
+Nuit de l'Info, rendu le **4 décembre 2026 à 8 h 01**. Musée virtuel 2006-2046 en 6 salles (`musee/PLAN-6-SALLES.md`).
 Réponds en français. N'utilise jamais le caractère tiret cadratin (U+2014).
 
 ## À lire avant de modifier
@@ -25,20 +25,24 @@ Réponds en français. N'utilise jamais le caractère tiret cadratin (U+2014).
 ## Contrat entre les salles Blender et le site (ne pas casser)
 
 Fichiers : `musee/web/<id>.glb` et `<id>.json`, avec `<id>` parmi `hasards_heureux`, `salle_forte`,
-`savants_fous`, `concours_lepine`, `collectifs`.
+`savants_fous`, `concours_lepine`, `collectifs`, `casino_futur` (`casino-futur` côté site).
 
-Dans le GLB :
-- salle de 12 x 12 m, sol à la hauteur 0, une ouverture dans le mur droit (+X, z de -5,2 à -3,4, hauteur 2,7 m)
-  avec sas en L jusqu'à z = -8, comme le pilote ;
-- les noms `Sas_bout`, `Sas_lisere_bout`, `col_sas_bout` et le texte `Suite` sont retirés par le site pour
-  brancher la salle sur le hall : ne pas les renommer (`site/src/trois/plan-monde.js`) ;
-- `depart_visiteur` : position de départ ;
+Gabarit `nef-15x20` (détail : `musee/carte/GABARIT-SALLES.md`, valeurs dans `site/src/salles/disposition.js`) :
+- salle de 15 x 20 m (x de -7,5 à 7,5, z de -10 à 10), sol à 0, hauteur libre 6 m ; entrée unique centrée
+  dans le mur +Z (4 x 3,4 m, sans porte ni sas) ; fenêtres dans le mur du fond (-Z) avec vue extérieure ;
+- le JSON déclare `"gabarit": "nef-15x20"`. **Sans ce champ, le GLB n'est pas affiché** : le site montre une
+  salle provisoire au gabarit (architecture propre à chaque salle) et y reprend les groupes `oeuvre_*` et
+  `cartel_*` de l'ancien GLB 12 x 12 m (les anciens GLB restent donc utiles, ne pas les supprimer) ;
+- `depart_visiteur` en (0 ; 0 ; 8), regard vers -Z ;
 - `oeuvre_*` : groupe cliquable, **même nom** que l'`id` de l'œuvre dans le JSON et dans `site/src/salles/registre.js` ;
 - `col_*` : une boîte de collision par obstacle ; passages d'au moins 1,5 m ;
-- aucune lumière, textures de 2048 px au plus, fichier sous 12 Mo.
+- `sol_*` : surfaces praticables (marches de 0,35 m au plus) ;
+- aucune lumière, textures de 2048 px au plus, fichier sous 15 Mo.
 
-Dans le JSON : `oeuvres[]` (`id`, `annee`, `titre`, `cartel`, `texte_alternatif`), 6 lumières au plus
-(2 avec ombres), `depart`. Le texte alternatif décrit exactement ce qui est affiché.
+Dans le JSON : `gabarit`, `oeuvres[]` (`id`, `annee`, `titre`, `cartel`, `texte_alternatif`, et pour une œuvre
+réelle `reel: true` et `source`), 6 lumières au plus (2 avec ombres), `depart`. Le texte alternatif décrit
+exactement ce qui est affiché. Mentions : « Fait réel » avec sa source, sinon « Découverte imaginée »
+(`mentionDe` dans `site/src/salles/registre.js`) ; aucun fait réel au-delà du plan 6 salles.
 
 Règles :
 - Ne renomme jamais un nœud, un identifiant ou un fichier sans modifier les deux côtés dans le même commit.
@@ -47,10 +51,12 @@ Règles :
 
 ## Musée continu et hall
 
-Les salles sont placées autour d'un hall central, sans porte. Toutes les positions sont dans
+Disposition `nef-6` : nef rectangulaire (x de -10 à 10, z de -27 à 27), trois entrées par mur long, salles
+posées sur la face x = ±10,5 (`musee/carte/DISPOSITION-NEF.md`). Toutes les positions sont dans
 `site/src/salles/disposition.js` (un seul endroit à modifier, à garder en accord avec le hall Blender).
-Fichiers facultatifs `musee/web/hall.glb` et `hall.json` : ils remplacent le hall de secours
-(détail dans `site/README.md`).
+`musee/web/hall.glb` n'est chargé que si `hall.json` déclare `"disposition": "nef-6"` et que ses `col_*`
+laissent les six entrées libres ; sinon le site affiche une nef de secours. `col_*` en 3D, `sol_*` praticables
+(escalier, terrasses), `Nef_ciel` hors ombres et brouillard, plan lointain des caméras à 260 m.
 
 ## Commandes
 

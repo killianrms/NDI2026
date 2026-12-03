@@ -1,32 +1,28 @@
-// Trajet de la caméra d'un point de vue à l'autre, sans traverser les murs : d'une salle à
-// l'autre, on passe par le sas et par le hall. Géométrie pure, déduite de la disposition.
-import { GABARIT } from '../salles/disposition.js';
-import { HALL, PLACES, lieuDe, versLocal, versMonde } from '../trois/plan-monde.js';
+// Trajet de la caméra d'un point de vue à l'autre, sans traverser les murs : on sort d'une salle
+// par son entrée, on suit un bas-côté de la nef (sous les terrasses), on traverse la nef loin de
+// l'escalier et de l'exposition centrale, puis on entre. Géométrie pure, déduite de la disposition.
+import { FACE_NEF, GABARIT, VOIES } from '../salles/disposition.js';
+import { HALL, PLACES, lieuDe, versMonde } from '../trois/plan-monde.js';
 
-const HAUTEUR_SAS = 1.9;
-const HAUTEUR_VOL = 2.5;
-const AXE = (GABARIT.sas.minX + GABARIT.sas.maxX) / 2;
-const MILIEU_OUVERTURE = (GABARIT.ouverture.minZ + GABARIT.ouverture.maxZ) / 2;
+const HAUTEUR_PORTE = 1.9;
 
-/** Points de passage [x, z] locaux, de l'intérieur de la salle vers le hall. */
-const PASSAGE = [
-  [GABARIT.interieur - 0.8, MILIEU_OUVERTURE],
-  [AXE, MILIEU_OUVERTURE],
-  [AXE, GABARIT.sortie + 0.4],
-  [AXE, GABARIT.sortie - 1.4],
-];
-
-const point = (place, p) => {
+const point = (place, p, y = HAUTEUR_PORTE) => {
   const [x, z] = versMonde(place, p);
-  return [x, HAUTEUR_SAS, z];
+  return [x, y, z];
 };
 
-/** Passages restant à franchir pour sortir d'une salle depuis cette position. */
-function sortir(place, position) {
-  const [x, z] = versLocal(place, [position[0], position[2]]);
-  let debut = 0;
-  if (x >= GABARIT.ouverture.x) debut = z > GABARIT.ouverture.minZ ? 1 : z > GABARIT.sortie + 0.4 ? 2 : 3;
-  return PASSAGE.slice(debut).map((p) => point(place, p));
+/** De l'intérieur d'une salle jusqu'au bas-côté, devant son entrée. */
+const sortie = (place) => [point(place, [0, GABARIT.demiProfondeur - 1.5]), point(place, [0, FACE_NEF + 1.2])];
+
+/** Passage entre deux colonnes (tous les 4 m) le plus proche de z. */
+const passage = (z) => Math.max(-16, Math.min(20, Math.round(z / 4) * 4));
+
+/** Points de la nef entre deux bas-côtés : même côté, on longe ; sinon on traverse en z = VOIES.traversee. */
+function parLaNef(cote, z, coteB, zB) {
+  const { basCote: X, traversee: T, hauteur: H } = VOIES;
+  const debut = [cote * X, H, z];
+  const fin = [coteB * X, H, zB];
+  return cote === coteB ? [debut, fin] : [debut, [cote * X, H, T], [coteB * X, H, T], fin];
 }
 
 /** Points d'un trajet entre deux positions [x, y, z], extrémités comprises. */
@@ -34,22 +30,17 @@ export function itineraire(depart, arrivee) {
   const lieu = (p) => lieuDe([p[0], p[2]], HALL);
   const a = lieu(depart);
   const b = lieu(arrivee);
-  if (a === b) {
-    if (a === HALL) return [depart, arrivee];
-    const dansSas = (p) => versLocal(PLACES[a], [p[0], p[2]])[0] >= GABARIT.ouverture.x;
-    if (dansSas(depart) === dansSas(arrivee)) return [depart, arrivee];
-    // Interrompu dans le sas : on repasse par l'ouverture.
-    const passage = [point(PLACES[a], PASSAGE[0]), point(PLACES[a], PASSAGE[1])];
-    return [depart, ...(dansSas(depart) ? passage.reverse() : passage), arrivee];
-  }
-  const aller = a === HALL ? [] : sortir(PLACES[a], depart);
-  const retour = b === HALL ? [] : sortir(PLACES[b], arrivee).reverse();
-  // D'une entrée à l'autre, on s'élève vers le centre du hall.
-  const versCentre = (p) => [p[0] * 0.45, HAUTEUR_VOL, p[2] * 0.45];
-  const vol = [];
-  if (aller.length) vol.push(versCentre(aller.at(-1)));
-  if (retour.length) vol.push(versCentre(retour[0]));
-  return [depart, ...aller, ...vol, ...retour, arrivee];
+  if (a === b) return [depart, arrivee];
+  const A = a === HALL ? null : PLACES[a];
+  const B = b === HALL ? null : PLACES[b];
+  const aller = A ? sortie(A) : [];
+  const retour = B ? sortie(B).reverse() : [];
+  // Côté et z de départ et d'arrivée dans la nef ; un point de la nef rejoint le bas-côté utile.
+  const coteA = A ? A.cote : B.cote;
+  const coteB = B ? B.cote : A.cote;
+  const zA = A ? A.origine[1] : passage(depart[2]);
+  const zB = B ? B.origine[1] : passage(arrivee[2]);
+  return [depart, ...aller, ...parLaNef(coteA, zA, coteB, zB), ...retour, arrivee];
 }
 
 const melange = (p, q, k) => p.map((v, i) => v + (q[i] - v) * k);

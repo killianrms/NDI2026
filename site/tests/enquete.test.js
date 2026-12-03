@@ -6,8 +6,10 @@ import { trouverSalle } from '../src/salles/registre.js';
 const { fiches } = trouverSalle('hasards-heureux').enquete;
 
 test('une seule incohérence : la batterie comptée deux fois', () => {
-  assert.deepEqual(comparer(fiches), { initial: 3, corrige: 2, ecart: 1, doublons: [{ ref: 'F-03', de: 'F-02' }] });
-  assert.deepEqual(rejouer(fiches).map((e) => [e.initial, e.corrige]), [[1, 1], [2, 2], [3, 2]]);
+  assert.deepEqual(comparer(fiches), { initial: 5, corrige: 4, ecart: 1, doublons: [{ ref: 'F-05', de: 'F-04' }] });
+  assert.deepEqual(rejouer(fiches).map((e) => [e.initial, e.corrige]), [[1, 1], [2, 2], [3, 3], [4, 4], [5, 4]]);
+  // Le registre corrigé compte exactement les œuvres de la salle.
+  assert.equal(comparer(fiches).corrige, trouverSalle('hasards-heureux').oeuvres.length);
 });
 
 test('règle : accents, casse et traits d’union ignorés, pas l’année', () => {
@@ -19,13 +21,13 @@ test('décision : motif obligatoire, journal cumulatif, sources intactes', () =>
   const copie = structuredClone(fiches);
   assert.equal(consigner([], fiches, { choix: null, motif: 'x' }).champ, 'choix');
   assert.equal(consigner([], fiches, { choix: 'acceptee', motif: '  ' }).champ, 'motif');
-  assert.deepEqual(etatResultat(fiches, []), { valeur: 3, statut: 'Non vérifié', resolu: false });
+  assert.deepEqual(etatResultat(fiches, []), { valeur: 5, statut: 'Non vérifié', resolu: false });
   const a = consigner([], fiches, { choix: 'a-verifier', motif: 'Source à revoir' }).journal;
-  assert.equal(etatResultat(fiches, a).valeur, 3);
+  assert.equal(etatResultat(fiches, a).valeur, 5);
   assert.equal(etatResultat(fiches, a).statut, 'Anomalie à vérifier');
   const b = consigner(a, fiches, { choix: 'acceptee', motif: 'Même page citée' }).journal;
   assert.equal(b.length, 2);
-  assert.deepEqual(etatResultat(fiches, b), { valeur: 2, statut: 'Corrigé', resolu: true });
+  assert.deepEqual(etatResultat(fiches, b), { valeur: 4, statut: 'Corrigé', resolu: true });
   assert.deepEqual(fiches, copie);
 });
 

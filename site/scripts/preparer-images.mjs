@@ -84,7 +84,8 @@ async function planifier(salle) {
   // sinon les plans manquants sont capturés dans la scène 3D.
   const captures = [
     ...(choix.ensemble ? [] : ['ensemble']),
-    ...salle.oeuvres.filter((o) => !choix.oeuvres[o.id] && !choix.ensemble).map((o) => o.id),
+    // Un fait réel n'est pas dans les anciens rendus Blender : il est photographié, pas recadré.
+    ...salle.oeuvres.filter((o) => !choix.oeuvres[o.id] && (!choix.ensemble || o.reel)).map((o) => o.id),
   ];
   const selection = [choix.ensemble, ...Object.values(choix.oeuvres)].filter(Boolean);
   const elements = [JSON.stringify(salle.rendus ?? null), salle.oeuvres.map((o) => o.id).join()];
@@ -148,7 +149,7 @@ async function generer(plan, navigateur, adresse) {
     const fichier = choix.oeuvres[oeuvre.id];
     if (fichier) {
       entree.oeuvres[oeuvre.id] = await depuisRendu(fichier, oeuvre.id, { foyer: reglages.foyers?.[oeuvre.id] ?? [0.5, 0.55] });
-    } else if (choix.ensemble) {
+    } else if (choix.ensemble && !oeuvre.reel) {
       const foyer = reglages.details?.[oeuvre.id] ?? [(i + 0.5) / salle.oeuvres.length, 0.62];
       const { sources, largeur, hauteur } = entree.ensemble;
       entree.oeuvres[oeuvre.id] = { origine: 'detail', sources, largeur, hauteur, foyer };

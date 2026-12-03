@@ -1,6 +1,6 @@
 // Ce que Hubert raconte devant une œuvre. Tout vient de la fiche ou est écrit à l'avance :
 // aucun fait réel n'est inventé, aucun service extérieur n'est appelé.
-import { MENTION_FICTION } from '../salles/registre.js';
+import { MENTION_FICTION, MENTION_REEL } from '../salles/registre.js';
 import { conseiller } from './logique.js';
 
 /** Année de référence du musée : le présent d'où partent les visiteurs. */
@@ -16,9 +16,11 @@ const ans = (n) => (n > 1 ? `${n} ans` : `${n} an`);
 
 export function repliques(oeuvre, { salle } = {}) {
   const liste = [`Hou hou ! Arrêtons-nous devant « ${oeuvre.titre} ».`];
-  liste.push(`${oeuvre.annee ? `Année : ${oeuvre.annee}. ` : ''}${MENTION_FICTION} : le musée la raconte depuis le futur.`);
+  liste.push(oeuvre.reel
+    ? `${oeuvre.annee ? `Année : ${oeuvre.annee}. ` : ''}${MENTION_REEL}${oeuvre.source ? `, source : ${oeuvre.source}` : ''}.`
+    : `${oeuvre.annee ? `Année : ${oeuvre.annee}. ` : ''}${MENTION_FICTION} : le musée la raconte depuis le futur.`);
   liste.push(...phrases(oeuvre.cartel));
-  if (oeuvre.annee) {
+  if (oeuvre.annee && !oeuvre.reel) {
     liste.push(`Petit calcul de hibou : un enfant de dix ans en ${PRESENT} aurait ${ans(10 + ecart(oeuvre.annee))} au moment de cette histoire.`);
   } else if (salle) {
     liste.push(`Cette œuvre appartient à la salle « ${salle.nom} » : ${salle.theme.toLowerCase()}.`);
@@ -32,7 +34,9 @@ export function questions(oeuvre, { salle, anomalie = false, suspecte = false } 
     {
       id: 'vrai',
       question: 'Est-ce que c’est vrai ?',
-      reponse: 'Non. Toutes les découvertes exposées sont imaginées : elles n’ont pas eu lieu.',
+      reponse: oeuvre.reel
+        ? `Oui, c’est un fait réel. Source : ${oeuvre.source ?? 'à préciser'}.`
+        : 'Non. Cette découverte est imaginée : elle n’a pas eu lieu. Les œuvres marquées « Fait réel » citent leur source.',
     },
   ];
   if (oeuvre.alt) liste.push({ id: 'regarder', question: 'Que faut-il regarder ?', reponse: oeuvre.alt });
@@ -41,7 +45,7 @@ export function questions(oeuvre, { salle, anomalie = false, suspecte = false } 
     liste.push({
       id: 'quand',
       question: 'C’est pour quand ?',
-      reponse: n ? `L’histoire se situe en ${oeuvre.annee}, soit ${ans(n)} après ${PRESENT}.` : `L’histoire se situe en ${oeuvre.annee}.`,
+      reponse: oeuvre.reel || !n ? `Cela s’est passé en ${oeuvre.annee}.` : `L’histoire se situe en ${oeuvre.annee}, soit ${ans(n)} après ${PRESENT}.`,
     });
   }
   if (anomalie && suspecte) {

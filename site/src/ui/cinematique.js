@@ -3,7 +3,7 @@
 import { creerMolette, glissement, touche } from '../cinematique/gestes.js';
 import { borner, construireEtapes, pointsCles, rangDeSalle, salleSuivante, titreEtape } from '../cinematique/parcours.js';
 import { chargerDonnees } from '../salles/chargeur.js';
-import { MENTION_FICTION, SALLES } from '../salles/registre.js';
+import { MENTION_FICTION, MENTION_REEL, SALLES, mentionDe } from '../salles/registre.js';
 import { construirePlans } from '../visite-guidee/plans.js';
 import { animationsReduites, appliquerAnimations } from '../visite-guidee/preference.js';
 import { reglageChrono } from './accessible.js';
@@ -192,13 +192,13 @@ export async function pageCinematique({ depart, chrono, base, webgl, surSalle = 
       ajouter(
         el('p', { class: 'surtitre' }, 'Parcours des collections'),
         el('h2', {}, 'Hall central'),
-        el('p', { class: 'cartel' }, `${salles.length} salles et ${oeuvres} découvertes imaginées. Avancez d’un point de vue à l’autre à votre rythme : molette, glissement, flèches ou boutons.`),
+        el('p', { class: 'cartel' }, `${salles.length} salles et ${oeuvres} œuvres, faits réels et découvertes imaginées. Avancez d’un point de vue à l’autre à votre rythme : molette, glissement, flèches ou boutons.`),
       );
     } else if (e.type === 'salle') {
       ajouter(
         el('p', { class: 'surtitre' }, `Salle ${e.rangSalle + 1} sur ${salles.length}`),
         el('h2', {}, e.salle.nom),
-        el('p', { class: 'meta' }, el('span', { class: 'mention' }, MENTION_FICTION)),
+        el('p', { class: 'meta' }, el('span', { class: 'mention' }, `${MENTION_REEL} et ${MENTION_FICTION.toLowerCase()}`)),
         liste(pointsCles(e)),
         encartEnquete(e.salle.registre),
         el('p', { class: 'liens' }, el('a', { href: `#/3d/${e.salle.id}` }, 'Visiter librement cette salle en 3D')),
@@ -207,9 +207,10 @@ export async function pageCinematique({ depart, chrono, base, webgl, surSalle = 
       ajouter(
         el('p', { class: 'surtitre' }, e.salle.nom),
         el('h2', {}, e.oeuvre.titre),
-        el('p', { class: 'meta' }, el('span', { class: 'mention' }, MENTION_FICTION),
+        el('p', { class: 'meta' }, el('span', { class: 'mention' }, mentionDe(e.oeuvre)),
           e.oeuvre.annee ? el('span', { class: 'millesime' }, el('span', { class: 'hors-ecran' }, 'Année : '), String(e.oeuvre.annee)) : null),
         el('p', { class: 'cartel' }, e.oeuvre.cartel),
+        e.oeuvre.reel && e.oeuvre.source && !/Source\s*:/.test(e.oeuvre.cartel ?? '') ? el('p', { class: 'source' }, `Source : ${e.oeuvre.source}`) : null,
         liste(pointsCles(e)),
         e.oeuvre.alt ? el('details', {}, el('summary', {}, 'Description de l’œuvre'), el('p', {}, e.oeuvre.alt)) : null,
       );
@@ -218,7 +219,7 @@ export async function pageCinematique({ depart, chrono, base, webgl, surSalle = 
       ajouter(
         el('p', { class: 'surtitre' }, 'Épilogue'),
         el('h2', {}, 'Fin du parcours'),
-        el('p', { class: 'cartel' }, 'Merci de votre visite. Toutes les découvertes exposées sont imaginées.'),
+        el('p', { class: 'cartel' }, 'Merci de votre visite. Les faits réels citent leur source ; les autres découvertes sont imaginées.'),
         el('p', {}, bouton('Recommencer le parcours', { class: 'bouton' }, () => aller(0))),
         el('ul', { class: 'liens' },
           el('li', {}, el('a', { href: '#/3d' }, 'Visiter librement le musée en 3D')),

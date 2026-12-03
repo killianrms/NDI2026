@@ -63,8 +63,10 @@ export function consigner(journal, fiches, { choix, motif }, date = new Date()) 
 
 const cleStockage = (salleId) => `musee.enquete.${salleId}`;
 const memoire = new Map();
+const nonEcrits = new Set(); // salles dont la dernière écriture a échoué : la mémoire de session fait foi
 
 export function lireJournal(salleId, stockage = globalThis.localStorage) {
+  if (nonEcrits.has(salleId)) return memoire.get(salleId) ?? [];
   try {
     const brut = JSON.parse(stockage.getItem(cleStockage(salleId)));
     if (Array.isArray(brut)) return brut.filter((e) => e && Object.hasOwn(DECISIONS, e.choix));
@@ -78,8 +80,10 @@ export function ecrireJournal(salleId, journal, stockage = globalThis.localStora
   memoire.set(salleId, journal);
   try {
     stockage.setItem(cleStockage(salleId), JSON.stringify(journal));
+    nonEcrits.delete(salleId);
     return true;
   } catch {
+    nonEcrits.add(salleId);
     return false;
   }
 }

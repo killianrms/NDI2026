@@ -1,28 +1,28 @@
-// Personnage du visiteur (modèle CC0, voir README) : chargement, animations et orientation.
+// Personnage du visiteur (Microsoft Rocketbox, licence MIT, voir README) : chargement, animations et orientation.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const TAILLE = 1.75; // m
 const FONDU = 0.22; // s entre deux animations
-const CLIPS = {
-  repos: 'Idle',
-  marche: 'Walking_A',
-  course: 'Running_A',
-  envol: 'Jump_Start',
-  air: 'Jump_Idle',
-  reception: 'Jump_Land',
-};
+// Noms des animations dans les GLB, qui sont aussi les états joués.
+export const CLIPS = ['repos', 'marche', 'course', 'envol', 'air', 'reception'];
+
+/** Tenue au choix dans l'adresse : `?visiteur=2` charge le second personnage. */
+export function urlTenue(url, recherche = globalThis.location?.search ?? '') {
+  return new URLSearchParams(recherche).get('visiteur') === '2' ? url.replace(/\.glb$/, '-2.glb') : url;
+}
 
 /** Charge le personnage ; renvoie null si le fichier manque (la visite passe alors en première personne). */
 export async function chargerPersonnage(url) {
   let gltf;
   try {
-    gltf = await new GLTFLoader().loadAsync(url);
+    gltf = await new GLTFLoader().loadAsync(urlTenue(url));
   } catch (erreur) {
     console.warn('Personnage indisponible : vue à la première personne seulement.', erreur);
     return null;
   }
   const modele = gltf.scene;
+  modele.updateMatrixWorld(true); // la boîte d'un maillage animé dépend de ses os
   const boite = new THREE.Box3().setFromObject(modele);
   const echelle = TAILLE / Math.max(0.1, boite.max.y - boite.min.y);
   modele.scale.setScalar(echelle);
@@ -40,8 +40,8 @@ export async function chargerPersonnage(url) {
 
   const mixer = new THREE.AnimationMixer(modele);
   const actions = {};
-  for (const [cle, nom] of Object.entries(CLIPS)) {
-    const clip = THREE.AnimationClip.findByName(gltf.animations, nom);
+  for (const cle of CLIPS) {
+    const clip = THREE.AnimationClip.findByName(gltf.animations, cle);
     if (!clip) continue;
     const action = mixer.clipAction(clip);
     if (cle === 'envol' || cle === 'reception') {
@@ -50,6 +50,14 @@ export async function chargerPersonnage(url) {
     }
     actions[cle] = action;
   }
+  // Vitesse au sol de chaque cycle (extras du GLB), pour que les pieds ne glissent pas.
+  let allures = { vitesse_marche: 1.9, vitesse_course: 5.4 };
+  modele.traverse((o) => {
+    if (o.userData.vitesse_marche) allures = o.userData;
+  });
+  const vMarche = allures.vitesse_marche * echelle;
+  const vCourse = allures.vitesse_course * echelle;
+
   let courante = null;
   function jouer(cle, vitesse = 1) {
     const action = actions[cle] ?? actions.repos;
@@ -90,8 +98,8 @@ export async function chargerPersonnage(url) {
       if (!corps.auSol) jouer(envol > 0 ? 'envol' : 'air');
       else if (reception > 0 && vitesse < 1) jouer('reception', 1.4);
       else if (vitesse < 0.25) jouer('repos');
-      else if (vitesse < (marche + course) / 2) jouer('marche', THREE.MathUtils.clamp(vitesse / marche, 0.5, 1.4));
-      else jouer('course', THREE.MathUtils.clamp(vitesse / course, 0.7, 1.3));
+      else if (vitesse < (marche + course) / 2) jouer('marche', THREE.MathUtils.clamp(vitesse / vMarche, 0.5, 1.45));
+      else jouer('course', THREE.MathUtils.clamp(vitesse / vCourse, 0.7, 1.2));
       mixer.update(dt);
     },
     orientation: () => orientation,

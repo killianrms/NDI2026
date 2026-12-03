@@ -1,7 +1,7 @@
 {
  "salles": {
   "savants-fous": {
-   "signature": "84115c36b8ec4a13",
+   "signature": "58b8b76b7fd8cd79",
    "ensemble": {
     "origine": "rendu",
     "sources": [
@@ -24,9 +24,78 @@
      0.5,
      0.55
     ],
-    "alt": "Cabinet de savant aux murs bleu canard, lambris de noyer à mi-hauteur et parquet de chêne, éclairé par une verrière au plafond et des projecteurs sur rails. Au fond, un grand tableau noir porte à la craie « Les Savants Fous », « Découvertes scientifiques, 2033 → 2041 » et « Toutes les découvertes de cette salle sont imaginées. », au-dessus d'une frise des années 2033, 2035, 2037 et 2041 ; deux bibliothèques pleines de livres l'encadrent. Quatre socles de noyer portent les œuvres : à gauche, un buste blanc entouré de bulles « Hola », « Hallo » et « Bonjour », puis une grande feuille verte dressée dans une fiole sous une lampe-soleil ; à droite, une seringue géante remplie de bleu, puis un cerveau rose au-dessus d'une puce lumineuse. Un cartel incliné, bas, précède chaque socle. Sur le mur gauche, un panneau « De vraies découvertes » ; à droite, la porte « Salle suivante »."
+    "alt": "Grand cabinet de savant aux murs bleu canard, lambris de noyer et parquet, vu depuis l'entrée. Au premier plan, un pendule de Foucault : une boule de laiton au bout d'un long fil, au-dessus d'un cadran clair entouré d'un garde-corps doré, avec son cartel « 1851 Le pendule de Foucault ». Au fond, entre deux hautes fenêtres sur un ciel de crépuscule et deux bibliothèques, un tableau noir porte « Les Savants Fous », « Découvertes scientifiques · 2012 → 2041 » et une frise de sept années. Au centre, quatre socles de noyer : à gauche le buste blanc aux bulles « Hola », « Hallo » et « Bonjour » puis la grande feuille verte ; à droite la seringue bleue puis le cerveau rose sur sa puce. Sur le mur gauche, des vitrines murales éclairées ; sur le mur droit, un grand tableau périodique coloré."
    },
    "oeuvres": {
+    "oeuvre_crispr_cas9": {
+     "origine": "rendu",
+     "sources": [
+      {
+       "w": 640,
+       "src": "visite/savants-fous/oeuvre_crispr_cas9-640.webp"
+      },
+      {
+       "w": 1280,
+       "src": "visite/savants-fous/oeuvre_crispr_cas9-1280.webp"
+      },
+      {
+       "w": 1920,
+       "src": "visite/savants-fous/oeuvre_crispr_cas9-1920.webp"
+      }
+     ],
+     "largeur": 1920,
+     "hauteur": 1080,
+     "foyer": [
+      0.5,
+      0.55
+     ]
+    },
+    "oeuvre_image_trou_noir": {
+     "origine": "rendu",
+     "sources": [
+      {
+       "w": 640,
+       "src": "visite/savants-fous/oeuvre_image_trou_noir-640.webp"
+      },
+      {
+       "w": 1280,
+       "src": "visite/savants-fous/oeuvre_image_trou_noir-1280.webp"
+      },
+      {
+       "w": 1920,
+       "src": "visite/savants-fous/oeuvre_image_trou_noir-1920.webp"
+      }
+     ],
+     "largeur": 1920,
+     "hauteur": 1080,
+     "foyer": [
+      0.5,
+      0.55
+     ]
+    },
+    "oeuvre_vaccin_arn_messager": {
+     "origine": "rendu",
+     "sources": [
+      {
+       "w": 640,
+       "src": "visite/savants-fous/oeuvre_vaccin_arn_messager-640.webp"
+      },
+      {
+       "w": 1280,
+       "src": "visite/savants-fous/oeuvre_vaccin_arn_messager-1280.webp"
+      },
+      {
+       "w": 1920,
+       "src": "visite/savants-fous/oeuvre_vaccin_arn_messager-1920.webp"
+      }
+     ],
+     "largeur": 1920,
+     "hauteur": 1080,
+     "foyer": [
+      0.5,
+      0.55
+     ]
+    },
     "oeuvre_implant_polyglotte": {
      "origine": "rendu",
      "sources": [
@@ -48,8 +117,7 @@
      "foyer": [
       0.5,
       0.55
-     ],
-     "alt": "Buste blanc lisse vu de trois quarts, tête tournée vers la gauche de l'image, sur un piédestal doré. Derrière son oreille brille une petite puce dorée à cœur turquoise. Au-dessus et derrière la tête, trois bulles de parole sur tiges de laiton : une rouge « Hola », une bleue « Bonjour » et une jaune « Hallo ». Au fond, le panneau « De vraies découvertes » liste quatre dates réelles : 1779, 1796, 1885 et 1953."
+     ]
     },
     "oeuvre_photosynthese_artificielle": {
      "origine": "rendu",
@@ -72,8 +140,7 @@
      "foyer": [
       0.5,
       0.55
-     ],
-     "alt": "Grande feuille verte artificielle, quadrillée de petites cellules et parcourue de nervures argentées, dressée sur une tige qui sort d'une fiole conique en verre à moitié pleine d'eau. Une lampe de laiton recourbée tient au-dessus, à gauche, un globe jaune allumé comme un soleil. Au premier plan, le toit rouge d'une petite maison et le bord d'un cartel ; au fond, une bibliothèque et le panneau des vraies découvertes."
+     ]
     },
     "oeuvre_vaccin_universel": {
      "origine": "rendu",
@@ -96,8 +163,7 @@
      "foyer": [
       0.5,
       0.55
-     ],
-     "alt": "Seringue géante couchée sur deux berceaux de noyer, l'aiguille pointée vers la gauche et légèrement relevée, une goutte bleue au bout. Son corps transparent gradué, marqué « UNIVERSEL », est rempli d'un liquide bleu ; le piston et la bague sont blancs. Au premier plan à droite, trois maquettes de virus : une boule rouge hérissée de pointes orangées, une capside verte à facettes avec des fibres, et un virus violet debout sur six pattes. Une bibliothèque occupe le fond à gauche."
+     ]
     },
     "oeuvre_implant_memoire": {
      "origine": "rendu",
@@ -120,19 +186,14 @@
      "foyer": [
       0.5,
       0.55
-     ],
-     "alt": "Cerveau rose aux plis marqués, vu de profil, posé sur trois bras courbes de laiton au-dessus d'une puce électronique géante, carrée et noire, montée sur des pattes dorées. Au centre de la puce, une fenêtre turquoise lumineuse d'où montent des fibres de lumière jusqu'à la base du cerveau. Fond de lambris de noyer et de mur bleu canard ; à droite, le bord d'un cartel."
+     ]
     }
    }
   },
   "concours-lepine": {
-   "signature": "9f35e9ffb340ea45",
+   "signature": "8cb9cdf47eae7169",
    "ensemble": {
-    "origine": "capture",
-    "foyer": [
-     0.5,
-     0.55
-    ],
+    "origine": "rendu",
     "sources": [
      {
       "w": 640,
@@ -148,15 +209,85 @@
      }
     ],
     "largeur": 1920,
-    "hauteur": 1080
+    "hauteur": 1080,
+    "foyer": [
+     0.5,
+     0.55
+    ],
+    "alt": "Grande salle de foire aux murs bordeaux et au sol en damier doré et bordeaux, sous des guirlandes de fanions rouges, jaunes, bleus, verts et blancs. Au fond, entre deux grandes fenêtres sur la ville en plein jour, le titre doré « Le Concours Lépine du Futur », « Inventions géniales et loufoques · 2007 → 2036 » et « Jusqu'en 2026 : faits réels. Après 2026 : inventions imaginées. » ; devant, un podium à trois marches porte un trophée doré. Quatre socles crème présentent les inventions : à gauche les chaussettes orange à bandes blanches et leur anneau vert, puis la brique à pousses ; à droite le parapluie à bulle d'air transparente, puis le chat gris au collier lumineux. Un cartel incliné précède chaque socle ; sur le mur gauche, des vitrines murales éclairées."
    },
    "oeuvres": {
-    "oeuvre_chaussette_auto_appariante": {
-     "origine": "capture",
-     "foyer": [
-      0.62,
-      0.45
+    "oeuvre_telephone_tactile": {
+     "origine": "rendu",
+     "sources": [
+      {
+       "w": 640,
+       "src": "visite/concours-lepine/oeuvre_telephone_tactile-640.webp"
+      },
+      {
+       "w": 1280,
+       "src": "visite/concours-lepine/oeuvre_telephone_tactile-1280.webp"
+      },
+      {
+       "w": 1920,
+       "src": "visite/concours-lepine/oeuvre_telephone_tactile-1920.webp"
+      }
      ],
+     "largeur": 1920,
+     "hauteur": 1080,
+     "foyer": [
+      0.5,
+      0.55
+     ]
+    },
+    "oeuvre_helicoptere_mars": {
+     "origine": "rendu",
+     "sources": [
+      {
+       "w": 640,
+       "src": "visite/concours-lepine/oeuvre_helicoptere_mars-640.webp"
+      },
+      {
+       "w": 1280,
+       "src": "visite/concours-lepine/oeuvre_helicoptere_mars-1280.webp"
+      },
+      {
+       "w": 1920,
+       "src": "visite/concours-lepine/oeuvre_helicoptere_mars-1920.webp"
+      }
+     ],
+     "largeur": 1920,
+     "hauteur": 1080,
+     "foyer": [
+      0.5,
+      0.55
+     ]
+    },
+    "oeuvre_fusee_rattrapee": {
+     "origine": "rendu",
+     "sources": [
+      {
+       "w": 640,
+       "src": "visite/concours-lepine/oeuvre_fusee_rattrapee-640.webp"
+      },
+      {
+       "w": 1280,
+       "src": "visite/concours-lepine/oeuvre_fusee_rattrapee-1280.webp"
+      },
+      {
+       "w": 1920,
+       "src": "visite/concours-lepine/oeuvre_fusee_rattrapee-1920.webp"
+      }
+     ],
+     "largeur": 1920,
+     "hauteur": 1080,
+     "foyer": [
+      0.5,
+      0.55
+     ]
+    },
+    "oeuvre_chaussette_auto_appariante": {
+     "origine": "rendu",
      "sources": [
       {
        "w": 640,
@@ -172,14 +303,14 @@
       }
      ],
      "largeur": 1920,
-     "hauteur": 1080
+     "hauteur": 1080,
+     "foyer": [
+      0.5,
+      0.55
+     ]
     },
     "oeuvre_parapluie_bulle_air": {
-     "origine": "capture",
-     "foyer": [
-      0.62,
-      0.45
-     ],
+     "origine": "rendu",
      "sources": [
       {
        "w": 640,
@@ -195,14 +326,14 @@
       }
      ],
      "largeur": 1920,
-     "hauteur": 1080
+     "hauteur": 1080,
+     "foyer": [
+      0.5,
+      0.55
+     ]
     },
     "oeuvre_brique_qui_pousse": {
-     "origine": "capture",
-     "foyer": [
-      0.62,
-      0.45
-     ],
+     "origine": "rendu",
      "sources": [
       {
        "w": 640,
@@ -218,41 +349,41 @@
       }
      ],
      "largeur": 1920,
-     "hauteur": 1080
+     "hauteur": 1080,
+     "foyer": [
+      0.5,
+      0.55
+     ]
     },
     "oeuvre_traducteur_chat_humain": {
-     "origine": "capture",
-     "foyer": [
-      0.62,
-      0.45
-     ],
+     "origine": "detail",
      "sources": [
       {
        "w": 640,
-       "src": "visite/concours-lepine/oeuvre_traducteur_chat_humain-640.webp"
+       "src": "visite/concours-lepine/ensemble-640.webp"
       },
       {
        "w": 1280,
-       "src": "visite/concours-lepine/oeuvre_traducteur_chat_humain-1280.webp"
+       "src": "visite/concours-lepine/ensemble-1280.webp"
       },
       {
        "w": 1920,
-       "src": "visite/concours-lepine/oeuvre_traducteur_chat_humain-1920.webp"
+       "src": "visite/concours-lepine/ensemble-1920.webp"
       }
      ],
      "largeur": 1920,
-     "hauteur": 1080
+     "hauteur": 1080,
+     "foyer": [
+      0.9285714285714286,
+      0.62
+     ]
     }
    }
   },
   "collectifs": {
-   "signature": "11b221e37b308bce",
+   "signature": "e9b576badde0c491",
    "ensemble": {
-    "origine": "capture",
-    "foyer": [
-     0.5,
-     0.55
-    ],
+    "origine": "rendu",
     "sources": [
      {
       "w": 640,
@@ -268,38 +399,108 @@
      }
     ],
     "largeur": 1920,
-    "hauteur": 1080
+    "hauteur": 1080,
+    "foyer": [
+     0.5,
+     0.55
+    ],
+    "alt": "Grande salle aux murs vert sauge, au plafond de lin et au parquet clair, vue depuis l'entrée. Au fond, entre deux grandes fenêtres sur un ciel clair et une forêt, le titre « Les Collectifs », « Réussites collectives, ouvertes et citoyennes · 2012 → 2040 » et « Jusqu'en 2026 : faits réels. Après 2026 : réussites imaginées. » ; devant, un large socle porte une butte de terre et cinq arbres. À gauche, un socle présente quatre petites maisons à panneaux solaires reliées par des câbles lumineux ; à droite, un livre ouvert surmonté d'un globe d'hologramme bleu. Sur le mur droit, sous « Ensemble, on va plus loin », un grand mur d'hexagones colorés ; sur le mur gauche, des vitrines murales éclairées."
    },
    "oeuvres": {
-    "oeuvre_reseau_electrique_citoyen": {
-     "origine": "capture",
-     "foyer": [
-      0.62,
-      0.45
-     ],
+    "oeuvre_boson_higgs": {
+     "origine": "rendu",
      "sources": [
       {
        "w": 640,
-       "src": "visite/collectifs/oeuvre_reseau_electrique_citoyen-640.webp"
+       "src": "visite/collectifs/oeuvre_boson_higgs-640.webp"
       },
       {
        "w": 1280,
-       "src": "visite/collectifs/oeuvre_reseau_electrique_citoyen-1280.webp"
+       "src": "visite/collectifs/oeuvre_boson_higgs-1280.webp"
       },
       {
        "w": 1920,
-       "src": "visite/collectifs/oeuvre_reseau_electrique_citoyen-1920.webp"
+       "src": "visite/collectifs/oeuvre_boson_higgs-1920.webp"
       }
      ],
      "largeur": 1920,
-     "hauteur": 1080
+     "hauteur": 1080,
+     "foyer": [
+      0.5,
+      0.55
+     ]
+    },
+    "oeuvre_accord_paris": {
+     "origine": "rendu",
+     "sources": [
+      {
+       "w": 640,
+       "src": "visite/collectifs/oeuvre_accord_paris-640.webp"
+      },
+      {
+       "w": 1280,
+       "src": "visite/collectifs/oeuvre_accord_paris-1280.webp"
+      },
+      {
+       "w": 1920,
+       "src": "visite/collectifs/oeuvre_accord_paris-1920.webp"
+      }
+     ],
+     "largeur": 1920,
+     "hauteur": 1080,
+     "foyer": [
+      0.5,
+      0.55
+     ]
+    },
+    "oeuvre_telescope_webb": {
+     "origine": "rendu",
+     "sources": [
+      {
+       "w": 640,
+       "src": "visite/collectifs/oeuvre_telescope_webb-640.webp"
+      },
+      {
+       "w": 1280,
+       "src": "visite/collectifs/oeuvre_telescope_webb-1280.webp"
+      },
+      {
+       "w": 1920,
+       "src": "visite/collectifs/oeuvre_telescope_webb-1920.webp"
+      }
+     ],
+     "largeur": 1920,
+     "hauteur": 1080,
+     "foyer": [
+      0.5,
+      0.55
+     ]
+    },
+    "oeuvre_reseau_electrique_citoyen": {
+     "origine": "detail",
+     "sources": [
+      {
+       "w": 640,
+       "src": "visite/collectifs/ensemble-640.webp"
+      },
+      {
+       "w": 1280,
+       "src": "visite/collectifs/ensemble-1280.webp"
+      },
+      {
+       "w": 1920,
+       "src": "visite/collectifs/ensemble-1920.webp"
+      }
+     ],
+     "largeur": 1920,
+     "hauteur": 1080,
+     "foyer": [
+      0.5833333333333334,
+      0.62
+     ]
     },
     "oeuvre_encyclopedie_holographique_libre": {
-     "origine": "capture",
-     "foyer": [
-      0.62,
-      0.45
-     ],
+     "origine": "rendu",
      "sources": [
       {
        "w": 640,
@@ -315,35 +516,39 @@
       }
      ],
      "largeur": 1920,
-     "hauteur": 1080
+     "hauteur": 1080,
+     "foyer": [
+      0.5,
+      0.55
+     ]
     },
     "oeuvre_grande_replantation": {
-     "origine": "capture",
-     "foyer": [
-      0.62,
-      0.45
-     ],
+     "origine": "detail",
      "sources": [
       {
        "w": 640,
-       "src": "visite/collectifs/oeuvre_grande_replantation-640.webp"
+       "src": "visite/collectifs/ensemble-640.webp"
       },
       {
        "w": 1280,
-       "src": "visite/collectifs/oeuvre_grande_replantation-1280.webp"
+       "src": "visite/collectifs/ensemble-1280.webp"
       },
       {
        "w": 1920,
-       "src": "visite/collectifs/oeuvre_grande_replantation-1920.webp"
+       "src": "visite/collectifs/ensemble-1920.webp"
       }
      ],
      "largeur": 1920,
-     "hauteur": 1080
+     "hauteur": 1080,
+     "foyer": [
+      0.9166666666666666,
+      0.62
+     ]
     }
    }
   },
   "hasards-heureux": {
-   "signature": "afcb22661d6211e8",
+   "signature": "141f64135feaea90",
    "ensemble": {
     "origine": "rendu",
     "sources": [
@@ -366,9 +571,55 @@
      0.5,
      0.55
     ],
-    "alt": "Salle claire au sol en damier rouge brique et blanc. Sur le mur du fond, orange, le titre « Les Hasards Heureux » entre les années 2030 et 2038, au-dessus d’étagères de flacons. À gauche, un socle porte la boîte de culture et une tasse renversée ; à droite, un autre porte la casserole de pâtes, une ampoule allumée et une jauge à 100 %. Un cartel incliné précède chaque socle, et une porte à droite mène à la salle suivante."
+    "alt": "Grande salle claire aux murs crème et au sol en damier rouge brique et blanc, vue depuis l'entrée. Au fond, sur un mur orange, le titre « Les Hasards Heureux », « Découvertes accidentelles · 2017 → 2038 » et « Jusqu'en 2026 : faits réels. Après 2026 : découvertes imaginées. », au-dessus d'étagères de flacons, entre deux fenêtres ouvertes sur un jardin ensoleillé, avec les années « 2030 » et « 2038 » en terre cuite. Deux suspensions vert menthe et moutarde éclairent deux socles clairs : à gauche la boîte de culture et la tasse renversée, à droite la casserole de pâtes et l'ampoule allumée. Un cartel incliné précède chaque socle ; sur le mur gauche, des vitrines murales éclairées."
    },
    "oeuvres": {
+    "oeuvre_chenille_plastique": {
+     "origine": "rendu",
+     "sources": [
+      {
+       "w": 640,
+       "src": "visite/hasards-heureux/oeuvre_chenille_plastique-640.webp"
+      },
+      {
+       "w": 1280,
+       "src": "visite/hasards-heureux/oeuvre_chenille_plastique-1280.webp"
+      },
+      {
+       "w": 1920,
+       "src": "visite/hasards-heureux/oeuvre_chenille_plastique-1920.webp"
+      }
+     ],
+     "largeur": 1920,
+     "hauteur": 1080,
+     "foyer": [
+      0.5,
+      0.55
+     ]
+    },
+    "oeuvre_enzyme_pet": {
+     "origine": "rendu",
+     "sources": [
+      {
+       "w": 640,
+       "src": "visite/hasards-heureux/oeuvre_enzyme_pet-640.webp"
+      },
+      {
+       "w": 1280,
+       "src": "visite/hasards-heureux/oeuvre_enzyme_pet-1280.webp"
+      },
+      {
+       "w": 1920,
+       "src": "visite/hasards-heureux/oeuvre_enzyme_pet-1920.webp"
+      }
+     ],
+     "largeur": 1920,
+     "hauteur": 1080,
+     "foyer": [
+      0.5,
+      0.55
+     ]
+    },
     "oeuvre_plastique_mangeable": {
      "origine": "rendu",
      "sources": [
@@ -418,7 +669,7 @@
    }
   },
   "salle-forte": {
-   "signature": "c62495e887aec17e",
+   "signature": "ad0e230cf41a78f5",
    "ensemble": {
     "origine": "rendu",
     "sources": [
@@ -441,9 +692,55 @@
      0.5,
      0.55
     ],
-    "alt": "Salle sombre aux murs bleu ardoise et au sol de grandes dalles grises. Au fond, sur un mur de panneaux blindés, une grande porte ronde de chambre forte en acier, avec son volant à trois branches, ses rivets et ses gonds, barrée de faisceaux laser rouges tendus entre deux poteaux. Au-dessus, le titre « La Salle Forte », « Les œuvres les plus précieuses · 2044 → 2045 » et « Toutes les œuvres de cette salle sont imaginées. » ; de part et d'autre, « 2044 Lien Neuronal 1 » et « 2045 Le Premier Passeport Martien » en rouge. À gauche, sur un socle, une vitrine à la vitre avant brisée, barrée d'un ruban jaune et noir en croix et coiffée d'une balise rouge allumée. À droite, une vitrine intacte entourée de lasers rouges abrite un passeport rouge debout et un globe de Mars. Un cartel incliné précède chaque socle ; une porte à droite mène à la salle suivante."
+    "alt": "Salle forte sombre aux murs bleu ardoise et au sol de grandes dalles grises. Au fond, sur un mur de panneaux blindés, une grande porte ronde de chambre forte en acier barrée de lasers rouges, sous le titre « La Salle Forte », « Les œuvres les plus précieuses · 2009 → 2045 » et « Jusqu'en 2026 : faits réels. Après 2026 : œuvres imaginées. » ; de part et d'autre, deux hautes fenêtres à barreaux sur un ciel de nuit et les années « 2044 » et « 2045 » en rouge. À gauche, une vitrine à la vitre brisée, barrée d'un ruban jaune et noir ; à droite, une vitrine intacte entourée de lasers rouges abrite un passeport rouge et un globe de Mars. Un cartel incliné précède chaque socle."
    },
    "oeuvres": {
+    "oeuvre_premier_bloc": {
+     "origine": "rendu",
+     "sources": [
+      {
+       "w": 640,
+       "src": "visite/salle-forte/oeuvre_premier_bloc-640.webp"
+      },
+      {
+       "w": 1280,
+       "src": "visite/salle-forte/oeuvre_premier_bloc-1280.webp"
+      },
+      {
+       "w": 1920,
+       "src": "visite/salle-forte/oeuvre_premier_bloc-1920.webp"
+      }
+     ],
+     "largeur": 1920,
+     "hauteur": 1080,
+     "foyer": [
+      0.5,
+      0.55
+     ]
+    },
+    "oeuvre_rgpd": {
+     "origine": "rendu",
+     "sources": [
+      {
+       "w": 640,
+       "src": "visite/salle-forte/oeuvre_rgpd-640.webp"
+      },
+      {
+       "w": 1280,
+       "src": "visite/salle-forte/oeuvre_rgpd-1280.webp"
+      },
+      {
+       "w": 1920,
+       "src": "visite/salle-forte/oeuvre_rgpd-1920.webp"
+      }
+     ],
+     "largeur": 1920,
+     "hauteur": 1080,
+     "foyer": [
+      0.5,
+      0.55
+     ]
+    },
     "oeuvre_lien_neuronal_1": {
      "origine": "rendu",
      "sources": [
@@ -465,8 +762,7 @@
      "foyer": [
       0.5,
       0.55
-     ],
-     "alt": "Vitrine d'acier et de verre dont la vitre avant est percée d'un grand trou en étoile, entouré de fissures blanches et barré d'un ruban jaune et noir en croix. À l'intérieur, un coussin de velours bleu nuit est vide : il garde le creux rond d'un disque et de cinq fins filaments. Derrière, une petite plaque noire gravée en or, « Avant le vol », dessine l'objet disparu. Des éclats de verre jonchent le fond de la vitrine et le rebord du socle, près de marqueurs jaunes numérotés. Une balise rouge allumée brille sur la vitrine ; à l'arrière-plan, la porte de chambre forte et ses lasers."
+     ]
     },
     "oeuvre_premier_passeport_martien": {
      "origine": "rendu",
@@ -489,8 +785,220 @@
      "foyer": [
       0.5,
       0.55
+     ]
+    }
+   }
+  },
+  "casino-futur": {
+   "signature": "347324704434fe9a",
+   "ensemble": {
+    "origine": "rendu",
+    "sources": [
+     {
+      "w": 640,
+      "src": "visite/casino-futur/ensemble-640.webp"
+     },
+     {
+      "w": 1280,
+      "src": "visite/casino-futur/ensemble-1280.webp"
+     },
+     {
+      "w": 1920,
+      "src": "visite/casino-futur/ensemble-1920.webp"
+     }
+    ],
+    "largeur": 1920,
+    "hauteur": 1080,
+    "foyer": [
+     0.5,
+     0.55
+    ],
+    "alt": "Salle de casino sombre aux murs violet nuit, à la moquette à carreaux rouges et or bordée de néons roses, sous des lustres de cristal. Au fond, entre deux fenêtres sur un ciel de nuit violet, le titre lumineux « Le Casino du Futur », « Jeux et intelligences artificielles · 2011 → 2046 » et « Jusqu'en 2026 : faits réels. Après 2026 : jeux imaginés. » ; devant, une pièce d'or flotte au-dessus d'un plateau de sable martien. À gauche, une machine à sous rouge et or à panneau solaire, puis une roulette ; à droite, une table de poker ronde au feutre vert avec un écran lumineux, puis une table de blackjack. Un cartel incliné précède chaque jeu ; sur le mur gauche, des vitrines murales éclairées."
+   },
+   "oeuvres": {
+    "oeuvre_ia_jeu_televise": {
+     "origine": "rendu",
+     "sources": [
+      {
+       "w": 640,
+       "src": "visite/casino-futur/oeuvre_ia_jeu_televise-640.webp"
+      },
+      {
+       "w": 1280,
+       "src": "visite/casino-futur/oeuvre_ia_jeu_televise-1280.webp"
+      },
+      {
+       "w": 1920,
+       "src": "visite/casino-futur/oeuvre_ia_jeu_televise-1920.webp"
+      }
      ],
-     "alt": "Vitrine intacte traversée de faisceaux laser rouges. À l'intérieur, un grand passeport rouge brique fermé se tient debout sur un pupitre sombre incliné. Sa couverture porte en lettres d'or « Passeport », « Première base martienne », « Citoyenne de l'Humanité » et « N° 000001 », autour d'un disque orange cerclé d'un anneau doré et d'une fine orbite. À droite, un globe de Mars orangé repose sur un anneau doré."
+     "largeur": 1920,
+     "hauteur": 1080,
+     "foyer": [
+      0.5,
+      0.55
+     ]
+    },
+    "oeuvre_ia_go": {
+     "origine": "rendu",
+     "sources": [
+      {
+       "w": 640,
+       "src": "visite/casino-futur/oeuvre_ia_go-640.webp"
+      },
+      {
+       "w": 1280,
+       "src": "visite/casino-futur/oeuvre_ia_go-1280.webp"
+      },
+      {
+       "w": 1920,
+       "src": "visite/casino-futur/oeuvre_ia_go-1920.webp"
+      }
+     ],
+     "largeur": 1920,
+     "hauteur": 1080,
+     "foyer": [
+      0.5,
+      0.55
+     ]
+    },
+    "oeuvre_ia_poker": {
+     "origine": "rendu",
+     "sources": [
+      {
+       "w": 640,
+       "src": "visite/casino-futur/oeuvre_ia_poker-640.webp"
+      },
+      {
+       "w": 1280,
+       "src": "visite/casino-futur/oeuvre_ia_poker-1280.webp"
+      },
+      {
+       "w": 1920,
+       "src": "visite/casino-futur/oeuvre_ia_poker-1920.webp"
+      }
+     ],
+     "largeur": 1920,
+     "hauteur": 1080,
+     "foyer": [
+      0.5,
+      0.55
+     ]
+    },
+    "oeuvre_bandit_manchot_solaire": {
+     "origine": "detail",
+     "sources": [
+      {
+       "w": 640,
+       "src": "visite/casino-futur/ensemble-640.webp"
+      },
+      {
+       "w": 1280,
+       "src": "visite/casino-futur/ensemble-1280.webp"
+      },
+      {
+       "w": 1920,
+       "src": "visite/casino-futur/ensemble-1920.webp"
+      }
+     ],
+     "largeur": 1920,
+     "hauteur": 1080,
+     "foyer": [
+      0.4375,
+      0.62
+     ]
+    },
+    "oeuvre_poker_transparent": {
+     "origine": "rendu",
+     "sources": [
+      {
+       "w": 640,
+       "src": "visite/casino-futur/oeuvre_poker_transparent-640.webp"
+      },
+      {
+       "w": 1280,
+       "src": "visite/casino-futur/oeuvre_poker_transparent-1280.webp"
+      },
+      {
+       "w": 1920,
+       "src": "visite/casino-futur/oeuvre_poker_transparent-1920.webp"
+      }
+     ],
+     "largeur": 1920,
+     "hauteur": 1080,
+     "foyer": [
+      0.5,
+      0.55
+     ]
+    },
+    "oeuvre_roulette_climatique": {
+     "origine": "rendu",
+     "sources": [
+      {
+       "w": 640,
+       "src": "visite/casino-futur/oeuvre_roulette_climatique-640.webp"
+      },
+      {
+       "w": 1280,
+       "src": "visite/casino-futur/oeuvre_roulette_climatique-1280.webp"
+      },
+      {
+       "w": 1920,
+       "src": "visite/casino-futur/oeuvre_roulette_climatique-1920.webp"
+      }
+     ],
+     "largeur": 1920,
+     "hauteur": 1080,
+     "foyer": [
+      0.5,
+      0.55
+     ]
+    },
+    "oeuvre_blackjack_quantique": {
+     "origine": "rendu",
+     "sources": [
+      {
+       "w": 640,
+       "src": "visite/casino-futur/oeuvre_blackjack_quantique-640.webp"
+      },
+      {
+       "w": 1280,
+       "src": "visite/casino-futur/oeuvre_blackjack_quantique-1280.webp"
+      },
+      {
+       "w": 1920,
+       "src": "visite/casino-futur/oeuvre_blackjack_quantique-1920.webp"
+      }
+     ],
+     "largeur": 1920,
+     "hauteur": 1080,
+     "foyer": [
+      0.5,
+      0.55
+     ]
+    },
+    "oeuvre_pile_ou_face_martien": {
+     "origine": "rendu",
+     "sources": [
+      {
+       "w": 640,
+       "src": "visite/casino-futur/oeuvre_pile_ou_face_martien-640.webp"
+      },
+      {
+       "w": 1280,
+       "src": "visite/casino-futur/oeuvre_pile_ou_face_martien-1280.webp"
+      },
+      {
+       "w": 1920,
+       "src": "visite/casino-futur/oeuvre_pile_ou_face_martien-1920.webp"
+      }
+     ],
+     "largeur": 1920,
+     "hauteur": 1080,
+     "foyer": [
+      0.5,
+      0.55
+     ]
     }
    }
   }
