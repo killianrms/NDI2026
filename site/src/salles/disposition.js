@@ -85,5 +85,14 @@ export const DEPART_HALL = { x: 0, z: 4.5, lacet: 0, tangage: -0.2 };
 /** Pupitre du plan (remplacé par la position du nœud `plan_hall` d'un hall modélisé). */
 export const PLAN_HALL = { x: 0, z: 1, angle: 0, largeur: 1.8, profondeur: 0.7 };
 
+/**
+ * Identifiant de cette disposition. Un hall modélisé n'est chargé que si son hall.json déclare
+ * `"disposition"` avec cette valeur : à changer dès que positions ou entrées changent.
+ */
+export const DISPOSITION = 'pentagone-5';
+
+/** Le hall.json (normalisé) déclare-t-il avoir été construit pour cette disposition ? */
+export const hallCompatible = (donnees) => donnees?.disposition === DISPOSITION;
+
 /** Fichiers facultatifs du hall modélisé, copiés comme ceux des salles. */
 export const FICHIERS_HALL = { id: 'hall', nom: 'Hall central', oeuvres: [], fichiers: { glb: 'hall.glb', json: 'hall.json' } };

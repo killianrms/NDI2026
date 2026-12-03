@@ -39,15 +39,15 @@ export function conseiller(situation, c = {}) {
   switch (situation) {
     case 'accueil': {
       const raison = !c.webgl
-        ? 'Votre appareil ne semble pas pouvoir afficher la 3D : je vous conseille la visite accessible.'
+        ? 'Votre appareil ne semble pas pouvoir afficher la 3D : la visite cinématique vous montre alors des images et leurs textes.'
         : c.mouvementReduit
-          ? 'Vous préférez limiter les animations : la visite accessible sera la plus confortable.'
+          ? 'Vous préférez limiter les animations : la visite cinématique passe alors d’une vue à l’autre sans mouvement.'
           : c.tactile
-            ? 'En 3D, vous marcherez avec les boutons à l’écran. La visite accessible offre le même contenu en texte.'
-            : 'En 3D, vous marchez au clavier. La visite accessible offre le même contenu, sans 3D.';
+            ? 'En visite libre, vous marcherez avec les boutons à l’écran. La visite cinématique vous guide d’un simple glissement.'
+            : 'En visite libre, vous marchez au clavier. La visite cinématique vous guide, texte à l’appui.';
       return conseil(
         `Hou hou ! Je suis Hubert, je reviens de 2046 pour vous guider. ${raison}`,
-        action('accessible', 'Ouvrir la visite accessible'),
+        action('accessible', 'Ouvrir la visite cinématique'),
         ...(c.webgl ? [action('3d', 'Ouvrir la visite 3D')] : []),
       );
     }
@@ -58,8 +58,8 @@ export function conseiller(situation, c = {}) {
       );
     case 'salle':
       if (c.enquete === false) {
-        return conseil('Faites défiler pour avancer d’un plan à l’autre, ou utilisez « Plan suivant ». Toutes les découvertes exposées sont imaginées.',
-          action('accessible', 'Voir la liste des salles'));
+        return conseil('Molette, glissement, flèches ou « Suivant » : la caméra passe d’un point de vue à l’autre. Toutes les découvertes exposées sont imaginées.',
+          action('salles', 'Voir la liste des salles'));
       }
       return c.anomalie
         ? conseil('Un souvenir se brouille : le registre de cette salle compte une découverte de façon suspecte. Voulez-vous vérifier ?', ENQUETER)
@@ -78,7 +78,7 @@ export function conseiller(situation, c = {}) {
     case 'fiche':
       return c.anomalie && c.suspecte
         ? conseil('Cette découverte semble apparaître deux fois dans le registre de la salle. Les sources vous diront la vérité.', ENQUETER)
-        : conseil('Cette découverte est imaginée. La description de l’œuvre figure sous le cartel. Pour revenir à la salle, appuyez sur Échap ou sur Fermer.');
+        : conseil('Cette découverte est imaginée. Le texte complet de la fiche est disponible ci-dessous. Pour revenir à la salle, appuyez sur Échap ou sur Quitter.');
     case 'chrono':
       return conseil(
         c.palier === 'une'

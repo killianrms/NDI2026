@@ -1,21 +1,44 @@
-import { el } from './dom.js';
+import { SALLES } from '../salles/registre.js';
+import { reglageChrono } from './accessible.js';
+import { el, fleche } from './dom.js';
+import { vitrines } from './vitrines.js';
 
-function carte(adresse, titre, texte) {
-  return el('li', {}, el('a', { class: 'carte', href: adresse }, el('strong', {}, titre), el('span', {}, texte)));
+function entree(adresse, rang, titre, texte, action, classe = '') {
+  return el('li', {}, el('a', { class: `entree ${classe}`, href: adresse },
+    el('span', { class: 'surtitre' }, rang),
+    el('strong', {}, titre),
+    el('span', { class: 'entree-texte' }, texte),
+    el('span', { class: 'entree-action' }, action, fleche('droite')),
+  ));
 }
 
-export function pageAccueil() {
+export function pageAccueil(chrono, base) {
+  const ouvertes = SALLES.filter((s) => s.ouverte);
   return el(
     'div',
-    { class: 'page' },
-    el('h1', { tabindex: '-1' }, 'Musée des réussites de l’Humanité'),
-    el('p', { class: 'chapeau' }, 'Un voyage vers 2046, ouvert et accessible à tous. Choisissez votre visite.'),
+    { class: 'accueil' },
     el(
-      'ul',
-      { class: 'choix' },
-      carte('#/3d', 'Visite en 3D', 'Marchez de salle en salle et examinez les œuvres : clavier, souris ou écran tactile.'),
-      carte('#/accessible', 'Visite accessible',
-        'Parcourez les salles par menu, sans 3D, au clavier ou avec un lecteur d’écran.'),
+      'section',
+      { class: 'fronton' },
+      el('p', { class: 'surtitre' }, 'Collections de 2026 à 2046'),
+      el('h1', { tabindex: '-1' }, 'Musée des réussites de l’Humanité'),
+      el('p', { class: 'chapeau' }, 'Un voyage vers 2046, ouvert et accessible à tous. Les découvertes exposées sont imaginées.'),
+      el(
+        'ul',
+        { class: 'entrees' },
+        entree('#/visite', 'Parcours guidé', 'Visite cinématique',
+          'La caméra vous mène d’œuvre en œuvre et les cartels se dévoilent. Clavier, toucher et lecteur d’écran.',
+          'Commencer', 'principale'),
+        entree('#/3d', 'À votre guise', 'Visite libre en 3D',
+          'Marchez de salle en salle et examinez les œuvres : clavier, souris ou écran tactile.', 'Entrer'),
+      ),
+    ),
+    el(
+      'section',
+      { class: 'page large', 'aria-labelledby': 'titre-collections' },
+      el('h2', { id: 'titre-collections' }, `Les ${ouvertes.length} salles`),
+      vitrines(ouvertes, base),
+      reglageChrono(chrono),
     ),
   );
 }

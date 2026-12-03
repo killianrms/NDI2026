@@ -1,5 +1,6 @@
 // Moteur de rendu de la visite : WebGPU quand le navigateur le permet, WebGL 2 sinon
 // (repli automatique de WebGPURenderer), et chaîne d'images « cinéma » en TSL, commune aux deux.
+import { animationsReduites } from '../visite-guidee/preference.js';
 import { NoToneMapping, PCFShadowMap, RenderPipeline, WebGPURenderer } from 'three/webgpu';
 import {
   agxToneMapping, clamp, float, length, luminance, max, mix, mrt, normalView,
@@ -18,7 +19,8 @@ export const QUALITES = {
 const ORDRE = ['basse', 'moyenne', 'elevee'];
 const CLE = 'musee.qualite';
 
-export const mouvementReduit = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Réglage du système, ou bouton « Réduire les animations ».
+export const mouvementReduit = () => animationsReduites();
 
 export function preferenceQualite() {
   try {

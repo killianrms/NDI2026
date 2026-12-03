@@ -5,7 +5,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { PMREMGenerator as PMREMGenerateurGPU } from 'three/webgpu';
 import { chargerDonnees, chargerGlb } from '../salles/chargeur.js';
-import { FICHIERS_HALL } from '../salles/disposition.js';
+import { DISPOSITION, FICHIERS_HALL, hallCompatible } from '../salles/disposition.js';
 import {
   APOTHEME, COTE, DEPART_HALL, GABARIT, HALL, HAUTEUR_HALL, PLACES, PLAN_HALL,
   barriere, entreesLibres, foyer, lieuDe, obstaclePlan, obstaclesGabarit, obstaclesHall, salleVisible, versLocal, versMonde,
@@ -329,7 +329,14 @@ export function creerMonde({ renderer, salles, base }) {
 
   /** Remplace le hall de secours par musee/web/hall.glb et hall.json s'ils existent. */
   async function chargerHall() {
-    const [donnees, glb] = await Promise.all([chargerDonnees(FICHIERS_HALL, { base }), chargerGlb(FICHIERS_HALL, { base })]);
+    const donnees = await chargerDonnees(FICHIERS_HALL, { base });
+    if (libere) return false;
+    // Un hall construit pour un autre plan empiéterait sur les salles : il n'est pas téléchargé.
+    if (!hallCompatible(donnees)) {
+      if (donnees.jsonLu) console.info(`hall.glb ignoré : hall.json doit déclarer "disposition": "${DISPOSITION}".`);
+      return false;
+    }
+    const glb = await chargerGlb(FICHIERS_HALL, { base });
     if (!glb || libere) return false;
     let racine;
     try {
@@ -579,6 +586,8 @@ export function creerMonde({ renderer, salles, base }) {
     },
     salle: (i) => etats[i].charge,
     obstacles: () => obstacles,
+    /** Tout ce qui peut cacher une œuvre d'une salle : le hall et la salle elle-même. */
+    occulteurs: (i) => [...maillesHall, ...(etats[i].charge?.cliquables ?? [])],
     sols: () => sols,
     reglerOmbres,
     /** Ce que le regard peut atteindre : le hall et les salles affichées. */

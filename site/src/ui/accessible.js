@@ -1,48 +1,28 @@
+// Page des salles et réglage du chrono.
 import { SALLES } from '../salles/registre.js';
 import { el } from './dom.js';
+import { vitrines } from './vitrines.js';
 
 export function reglageChrono(chrono) {
-  const caseACocher = el('input', { type: 'checkbox', id: 'sans-chrono' });
+  // Plusieurs exemplaires peuvent coexister : l'étiquette entoure la case.
+  const caseACocher = el('input', { type: 'checkbox', 'data-sans-chrono': true });
   caseACocher.checked = chrono.estDesactive();
   caseACocher.addEventListener('change', () => chrono.definir(caseACocher.checked));
-  return el(
-    'div',
-    { class: 'reglage' },
-    caseACocher,
-    el('label', { for: 'sans-chrono' }, 'Désactiver le chrono (visite sans limite de temps)'),
-  );
+  return el('label', { class: 'reglage' }, caseACocher, el('span', {}, 'Désactiver le chrono (visite sans limite de temps)'));
 }
 
-function entree(salle) {
-  const contenu = [
-    el('strong', {}, salle.nom),
-    el('span', {}, `${salle.theme}. ${salle.ouverte ? 'Salle ouverte.' : 'Ouverture bientôt.'}`),
-  ];
-  return el(
-    'li',
-    {},
-    salle.ouverte
-      ? el('a', { class: 'carte', href: `#/accessible/${salle.id}` }, ...contenu)
-      : el('div', { class: 'carte fermee' }, ...contenu),
-  );
-}
-
-const retour = (adresse, texte) => el('nav', { 'aria-label': 'Retour' }, el('a', { href: adresse }, texte));
-
-export function pageMenu(chrono) {
+export function pageMenu(chrono, base) {
+  const ouvertes = SALLES.filter((s) => s.ouverte);
   return el(
     'div',
-    { class: 'page' },
-    retour('#/', 'Retour à l’accueil'),
-    el('h1', { tabindex: '-1' }, 'Visite accessible'),
-    el('p', {}, `Le musée compte ${SALLES.length} salles. Les découvertes exposées sont imaginées.`),
-    el('p', {}, el('a', { class: 'bouton', href: `#/accessible/${SALLES.find((x) => x.ouverte).id}` }, 'Commencer la visite guidée')),
+    { class: 'page large' },
+    el('p', { class: 'surtitre' }, 'Les collections'),
+    el('h1', { tabindex: '-1' }, 'Les salles du musée'),
+    el('p', { class: 'chapeau' }, `Le musée compte ${ouvertes.length} salles. Les découvertes exposées sont imaginées.`),
+    el('p', { class: 'boutons' },
+      el('a', { class: 'bouton', href: '#/visite' }, 'Commencer la visite cinématique'),
+      el('a', { class: 'bouton secondaire', href: '#/3d' }, 'Visite libre en 3D')),
+    vitrines(ouvertes, base),
     reglageChrono(chrono),
-    el(
-      'nav',
-      { 'aria-labelledby': 'titre-salles' },
-      el('h2', { id: 'titre-salles' }, 'Les salles'),
-      el('ol', { class: 'salles' }, ...SALLES.map(entree)),
-    ),
   );
 }

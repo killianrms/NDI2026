@@ -22,4 +22,12 @@ export function reduireAnimations(reduites) {
   } catch {
     /* le choix vaut pour cette page */
   }
+  appliquerAnimations();
+}
+
+/** La feuille de style coupe tout mouvement sous `html.calme` ; les boutons suivent. */
+export function appliquerAnimations() {
+  const calme = animationsReduites();
+  document.documentElement.classList.toggle('calme', calme);
+  for (const b of document.querySelectorAll('[data-reduire]')) b.setAttribute('aria-pressed', String(calme));
 }

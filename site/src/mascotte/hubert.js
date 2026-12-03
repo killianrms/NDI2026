@@ -22,13 +22,13 @@ function ecrire(preferences) {
   }
 }
 
-export function creerHubert({ conteneur, annonces, emplacementFiche, surAction }) {
+export function creerHubert({ conteneur, annonces, surAction }) {
   const preferences = normaliserPreferences(lire(), { petitEcran: matchMedia('(max-width: 40rem)').matches });
   let situation = 'accueil';
+  let retrait = false; // rangé le temps d'une page plein écran
   let contexte = {};
   const dernieres = new Map(); // par situation : la fréquence limite les répétitions
   let nouveau = false;
-  let fiche = null; // contexte de la fiche ouverte
 
   const texte = el('p', { class: 'hubert-texte' });
   const actions = el('div', { class: 'boutons' });
@@ -60,25 +60,23 @@ export function creerHubert({ conteneur, annonces, emplacementFiche, surAction }
   conteneur.append(panneau, bouton);
 
   function dessiner() {
-    panneau.hidden = preferences.reduit;
-    bouton.setAttribute('aria-expanded', String(!preferences.reduit));
+    const ferme = preferences.reduit || retrait;
+    panneau.hidden = ferme;
+    bouton.setAttribute('aria-expanded', String(!ferme));
     bouton.setAttribute(
       'aria-label',
-      `${preferences.reduit ? 'Ouvrir' : 'Réduire'} Hubert, le hibou-guide (touche H)${nouveau ? ', un conseil vous attend' : ''}`,
+      `${ferme ? 'Ouvrir' : 'Réduire'} Hubert, le hibou-guide (touche H)${nouveau ? ', un conseil vous attend' : ''}`,
     );
     pastille.hidden = !nouveau;
     silence.checked = preferences.silence;
     frequence.value = preferences.frequence;
-    document.body.classList.toggle('hubert-ouvert', !preferences.reduit);
+    document.body.classList.toggle('hubert-ouvert', !ferme);
   }
 
-  function boutonsPour(liste, avant) {
+  function boutonsPour(liste) {
     return liste.map((a) => {
       const b = el('button', { type: 'button', class: 'bouton', 'data-action': a.id }, a.libelle);
-      b.addEventListener('click', () => {
-        avant?.();
-        surAction(a.id);
-      });
+      b.addEventListener('click', () => surAction(a.id));
       return b;
     });
   }
@@ -91,20 +89,24 @@ export function creerHubert({ conteneur, annonces, emplacementFiche, surAction }
     if (focusInterne) bouton.focus({ preventScroll: true });
   }
 
+  const ferme = () => preferences.reduit || retrait;
+
   function ouvrir(reduit) {
+    retrait = false;
     preferences.reduit = reduit;
     if (!reduit) nouveau = false;
     ecrire(preferences);
     dessiner();
   }
 
-  bouton.addEventListener('click', () => ouvrir(!preferences.reduit));
+  bouton.addEventListener('click', () => ouvrir(!ferme()));
   reduire.addEventListener('click', () => {
     ouvrir(true);
     bouton.focus();
   });
   conteneur.addEventListener('keydown', (e) => {
-    if (e.key !== 'Escape' || preferences.reduit) return;
+    if (e.key !== 'Escape' || ferme()) return;
+    e.preventDefault();
     ouvrir(true);
     bouton.focus();
   });
@@ -116,35 +118,11 @@ export function creerHubert({ conteneur, annonces, emplacementFiche, surAction }
     }
     ecrire(preferences);
     dessiner();
-    dessinerFiche();
   });
   frequence.addEventListener('change', () => {
     preferences.frequence = frequence.value;
     ecrire(preferences);
   });
-
-  // Dans la fiche (fenêtre modale, le panneau principal y est inaccessible).
-  function dessinerFiche(demande = false) {
-    if (!fiche) return;
-    const c = conseiller('fiche', fiche.contexte);
-    if (!demande && (preferences.silence || preferences.reduit)) {
-      const appeler = el('button', { type: 'button', class: 'bouton secondaire' }, 'Demander conseil à Hubert');
-      appeler.addEventListener('click', () => {
-        dessinerFiche(true);
-        emplacementFiche.querySelector('p').focus();
-      });
-      emplacementFiche.replaceChildren(appeler);
-      return;
-    }
-    emplacementFiche.replaceChildren(
-      el('div', { class: 'hubert-fiche' }, hibou(),
-        el('div', {},
-          el('p', { tabindex: '-1' }, `Hubert : ${c.texte}`),
-          el('div', { class: 'boutons' }, ...boutonsPour(c.actions, fiche.fermer)),
-        ),
-      ),
-    );
-  }
 
   dessiner();
 
@@ -166,14 +144,14 @@ export function creerHubert({ conteneur, annonces, emplacementFiche, surAction }
       contexte = c;
       remplir();
       // Réduit, il reste réduit : une pastille signale le conseil.
-      nouveau = preferences.reduit;
-      annonces.textContent = preferences.reduit ? 'Hubert a un conseil pour vous (touche H).' : `Hubert : ${texte.textContent}`;
+      nouveau = ferme();
+      annonces.textContent = ferme() ? 'Hubert a un conseil pour vous (touche H).' : `Hubert : ${texte.textContent}`;
       dessiner();
       return true;
     },
     /** Appel au clavier (touche H). */
     appeler() {
-      if (!preferences.reduit && conteneur.contains(document.activeElement)) {
+      if (!ferme() && conteneur.contains(document.activeElement)) {
         ouvrir(true);
         bouton.focus();
         return;
@@ -181,9 +159,9 @@ export function creerHubert({ conteneur, annonces, emplacementFiche, surAction }
       ouvrir(false);
       (actions.querySelector('button') ?? reduire).focus();
     },
-    ficheOuverte(c, fermer) {
-      fiche = { contexte: c, fermer };
-      dessinerFiche();
+    retirer(valeur) {
+      retrait = valeur;
+      dessiner();
     },
     delaiImmobile: () => FREQUENCES[preferences.frequence].immobile,
   };

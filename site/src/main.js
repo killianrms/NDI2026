@@ -6,18 +6,24 @@ import { palierChrono } from './mascotte/logique.js';
 import { SALLES, salleParDefaut, trouverSalle } from './salles/registre.js';
 import { pageMenu } from './ui/accessible.js';
 import { pageAccueil } from './ui/accueil.js';
+import { pageCinematique } from './ui/cinematique.js';
+import { boutonAnimations } from './ui/dom.js';
 import { pageEnquete } from './ui/enquete.js';
-import { creerFiche } from './ui/fiche.js';
-import { pageGuidee } from './ui/guidee.js';
 import { pageFin } from './ui/fin.js';
+import { creerPlan } from './ui/plan.js';
 import { majVisite3d, pageVisite3d } from './ui/visite3d.js';
+import { animationsReduites, appliquerAnimations } from './visite-guidee/preference.js';
 
 const NOM = 'Musée des réussites de l’Humanité';
 const base = import.meta.env.BASE_URL;
 const principal = document.querySelector('main');
-const fiche = creerFiche(document.querySelector('dialog.fiche'));
+const fiche = creerPlan(document.querySelector('dialog.plan'), {
+  surAction: (id) => {
+    if (id === 'enquete') location.hash = `#/enquete/${salleEnquete().id}`;
+  },
+});
 let visite = null;
-let guidee = null;
+let cine = null;
 let generation = 0;
 let premierAffichage = true;
 let salleCourante = salleParDefaut();
@@ -45,7 +51,7 @@ function anomalie(salle = salleCourante) {
 const contexteCommun = () => ({
   webgl,
   tactile: media('(pointer: coarse)'),
-  mouvementReduit: media('(prefers-reduced-motion: reduce)'),
+  mouvementReduit: animationsReduites(),
   anomalie: anomalie(),
   enquete: Boolean(salleCourante?.enquete),
 });
@@ -53,18 +59,17 @@ const contexteCommun = () => ({
 const hubert = creerHubert({
   conteneur: document.querySelector('[data-hubert]'),
   annonces: document.querySelector('[data-annonces-hubert]'),
-  emplacementFiche: document.querySelector('[data-fiche-hubert]'),
   surAction(id) {
-    if (id === 'accessible') location.hash = '#/accessible';
+    if (id === 'accessible') location.hash = '#/visite';
     else if (id === '3d') location.hash = '#/3d';
-    else if (id === 'salle') location.hash = `#/accessible/${salleParDefaut().id}`;
+    else if (id === 'salles') location.hash = '#/salles';
+    else if (id === 'salle') location.hash = `#/visite/${salleParDefaut().id}`;
     else if (id === 'enquete') location.hash = `#/enquete/${salleEnquete().id}`;
     else if (id === 'oeuvre') visite?.allerVersOeuvre();
     else if (id === 'depart') visite?.revenirAuDepart();
     else if (id === 'sans-chrono') {
       chrono.definir(true);
-      const caseACocher = document.querySelector('#sans-chrono');
-      if (caseACocher) caseACocher.checked = true;
+      for (const c of document.querySelectorAll('[data-sans-chrono]')) c.checked = true;
       situer(page.nom, page.contexte);
     }
   },
@@ -84,15 +89,25 @@ function accueillir(nom, contexte = {}) {
   }
 }
 
+/** Plan rapproché d'une œuvre : il s'ouvre à la demande, même si Hubert est réduit ou silencieux. */
 function ouvrirFiche(oeuvre, canvas, salle = salleCourante) {
-  fiche.ouvrir(oeuvre, canvas);
   const enquete = salle?.enquete;
   const suspecte =
     Boolean(enquete) &&
     comparer(enquete.fiches).doublons.some(
       (d) => cleDecouverte(enquete.fiches.find((f) => f.ref === d.de)) === cleDecouverte(oeuvre),
     );
-  hubert.ficheOuverte({ ...contexteCommun(), suspecte }, () => fiche.fermer());
+  document.body.classList.add('en-plan');
+  fiche.ouvrir(oeuvre, {
+    salle,
+    anomalie: anomalie(salle),
+    suspecte,
+    focusRetour: canvas,
+    quand: () => {
+      document.body.classList.remove('en-plan');
+      visite?.quitterPlan();
+    },
+  });
 }
 
 function surveillerChrono(reste) {
@@ -167,13 +182,37 @@ async function ouvrir3d(salle, courante) {
     console.error(erreur);
     if (courante !== generation) return;
     const etat = vue.querySelector('[data-etat]');
-    etat.textContent = 'La 3D ne peut pas démarrer sur cet appareil. Utilisez la visite accessible (lien en haut de page).';
+    etat.textContent = 'La 3D ne peut pas démarrer sur cet appareil. Utilisez la visite cinématique (lien en haut de page).';
     etat.classList.add('erreur');
+  }
+}
+
+/** La visite cinématique change de salle : l'adresse et Hubert suivent. */
+function suivreCine(salle) {
+  salleCourante = salle ?? salleParDefaut();
+  history.replaceState(null, '', salle ? `#/visite/${salle.id}` : '#/visite');
+  titrer(salle ? `${salle.nom}, visite cinématique` : 'Visite cinématique');
+  if (salle) accueillir('salle');
+  else situer('menu');
+}
+
+function marquerNavigation() {
+  const section = location.hash.split('/')[1] ?? '';
+  for (const lien of document.querySelectorAll('.entete nav a')) {
+    if (lien.getAttribute('href') === `#/${section}`) lien.setAttribute('aria-current', 'page');
+    else lien.removeAttribute('aria-current');
   }
 }
 
 async function afficher() {
   const [, section, id] = location.hash.split('/');
+  marquerNavigation();
+  const cinematique = section === 'visite' || (section === 'accessible' && Boolean(salleOuverte(id)));
+  // Déjà dans la visite cinématique : un lien déplace la caméra sans recharger.
+  if (cinematique && cine && !chrono.estTermine()) {
+    cine.allerSalle(salleOuverte(id)?.id);
+    return;
+  }
   // Déjà dans le musée en 3D : le menu ou un lien déplace le visiteur sans recharger.
   if (section === '3d' && visite && !chrono.estTermine()) {
     fiche.fermer();
@@ -185,11 +224,12 @@ async function afficher() {
   const courante = ++generation;
   visite?.arreter();
   visite = null;
-  guidee?.quitter();
-  guidee = null;
+  cine?.quitter();
+  cine = null;
   fiche.fermer();
   pagePrete = false;
-  document.body.classList.remove('en-3d');
+  hubert.retirer(cinematique);
+  document.body.classList.remove('en-3d', 'en-cine', 'en-plan');
   if (chrono.estTermine()) {
     poser(pageFin(chrono, afficher), 'Fin de la visite');
     accueillir('fin');
@@ -207,23 +247,21 @@ async function afficher() {
   } else if (section === '3d') {
     document.body.classList.add('en-3d');
     await ouvrir3d(salleCourante, courante);
-  } else if (section === 'accessible') {
-    if (!salle) {
-      poser(pageMenu(chrono), 'Visite accessible');
-      accueillir('menu');
-    } else {
-      const vue = await pageGuidee(salle, chrono, base);
-      if (courante !== generation) {
-        vue.quitter();
-        return;
-      }
-      guidee = vue;
-      poser(vue, salle.nom);
-      vue.demarrer();
-      accueillir('salle');
+  } else if (cinematique) {
+    const vue = await pageCinematique({ depart: salle?.id, chrono, base, webgl, surSalle: suivreCine });
+    if (courante !== generation) {
+      vue.quitter();
+      return;
     }
+    cine = vue;
+    document.body.classList.add('en-cine');
+    poser(vue, 'Visite cinématique');
+    vue.demarrer();
+  } else if (section === 'salles' || section === 'accessible') {
+    poser(pageMenu(chrono, base), 'Les salles');
+    accueillir('menu');
   } else {
-    poser(pageAccueil(), '');
+    poser(pageAccueil(chrono, base), '');
     accueillir('accueil');
   }
 }
@@ -245,6 +283,12 @@ window.addEventListener('keydown', (e) => {
 // Touche M : liste des salles en 3D (e.key : la lettre change de place selon le clavier).
 window.addEventListener('keydown', (e) => {
   if (e.key?.toLowerCase() !== 'm' || e.ctrlKey || e.metaKey || e.altKey || e.repeat || fiche.estOuverte()) return;
+  const sommaire = principal.querySelector('[data-sommaire]');
+  if (sommaire && !(e.target instanceof Element && e.target.closest('input, select, textarea'))) {
+    e.preventDefault();
+    sommaire.click();
+    return;
+  }
   const menu = principal.querySelector('.salles-3d');
   if (!menu || (e.target instanceof Element && e.target.closest('input, select, textarea'))) return;
   e.preventDefault();
@@ -252,6 +296,9 @@ window.addEventListener('keydown', (e) => {
   menu.open = !menu.open;
   (menu.open ? menu.querySelector('a') : menu.querySelector('summary')).focus();
 });
+document.querySelector('[data-entete-outils]').append(boutonAnimations('bouton-entete'));
+appliquerAnimations();
+matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', appliquerAnimations);
 chrono.demarrer();
 // Si le chrono est déjà à zéro, il a lui-même affiché l'écran de fin.
 if (!chrono.estTermine()) afficher();

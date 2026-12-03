@@ -1,7 +1,10 @@
 // Visite du musée continu : personnage à la troisième personne (ou vue subjective, touche V),
 // marche, course, saut, et rendu « cinéma » (rendu.js).
 import * as THREE from 'three';
+import { preparerVol } from '../cinematique/trajet.js';
 import { trouverSalle } from '../salles/registre.js';
+import { RAIDEURS, amortir, amortirSansTraverser, facteur } from './amorti.js';
+import { cadrerOeuvre, tourner as tournerAutour } from './cadrage.js';
 import { deplacer } from './collisions.js';
 import { REGLAGES, avancerCorps, creerCorps, obstaclesA } from './deplacement.js';
 import { creerMonde } from './monde.js';
@@ -79,8 +82,13 @@ export async function lancerVisite({
   const camera = new THREE.PerspectiveCamera(70, 1, 0.05, 200);
   camera.rotation.order = 'YXZ';
   let fovBase = 70;
-  let lacet;
+  let lacet; // orientation demandée
   let tangage;
+  // Orientation et position affichées : elles rejoignent la demande avec un amortissement.
+  const vu = { lacet: 0, tangage: 0, x: 0, y: 0, z: 0 };
+  let rotation = 0; // vitesse de rotation au clavier
+  let ecart = EPAULE; // décalage d'épaule courant
+  let plan = null; // plan rapproché d'une œuvre en cours
   const corps = creerCorps(0, 0);
   // x et z restent les noms utilisés partout : ils lisent et écrivent le corps.
   let modeVue = 'premiere';
@@ -133,7 +141,7 @@ export async function lancerVisite({
     const nom = lieu === HALL ? 'Hall central' : `Salle « ${SALLES_PLACEES[lieu].nom} »`;
     canvas.setAttribute(
       'aria-label',
-      `${nom} en 3D. Se déplacer avec Z, Q, S, D ou les flèches, Maj pour courir, Espace pour sauter, V pour changer de vue, E pour examiner une œuvre, M pour la liste des salles. La visite accessible propose le même contenu sans 3D.`,
+      `${nom} en 3D. Se déplacer avec Z, Q, S, D ou les flèches, Maj pour courir, Espace pour sauter, V pour changer de vue, E pour examiner une œuvre, M pour la liste des salles. La visite cinématique propose le même contenu avec un parcours guidé.`,
     );
     const provisoire = lieu !== HALL && monde.salle(lieu)?.remplacement;
     etat.textContent = provisoire ? 'Salle provisoire : formes simples en attendant le modèle définitif.' : '';
@@ -169,7 +177,16 @@ export async function lancerVisite({
   }
 
   function placerCamera(dt = 0, forcerSubjectif = false) {
-    camera.rotation.set(tangage, lacet, 0);
+    // dt = 0 : saut (départ, téléportation), sans amortissement. Mouvement réduit : presque aucun retard.
+    const raideur = (r) => (mouvementReduit() ? 1000 : r);
+    const net = dt === 0 || Math.hypot(corps.x - vu.x, corps.z - vu.z) > 3;
+    const suivre = (nom, cible, r) => (vu[nom] = net ? cible : amortir(vu[nom], cible, dt, raideur(r)));
+    suivre('lacet', lacet, RAIDEURS.regard);
+    suivre('tangage', tangage, RAIDEURS.regard);
+    suivre('x', corps.x, RAIDEURS.position);
+    suivre('z', corps.z, RAIDEURS.position);
+    suivre('y', corps.y, RAIDEURS.hauteur);
+    camera.rotation.set(vu.tangage, vu.lacet, 0);
     const vitesse = Math.hypot(corps.vx, corps.vz);
     const doux = !mouvementReduit();
     affaissement = Math.max(0, affaissement - dt * 0.6);
@@ -183,9 +200,9 @@ export async function lancerVisite({
         lateral = Math.cos(pas) * 0.018 * k;
       }
       camera.position.set(
-        corps.x + Math.cos(lacet) * lateral,
-        corps.y + HAUTEUR_YEUX + bob - (doux ? affaissement : 0),
-        corps.z - Math.sin(lacet) * lateral,
+        vu.x + Math.cos(vu.lacet) * lateral,
+        vu.y + HAUTEUR_YEUX + bob - (doux ? affaissement : 0),
+        vu.z - Math.sin(vu.lacet) * lateral,
       );
       personnage && (personnage.racine.visible = false);
       return;
@@ -193,20 +210,21 @@ export async function lancerVisite({
     // Pivot amorti : le cadre suit le personnage avec un léger retard, comme une caméra portée.
     const cible = new THREE.Vector3(corps.x, corps.y + PIVOT - (doux ? affaissement * 0.5 : 0), corps.z);
     if (dt === 0 || pivot.distanceTo(cible) > 3) pivot.copy(cible);
-    else pivot.lerp(cible, 1 - Math.exp(-dt * (doux ? 14 : 40)));
+    else pivot.lerp(cible, facteur(dt, doux ? 14 : 40));
     const avant = new THREE.Vector3(0, 0, -1).applyEuler(camera.rotation);
-    const droite = new THREE.Vector3(Math.cos(lacet), 0, -Math.sin(lacet));
+    const droite = new THREE.Vector3(Math.cos(vu.lacet), 0, -Math.sin(vu.lacet));
     const voulu = RECUL * (vitesse > REGLAGES.marche * 1.2 ? 1.1 : 1);
     // Point d'épaule, puis recul : chacun limité par les murs.
     const epaule = distanceLibre(pivot.x, pivot.z, droite.x, droite.z, EPAULE, pivot.y);
-    const ex = pivot.x + droite.x * epaule;
-    const ez = pivot.z + droite.z * epaule;
+    ecart = amortirSansTraverser(ecart, epaule, dt, RAIDEURS.epaule);
+    const ex = pivot.x + droite.x * ecart;
+    const ez = pivot.z + droite.z * ecart;
     const horiz = Math.hypot(avant.x, avant.z);
     const hauteurCam = pivot.y - avant.y * voulu;
     const libre = horiz > 0.05 ? distanceLibre(ex, ez, -avant.x, -avant.z, voulu * horiz, hauteurCam) / horiz : voulu;
     const possible = Math.max(0.25, Math.min(voulu, libre));
     // Rapprochement immédiat (jamais dans un mur), éloignement progressif.
-    recul = possible < recul || dt === 0 ? possible : recul + (possible - recul) * Math.min(1, dt * 3);
+    recul = amortirSansTraverser(recul, possible, dt, 3);
     // Faute de recul (mur derrière), la caméra monte un peu : la tête du personnage descend dans le cadre.
     const grue = Math.min(0.45, Math.max(0, voulu - recul) * 0.35);
     const hauteur = Math.min(corps.y + 2.6, pivot.y - avant.y * recul + grue);
@@ -235,10 +253,86 @@ export async function lancerVisite({
     SALLES_PLACEES.find((_, i) => monde.salle(i)?.oeuvres.some((o) => o.oeuvre === oeuvre));
 
   function ouvrir(oeuvre) {
-    if (!oeuvre) return;
+    if (!oeuvre || plan?.sens === 'aller') return;
     relacher();
     if (document.pointerLockElement) document.exitPointerLock();
-    surOeuvre(oeuvre, salleDe(oeuvre)?.id);
+    const id = salleDe(oeuvre)?.id;
+    entrerPlan(oeuvre, indiceDe(id));
+    surOeuvre(oeuvre, id);
+  }
+
+  /** Pose actuelle de la caméra sous la forme { position, cible }. */
+  function poseCamera() {
+    const avant = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
+    return { position: camera.position.toArray(), cible: avant.multiplyScalar(3).add(camera.position).toArray() };
+  }
+
+  function volVers(de, vers) {
+    const trajet = preparerVol(de, vers);
+    return { trajet, duree: Math.min(trajet.duree, trajet.points.length > 2 ? 2.2 : 1.2), t: 0 };
+  }
+
+  /** Bandes noires (posées par l'interface), caméra vers l'œuvre, puis rotation lente. */
+  function entrerPlan(oeuvre, i) {
+    placerCamera();
+    const depart = poseCamera();
+    const salle = i === HALL ? null : monde.salle(i);
+    const vue = (salle && cadrerOeuvre({
+      salle, id: oeuvre.id, place: PLACES[i], fov: 48, aspect: camera.aspect, occulteurs: monde.occulteurs(i),
+    }))
+      || { ...depart, orbite: null };
+    plan = { sens: 'aller', depart, vue, courante: depart, temps: 0, vol: mouvementReduit() ? null : volVers(depart, vue) };
+    if (personnage) personnage.racine.visible = false;
+    conteneur.classList.add('en-plan');
+    cadrerPlan(true);
+  }
+
+  /** Projection : champ resserré et sujet remonté au-dessus du dialogue. */
+  function cadrerPlan(actif) {
+    const l = conteneur.clientWidth || 1;
+    const h = conteneur.clientHeight || 1;
+    if (actif) {
+      camera.fov = l < h ? 62 : 48;
+      camera.setViewOffset(l, h, 0, h * 0.14, l, h);
+    } else {
+      camera.fov = fovBase;
+      camera.clearViewOffset();
+    }
+    camera.updateProjectionMatrix();
+  }
+
+  /** Retour exactement à sa place : le corps et le regard n'ont pas bougé. */
+  function quitterPlan() {
+    if (!plan || plan.sens === 'retour') return;
+    if (mouvementReduit()) return finirPlan();
+    plan.sens = 'retour';
+    plan.vol = volVers(plan.courante, plan.depart);
+  }
+
+  function finirPlan() {
+    plan = null;
+    conteneur.classList.remove('en-plan');
+    cadrerPlan(false);
+    placerCamera();
+    actif();
+  }
+
+  function animerPlan(dt) {
+    if (plan.vol) {
+      plan.vol.t += dt / plan.vol.duree;
+      plan.courante = plan.vol.trajet.a(plan.vol.t);
+      if (plan.vol.t >= 1) {
+        plan.vol = null;
+        if (plan.sens === 'retour') return finirPlan();
+      }
+    } else if (mouvementReduit()) {
+      plan.courante = plan.vue;
+    } else {
+      plan.temps += dt;
+      plan.courante = tournerAutour(plan.vue, plan.temps);
+    }
+    camera.position.set(...plan.courante.position);
+    camera.lookAt(...plan.courante.cible);
   }
 
   function tourner(dx, dy, sensibilite) {
@@ -329,7 +423,10 @@ export async function lancerVisite({
   );
 
   function avancer(actions, dt) {
-    lacet += (actions.has('tournerGauche') - actions.has('tournerDroite')) * ROTATION * dt;
+    const consigne = (actions.has('tournerGauche') - actions.has('tournerDroite')) * ROTATION;
+    rotation = mouvementReduit() ? consigne : amortir(rotation, consigne, dt, RAIDEURS.clavier);
+    if (!consigne && Math.abs(rotation) < 0.01) rotation = 0;
+    lacet += rotation * dt;
     const f = actions.has('avant') - actions.has('arriere');
     const s = actions.has('droite') - actions.has('gauche');
     const n = Math.hypot(f, s) || 1;
@@ -431,6 +528,7 @@ export async function lancerVisite({
   choixQualite?.addEventListener('change', () => rendu.regler(choixQualite.value), options);
 
   function revenirAuDepart() {
+    if (plan) finirPlan();
     installer(lieu);
     placerCamera();
     actif();
@@ -448,6 +546,7 @@ export async function lancerVisite({
     }
     if (demande !== voulu || arret.signal.aborted) return;
     relacher();
+    if (plan) finirPlan();
     installer(ou);
     placerCamera();
     decrire();
@@ -507,7 +606,7 @@ export async function lancerVisite({
     ({ lacet, tangage } = avant);
     poserCorps(avant.x, avant.z, avant.y);
     placerCamera();
-    etat.textContent = 'Je n’ai pas trouvé de point de vue dégagé. Utilisez la visite accessible pour lire les œuvres.';
+    etat.textContent = 'Je n’ai pas trouvé de point de vue dégagé. Utilisez la visite cinématique pour lire les œuvres.';
     return null;
   }
 
@@ -536,6 +635,7 @@ export async function lancerVisite({
     fovBase = l < h ? 85 : 70;
     camera.fov = fovBase;
     camera.updateProjectionMatrix();
+    if (plan) cadrerPlan(true);
   }
   const observateur = new ResizeObserver(redimensionner);
   observateur.observe(conteneur);
@@ -558,11 +658,25 @@ export async function lancerVisite({
       avancer(new Set(), dt); // le visiteur s'arrête en douceur
     } else {
       const actions = new Set([...actives].map((c) => TOUCHES[c]));
+      // Reprendre la marche pendant le retour du plan rend la main aussitôt.
+      if (plan?.sens === 'retour' && actions.size) finirPlan();
       const [avantX, avantZ] = [corps.x, corps.z];
       avancer(actions, dt);
       observer(actions, dt, avantX, avantZ, performance.now());
     }
     personnage?.animer(corps, evenements, dt, REGLAGES);
+    if (plan) {
+      if (personnage) personnage.racine.visible = false;
+      animerPlan(dt);
+    }
+    if (plan) {
+      monde.suivre([camera.position.x, camera.position.z], dt);
+      const d = Math.hypot(...plan.courante.position.map((p, i) => p - plan.courante.cible[i]));
+      rendu.mise.distance.value = d;
+      rendu.mise.longueur.value = Math.max(4, d * 2);
+      rendu.rendre(dt, instant / 1000);
+      return;
+    }
     placerCamera(dt);
     // Course : champ un peu plus large, comme une caméra qui recule (sauf mouvement réduit).
     const course = !mouvementReduit() && Math.hypot(corps.vx, corps.vz) > REGLAGES.marche * 1.3;
@@ -621,6 +735,8 @@ export async function lancerVisite({
       lieu: idDe(lieu),
       remplacement: lieu === HALL ? false : Boolean(monde.salle(lieu)?.remplacement),
       vise: viser()?.id ?? null,
+      plan: plan?.sens ?? null,
+      camera: poseCamera(),
     }),
     infos: () => ({
       ...monde.diagnostic(),
@@ -655,6 +771,7 @@ export async function lancerVisite({
   };
 
   return {
+    quitterPlan,
     revenirAuDepart,
     allerVersOeuvre,
     allerA,

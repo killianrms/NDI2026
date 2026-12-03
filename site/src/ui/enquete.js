@@ -179,11 +179,11 @@ export function pageEnquete(salle, { surChangement = () => {} } = {}) {
 
   const page = el(
     'div',
-    { class: 'page' },
+    { class: 'page enquete' },
     el(
       'nav',
       { 'aria-label': 'Retour', class: 'retours' },
-      el('a', { href: `#/accessible/${salle.id}` }, 'Retour à la salle (visite accessible)'),
+      el('a', { href: `#/visite/${salle.id}` }, 'Retour à la salle (visite cinématique)'),
       el('a', { href: `#/3d/${salle.id}` }, 'Retour à la salle en 3D'),
     ),
     el('h1', { tabindex: '-1' }, `Enquête : ${enquete.titre}`),

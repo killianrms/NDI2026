@@ -27,6 +27,8 @@ const texte = (v) => {
   return typeof v === 'string' && v.trim() ? v.trim() : undefined;
 };
 
+const liste = (v) => (Array.isArray(v) ? v.map(texte).filter(Boolean).slice(0, 4) : undefined);
+
 /** Liste à partir d'un tableau ou d'un dictionnaire { id: objet }. */
 function enListe(v) {
   if (Array.isArray(v)) return v.filter(estObjet);
@@ -85,6 +87,7 @@ function normaliserOeuvre(brute) {
     annee: Number.isFinite(annee) && annee > 0 ? annee : undefined,
     titre: texte(champ(source, 'titre', 'title', 'nom')),
     noeud: texte(champ(brute, 'noeud', 'node')),
+    points: liste(champ(source, 'points_cles', 'points')),
     cartelNoeud: texte(champ(brute, 'cartel_noeud', 'noeud_cartel')),
     cartel: texte(
       typeof cartelBrut === 'string' ? cartelBrut : champ(source, 'texte_cartel', 'texte', 'text', 'description'),
@@ -197,6 +200,7 @@ export function normaliserSalle(salle, json) {
     nom: salle.nom,
     theme: salle.theme,
     palette: salle.palette,
+    disposition: texte(champ(racine, 'disposition')), // lu pour hall.json seulement
     oeuvres: oeuvres.sort((a, b) => (a.annee ?? 0) - (b.annee ?? 0)),
     lumieres: enListe(champ(racine, 'lumieres', 'lights', 'eclairages')).map((l) => normaliserLumiere(l, zEnHaut)),
     rendu: normaliserRendu(champ(racine, 'rendu_threejs', 'rendu')),

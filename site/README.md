@@ -1,17 +1,17 @@
 # Musée des réussites de l'Humanité (site)
 
-Musée virtuel avec une visite en 3D et une visite accessible sans 3D. Les découvertes exposées sont imaginées et signalées comme telles.
+Musée virtuel avec une visite cinématique (3D ou images fixes) et une visite libre en 3D. Les découvertes exposées sont imaginées et signalées comme telles.
 
 ## Lancement
 
 ```sh
 npm install
 npm run dev       # copie les salles, prépare les images, démarre le serveur de développement
-npm test          # tests : chrono, chargeur, collisions, déplacement, plan du musée, enquête, Hubert, visite guidée
+npm test          # tests : chrono, chargeur, collisions, déplacement, plan du musée, enquête, Hubert, visite cinématique
 npm run build     # copie les salles, prépare les images, construit dist/
 npm run preview   # sert dist/
 npm run salles    # copie seule : ../musee/web vers public/salles
-npm run images    # images de la visite guidée (ajouter -- --force pour tout refaire)
+npm run images    # images fixes de la visite cinématique (ajouter -- --force pour tout refaire)
 ```
 
 La copie n'échoue pas si les fichiers sont absents : le site affiche alors une salle provisoire avec les mêmes œuvres. Un fichier déjà copié dans `public/salles` reste en place tant qu'on ne le supprime pas.
@@ -27,15 +27,15 @@ La copie n'échoue pas si les fichiers sont absents : le site affiche alors une 
 | Vue troisième personne ou subjective | V | bouton « Vue » |
 | Qualité du rendu | menu « Qualité » du bandeau | idem |
 | Tourner | souris (cliquer dans la salle), flèches gauche et droite | glisser le doigt, boutons ⟲ ⟳ |
-| Examiner une œuvre | E (centre de l'écran) ou clic | toucher l'œuvre ou « Examiner l'œuvre » |
-| Fermer la fiche | Échap | bouton « Fermer » |
+| Examiner une œuvre (plan rapproché) | E (centre de l'écran) ou clic | toucher l'œuvre ou « Examiner l'œuvre » |
+| Réplique suivante, quitter le plan | Entrée ou flèche droite ; Échap ou E | « Suite », « Quitter » |
 | Changer de salle | marcher, par le hall central | marcher |
 | Raccourci : liste des salles | M, Échap pour fermer | « Changer de salle » |
 | Appeler ou réduire Hubert | H (Échap pour réduire) | bouton hibou |
 
 ## Chrono
 
-Compte à rebours jusqu'à la prochaine occurrence de 8 h 01 (heure locale), puis écran de fin. Il se désactive dans la visite accessible (choix mémorisé, valable aussi en 3D) ou depuis l'écran de fin.
+Compte à rebours jusqu'à la prochaine occurrence de 8 h 01 (heure locale), puis écran de fin. Il se désactive dans les réglages de la visite cinématique (sommaire), de l'accueil et des salles (choix mémorisé, valable aussi en 3D) ou depuis l'écran de fin.
 
 Paramètres de test, à placer avant le `#` :
 
@@ -50,7 +50,7 @@ Mascotte originale (dessin SVG dans `src/mascotte/dessin.js`), en texte uniqueme
 |---|---|
 | Accueil | conseille un mode selon l’appareil (3D disponible, tactile, mouvement réduit) et l’ouvre |
 | Visiteur 3D immobile ou bloqué | conduit devant une œuvre ou ramène au départ |
-| Fiche d’œuvre ouverte | aide dans la fiche, signale l’œuvre concernée par l’anomalie |
+| Plan rapproché d’une œuvre | raconte la fiche, répond aux questions, signale l’œuvre concernée par l’anomalie |
 | Chrono à 5 minutes puis 1 minute | désactive le chrono |
 | Anomalie du registre | ouvre l’enquête, puis guide ses étapes |
 
@@ -60,14 +60,19 @@ Il se réduit, se met en silence (aucune intervention spontanée) et sa fréquen
 
 Adresse : `#/enquete/hasards-heureux`, accessible depuis la salle accessible, la 3D et Hubert. Un seul résultat, le total des découvertes de la salle : 3 affiché, une fiche recopiée étant comptée deux fois. On consulte les fiches et la règle, on rejoue le calcul, on compare avec le résultat corrigé (2), puis on accepte la correction ou on laisse l’anomalie à vérifier, motif obligatoire. Le journal des décisions (date, choix, motif, valeurs) reste consultable sur l’appareil ; les fiches sources ne sont jamais modifiées. Les données sont dans `enquete`, dans le registre des salles.
 
-## Visite accessible : la visite guidée
+## Visite cinématique
 
-`#/accessible/<salle>` présente une séquence par salle : un plan d’ensemble puis un plan par œuvre, avec titre, année, cartel et mention « Découverte imaginée » sur une carte opaque (contraste conforme AA quelle que soit l’image). Le défilement reste celui du navigateur : il est seulement lu pour zoomer, déplacer et fondre des images fixes. Rien ne démarre seul.
+`#/visite` (ou `#/visite/<salle>`, et l'ancien `#/accessible/<salle>`) : une page fixe, une scène plein écran. Chaque geste (molette, glissement, flèches, PageUp et PageDown, Espace, boutons) mène au point de vue suivant : hall, entrée de salle, œuvres, épilogue. Origine et Fin vont aux extrémités, M ouvre le sommaire, « Passer la salle » saute à la suivante.
 
-- Navigation : sommaire des salles, liste des plans, « Plan précédent » et « Plan suivant », « Passer la séquence ».
-- Un titre par plan, un texte alternatif par image, chargement différé.
-- « Réduire les animations » (activé d’office si le système le demande) : plans immobiles, l’un sous l’autre.
-- Le chrono, l’enquête et Hubert restent disponibles.
+- Les étapes sont déduites du registre et des JSON (`src/cinematique/parcours.js`) ; les points de vue, de la boîte englobante de chaque œuvre (`src/trois/cadrage.js`) ; le trajet entre salles passe par les sas et le hall d'après `disposition.js` (`src/cinematique/trajet.js`).
+- Devant une œuvre, la caméra tourne lentement sur l'arc resté dégagé. La fiche (titre, année, « Découverte imaginée », cartel, points clés) se dévoile à l'arrivée. Un tableau facultatif `points` dans le JSON d'une œuvre ajoute des lignes « À retenir ».
+- Sans WebGL, en cas d'échec, pendant le chargement ou avec « Images fixes à la place de la 3D » : images de `public/visite` et mêmes textes.
+- « Réduire les animations » (activé d'office si le système le demande) : coupes franches, sans rotation ni apparition progressive, dans tout le site.
+- Clavier et lecteur d'écran : titre, annonce de chaque point de vue, description de l'œuvre dans la fiche. La page ne défile pas ; seule la fiche défile, et Tab atteint toujours l'accueil, le sommaire et les boutons.
+
+## Plan rapproché en visite libre
+
+E, un clic ou « Examiner l'œuvre » : bandes noires, la caméra glisse vers l'œuvre puis tourne lentement, et Hubert en raconte la fiche en répliques courtes avec des questions préparées (`src/mascotte/dialogue.js`, `src/ui/plan.js`). Le texte complet est disponible d'un coup. Ce dialogue s'ouvre même si Hubert est réduit ou silencieux. Échap ou E rend exactement la place et le regard d'avant.
 
 ### Images
 
@@ -87,27 +92,28 @@ Textes alternatifs : un titre `## hasards/it2/ensemble.png` suivi du texte, dans
 
 ```
 scripts/copier-salles.mjs     copie des fichiers de salles
-src/main.js                   navigation (#/, #/3d/<salle>, #/accessible/<salle>, #/enquete/<salle>)
+src/main.js                   navigation (#/, #/visite/<salle>, #/3d/<salle>, #/salles, #/enquete/<salle>)
 src/salles/registre.js        registre des salles, parcours
 src/salles/disposition.js     dimensions et positions du musée (données pures)
 src/salles/contenus.js        textes et palettes des salles provisoires
 src/salles/chargeur.js        lecture des fichiers, sans jamais lever d'erreur
 src/salles/donnees.js         normalisation tolérante du JSON
 src/chrono/                   logique (pure) et affichage
-src/visite-guidee/            plans, mouvements, préférence d’animation
+src/cinematique/              parcours, trajet et gestes (purs), caméra 3D
+src/visite-guidee/            images fixes de repli, préférence d’animation
 scripts/preparer-images.mjs   images de la visite guidée (outils/capture.* pour les captures)
 src/enquete/                  détective de données : calcul et journal
 src/mascotte/                 Hubert : conseils, préférences, panneau, dessin
 src/trois/                    visite 3D, monde continu (plan-monde.js pur, monde.js), collisions, salle provisoire,
                               déplacement et sols (purs), personnage, rendu (WebGPU, repli WebGL 2)
 public/modeles/               personnage du visiteur (CC0)
-src/ui/                       accueil, visite accessible, fiche, enquête, écran de fin
+src/ui/                       accueil, salles, visite cinématique, plan rapproché, enquête, écran de fin
 tests/                        tests node:test
 ```
 
 ## Les cinq salles
 
-Les cinq salles se visitent en 3D et en visite accessible : Les Savants Fous, Le Concours Lépine du Futur, Les Collectifs, Les Hasards Heureux et La Salle Forte. `#/3d` s'ouvre sur Les Hasards Heureux (`principale` dans le registre), `#/3d/<id>` dans la salle demandée, `#/3d/hall` dans le hall.
+Les cinq salles se visitent en 3D et en visite cinématique : Les Savants Fous, Le Concours Lépine du Futur, Les Collectifs, Les Hasards Heureux et La Salle Forte. `#/3d` s'ouvre sur Les Hasards Heureux (`principale` dans le registre), `#/3d/<id>` dans la salle demandée, `#/3d/hall` dans le hall.
 
 Tant qu'une salle n'a pas son fichier GLB, le site affiche une salle provisoire : formes simples (`src/trois/formes.js`), palette et textes (`src/salles/contenus.js`). Chaque texte alternatif décrit la forme affichée : modifier les deux ensemble.
 
@@ -127,6 +133,7 @@ Un hall pentagonal, les cinq salles autour (la salle principale face au départ)
 
 ## Déplacement, personnage et rendu
 
+- **Caméra douce** (`src/trois/amorti.js`) : regard, rotation au clavier, position et épaule amortis indépendamment de la fréquence d'images ; rapprochement immédiat devant un mur. Presque aucun retard en mouvement réduit.
 - **Déplacement** (`src/trois/deplacement.js`, pur et testé) : accélération et freinage progressifs, course, saut avec gravité, vitesse recalée sur le déplacement réel (pas d'élan contre un mur). Balancement de tête discret en vue subjective, léger fléchissement à la réception.
 - **Personnage** (`src/trois/personnage.js`, `public/modeles/visiteur.glb`) : repos, marche, course, saut. Caméra d'épaule amortie, raccourcie (et relevée) devant un mur, jamais dans un obstacle. Sans le fichier, la visite passe en vue subjective.
 - **Moteur** (`src/trois/rendu.js`) : Vulkan n'est pas accessible depuis une page web ; on utilise `WebGPURenderer` (`three/webgpu`), qui passe par WebGPU (lui-même sur Vulkan, Direct3D 12 ou Metal) et se replie seul sur WebGL 2. Forcer le repli : `?rendu=webgl`.
@@ -157,7 +164,7 @@ Chaque entrée fait 1,9 m de large et 2,7 m de haut. Le seuil (0,3 m, vers la sa
 
 ### Fichiers facultatifs `musee/web/hall.glb` et `hall.json`
 
-Copiés par `npm run salles`. Si `hall.glb` est présent et lisible, il remplace le sol, les murs et le plafond du hall de secours ; sinon celui-ci reste. Les salles, leurs positions et les enseignes des entrées ne changent pas.
+Copiés par `npm run salles`. Le hall modélisé n'est chargé que si `hall.json` déclare `"disposition": "pentagone-5"` (valeur de `DISPOSITION` dans `disposition.js`) : sans ce champ ou avec une autre valeur, le hall de secours reste, en visite libre comme en visite cinématique. Si la déclaration est bonne et `hall.glb` lisible, il remplace le sol, les murs et le plafond du hall de secours ; sinon celui-ci reste. Les salles, leurs positions et les enseignes des entrées ne changent pas.
 
 - Le GLB est exprimé dans le repère du musée ci-dessus (pas de déplacement à l'import).
 - Si ses `col_*` ferment l'un des cinq seuils, le site écarte tout le hall modélisé et garde le hall de secours (message dans la console).
@@ -168,7 +175,7 @@ Copiés par `npm run salles`. Si `hall.glb` est présent et lisible, il remplace
 - `depart_visiteur` : départ dans le hall (regard vers `depart.cible` du JSON, sinon vers le plan).
 - `plan_hall` (facultatif, objet vide) : position et orientation du pupitre du plan (face lisible vers +Z glTF), par défaut en (0 ; 1). Son emprise de 1,8 x 0,7 m est ajoutée aux collisions.
 - Le dôme et le ciel doivent être dans le GLB (matériaux émissifs) : le fond de la scène est sombre.
-- `hall.json` : mêmes champs qu'une salle, tous facultatifs : `lumieres` (3 ponctuelles ou projecteurs au plus, traités comme ponctuels, et 1 directionnelle pour le soleil de la verrière, sans ombre), `rendu_threejs` (`toneMappingExposure`, `ambiance`), `depart`. Les lumières incluses dans le GLB l'emportent sur celles du JSON.
+- `hall.json` : `disposition` (obligatoire, voir plus haut), puis les mêmes champs qu'une salle, tous facultatifs : `lumieres` (3 ponctuelles ou projecteurs au plus, traités comme ponctuels, et 1 directionnelle pour le soleil de la verrière, sans ombre), `rendu_threejs` (`toneMappingExposure`, `ambiance`), `depart`. Les lumières incluses dans le GLB l'emportent sur celles du JSON.
 
 ## Conventions du GLB
 

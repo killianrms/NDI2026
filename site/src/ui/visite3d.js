@@ -1,5 +1,5 @@
 import { SALLES } from '../salles/registre.js';
-import { el } from './dom.js';
+import { boutonAnimations, el } from './dom.js';
 
 /** Liste des salles, utilisable au clavier (touche M) et au toucher. */
 function menuSalles() {
@@ -37,7 +37,7 @@ const touche = (code, symbole, libelle, classe) =>
 /** Bandeau et menu du lieu où se trouve le visiteur ; `salle` vaut null dans le hall. */
 export function majVisite3d(vue, salle) {
   vue.querySelector('.bandeau h1').textContent = salle?.nom ?? 'Hall central';
-  vue.querySelector('[data-accessible]').href = salle ? `#/accessible/${salle.id}` : '#/accessible';
+  vue.querySelector('[data-accessible]').href = salle ? `#/visite/${salle.id}` : '#/visite';
   const enquete = vue.querySelector('[data-enquete]');
   enquete.hidden = !salle?.enquete;
   if (salle?.enquete) enquete.href = `#/enquete/${salle.id}`;
@@ -56,9 +56,10 @@ export function pageVisite3d(salle) {
       { class: 'bandeau' },
       el('h1', { tabindex: '-1' }),
       el('a', { href: '#/' }, 'Accueil'),
-      el('a', { href: '#/accessible', 'data-accessible': true }, 'Visite accessible'),
+      el('a', { href: '#/visite', 'data-accessible': true }, 'Visite cinématique'),
       el('a', { href: '#/', 'data-enquete': true }, 'Enquête'),
       menuSalles(),
+      boutonAnimations('bouton-entete'),
       el(
         'label',
         { class: 'qualite' },

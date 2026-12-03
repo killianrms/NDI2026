@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="description" content="Musée virtuel des réussites de l’Humanité, ouvert et accessible à tous." />
     <title>Musée des réussites de l’Humanité</title>
+    <meta name="theme-color" content="#14110f" />
     <link rel="icon" href="data:," />
   </head>
   <body>
@@ -13,23 +14,24 @@
       <p>Fin de la visite à 8 h 01 : <span role="timer" aria-live="off" data-chrono-valeur>--:--:--</span></p>
     </header>
     <p class="hors-ecran" role="status" data-annonces></p>
+    <header class="entete">
+      <a class="enseigne" href="#/">
+        <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false"><path d="M3 9l9-6 9 6zM5 10v9M10 10v9M14 10v9M19 10v9M3 21h18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Musée des réussites <em>de l’Humanité</em></span>
+      </a>
+      <nav aria-label="Navigation principale">
+        <a href="#/visite">Visite cinématique</a>
+        <a href="#/3d">Visite libre</a>
+        <a href="#/salles">Les salles</a>
+      </nav>
+      <div data-entete-outils></div>
+    </header>
     <main id="contenu" tabindex="-1"></main>
 
     <aside class="hubert" aria-label="Hubert, le hibou-guide" data-hubert></aside>
     <p class="hors-ecran" role="status" data-annonces-hubert></p>
 
-    <dialog class="fiche" aria-labelledby="fiche-titre" aria-describedby="fiche-texte">
-      <p class="mention" data-fiche-mention></p>
-      <h2 id="fiche-titre" data-fiche-titre></h2>
-      <p class="annee" data-fiche-annee></p>
-      <p id="fiche-texte" data-fiche-texte></p>
-      <h3>Description de l’œuvre</h3>
-      <p data-fiche-alt></p>
-      <div class="fiche-aide" data-fiche-hubert></div>
-      <form method="dialog">
-        <button class="bouton" autofocus>Fermer (Échap)</button>
-      </form>
-    </dialog>
+    <dialog class="plan" aria-labelledby="plan-titre"></dialog>
 
     <noscript><p>Ce musée a besoin de JavaScript pour fonctionner.</p></noscript>
     <script type="module" src="/src/main.js"></script>
