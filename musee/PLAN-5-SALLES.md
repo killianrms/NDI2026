@@ -1,5 +1,7 @@
 # Musée 2026-2046 : plan en 5 salles (idées de l'équipe, 2026-12-03)
 
+**Remplacé par `PLAN-6-SALLES.md`** (2006-2046, œuvres réelles ajoutées, 6e salle Le Casino du Futur).
+
 Remplace le découpage « une salle par année » de PLAN.md, sous réserve de confirmation.
 
 | Salle | Thème | Défi greffé | Oeuvres |

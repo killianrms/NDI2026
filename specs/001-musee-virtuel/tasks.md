@@ -27,6 +27,19 @@
 - [ ] T012 [P] [US3] Les Collectifs dans `musee/scripts/salle_collectifs.py`
 - [ ] T013 [US3] (agent de Clément) Hall à dôme de verre style grande gare et carte complète dans `musee/scripts/hall.py`, `carte.py`, `musee/carte/musee.blend` ; détails réalistes dans une seconde passe
 
+## Phase 5 bis : 6 salles, musée 2006-2046 (décision de Julian, 22 h, `musee/PLAN-6-SALLES.md`)
+
+Julian et Claude reprennent toutes les salles Blender (T010 à T012 compris), rendues sur le serveur GPU de
+Julian. L'équipe des défis garde les jeux, Hubert, le P2P et le cyber.
+
+- [ ] T023 (Julian + Claude) Contrat à 6 salles : identifiant `casino_futur`, hall hexagonal dans
+  `site/src/salles/disposition.js`, mention « Fait réel » et champ `source` ; site et salles dans le même commit
+- [ ] T024 (Julian + Claude) Œuvres réelles 2006-2026 ajoutées dans chaque salle, dates vérifiées sur leur source
+- [ ] T025 (Julian + Claude) Les Savants Fous it. 2 et La Salle Forte it. 2 : corrections du vérificateur et œuvres réelles
+- [ ] T026 (Julian + Claude) Les Hasards Heureux reconstruite avec ses 2 œuvres réelles
+- [ ] T027 (Julian + Claude) Le Concours Lépine (T011) puis Les Collectifs (T012)
+- [ ] T028 (Julian + Claude) Le Casino du Futur dans `musee/scripts/salle_casino.py` (décor et objets ; les jeux jouables vont dans T018)
+
 ## Reprise sans les agents de Clément
 
 Si un lot « en cours » n'avance plus (limite d'usage), il est libre après accord avec Clément :
@@ -45,7 +58,8 @@ Les lots T011, T012, T017, T018, T019 et T006 sont libres et indépendants.
 ## Phases 7 à 9 : défis restants
 
 - [ ] T017 [P] [US5] Cyber Escape dans `site/src/defis/cyber/`
-- [ ] T018 [P] [US6] Casino et IA dans `site/src/defis/casino/`
+- [ ] T018 [P] [US6] Casino et IA dans `site/src/defis/casino/` : jeux jouables de la salle Le Casino du Futur, jetons fictifs, vraies chances de gain affichées (`musee/PLAN-6-SALLES.md`)
+- [ ] T029 [US4] Hubert : mignon, reste près du personnage, parle et réagit aux œuvres, fenêtre de discussion en bas de l'écran
 - [ ] T019 [P] [US7] Pair-à-pair dans `site/src/defis/p2p/`, serveur minimal justifié dans le README
 
 ## Phase finale : rendu (équipe)
