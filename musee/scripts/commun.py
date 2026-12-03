@@ -230,6 +230,10 @@ def vitrine_murale(nom, s, mur, u, m, verre, fond, lumiere, largeur=1.0, haut=0.
                        base, (0, -prof + 0.01, z0 + haut / 2)))
     objs.append(_poser(K.boite(nom + "_led", (largeur - 0.06, 0.03, 0.012), (0, 0, 0), lumiere, col="Mobilier"),
                        base, (0, -prof + 0.06, z0 + haut - 0.012)))
+    # lumiere du rendu Cycles seulement (le site garde la reglette emissive) : debouche l'interieur
+    lum = base @ Matrix.Translation((0, yc + 0.03, z0 + haut - 0.05))
+    K.lumiere_surface(nom + "_L", lum.translation[:], (lum @ Matrix.Translation((0, 0, -1))).translation[:], 35,
+                      largeur * 0.8, (1.0, 0.95, 0.88), prof * 0.6)
     interieur = base @ Matrix.Translation((0, yc + 0.01, z0 + 0.012))
     cw = base @ Matrix.Translation((0, yc, z0 + haut / 2))
     l, p = largeur + 2 * ep, prof
@@ -247,12 +251,20 @@ def dans(objs, mat):
     return objs
 
 
+def insecable(texte):
+    """Espaces insecables avant : ; ? ! » et apres «, pour que le retour a la ligne ne les isole pas."""
+    for a, b in ((" :", "\u00a0:"), (" ;", "\u00a0;"), (" ?", "\u00a0?"), (" !", "\u00a0!"), (" »", "\u00a0»"),
+                 ("« ", "«\u00a0")):
+        texte = texte.replace(a, b)
+    return texte
+
+
 def cartel_mural(nom, s, mur, u, annee, titre, corps, m, mention=MENTION_REELLE, largeur=0.95, haut=0.88,
                  h_centre=1.57, taille_corps=0.046, car=44):
     """Cartel du kit, vertical et accroche au mur (sans pied ni semelle). Retourne (objets, position monde)."""
     pos, angle = repere_mur(s, mur, u)
     base = Matrix.Translation(pos) @ Matrix.Rotation(angle, 4, "Z") @ Matrix.Translation((0, -0.045, 0))
-    objs = W.cartel(nom, base.translation[:], angle, annee, titre, corps, m, largeur=largeur, haut=haut,
+    objs = W.cartel(nom, base.translation[:], angle, annee, titre, insecable(corps), m, largeur=largeur, haut=haut,
                     inclinaison=math.radians(90), h_centre=h_centre, taille_corps=taille_corps, car=car,
                     mention=mention)
     garde = []

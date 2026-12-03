@@ -76,14 +76,14 @@ OEUVRES = [
 # oeuvres reelles : vitrine murale (u = position le long du mur gauche), cartel mural a sa droite
 DECALAGE_CARTEL = 1.16
 REELLES = [
-    {"id": "oeuvre_premier_bloc", "court": "premier_bloc", "annee": 2009, "reel": True, "mur": "gauche", "u": -5.6,
+    {"id": "oeuvre_premier_bloc", "court": "premier_bloc", "annee": 2009, "reel": True, "mur": "gauche", "u": -1.7,
      "titre": "Le Premier Bloc de la Chaîne",
      "cartel": ("Le 3 janvier 2009, une personne ou un groupe caché sous le nom de Satoshi Nakamoto crée le bloc n° 0 de la "
                 "première chaîne de blocs, base d'une monnaie sans banque. Chaque bloc scelle le précédent par la "
                 "cryptographie : en modifier un casse toute la chaîne.\nSource : bloc de genèse, 3 janvier 2009."),
      "source": "S. Nakamoto, « Bitcoin: A Peer-to-Peer Electronic Cash System », 2008 ; bloc de genèse "
                "(bloc n° 0) horodaté du 3 janvier 2009"},
-    {"id": "oeuvre_rgpd", "court": "rgpd", "annee": 2018, "reel": True, "mur": "gauche", "u": -2.6,
+    {"id": "oeuvre_rgpd", "court": "rgpd", "annee": 2018, "reel": True, "mur": "gauche", "u": 1.3,
      "titre": "Le RGPD",
      "cartel": ("Le 25 mai 2018, le Règlement général sur la protection des données entre en application dans "
                 "toute l'Union européenne. Chacun peut savoir quelles données on garde sur lui, les faire "
@@ -366,7 +366,7 @@ def _premier_bloc(nom, m, o):
                 objs.append(K.tube(f"{nom}_maillon{i}_{k}", pts, 0.005, o["or"], col="Oeuvres", cyclique=True))
     objs.append(K.cylindre(nom + "_piece", (-0.30, -0.13, 0.0), (-0.30, -0.13, 0.014), 0.06, o["or"], n=32,
                            col="Oeuvres"))
-    ob = K.texte(nom + "_texte", "BLOC 0", 0.035, (-0.30, -0.112, 0.22), o["texte_blanc"])
+    ob = K.texte(nom + "_texte", "BLOC 0", 0.022, (-0.30, -0.113, 0.152), o["texte_blanc"])
     objs.append(ob)
     return objs
 
@@ -381,7 +381,8 @@ def _rgpd(nom, m, o):
         objs.append(K.cylindre(f"{nom}_etoile{k}", (-0.12 + 0.07 * math.cos(a), 0.019, 0.27 + 0.07 * math.sin(a)),
                                (-0.12 + 0.07 * math.cos(a), 0.012, 0.27 + 0.07 * math.sin(a)), 0.009, o["or"], n=5,
                                col="Oeuvres"))
-    ob = K.texte(nom + "_titre", "RGPD\n2016/679", 0.035, (-0.12, 0.012, 0.10), o["or"])
+    ob = K.texte(nom + "_titre", "RGPD\n2016/679", 0.035, (-0.12, 0.004, 0.13), o["or"],
+                 rot=(math.pi / 2 - math.radians(8), 0, 0), relief=0.002)
     objs.append(ob)
     objs.append(K.boite(nom + "_dossier", (0.24, 0.17, 0.03), (0.20, -0.06, 0.015), o["pages"], 0.004,
                         col="Oeuvres"))
@@ -402,7 +403,7 @@ def etape_reelles():
     m, o = ETAT["m"], ETAT["o"]
     for oe in REELLES:
         c = oe["court"]
-        objs, inter, col = C.vitrine_murale("Vitrine_" + c, SPEC, oe["mur"], oe["u"], m, o["vitre"], m["panneau"],
+        objs, inter, col = C.vitrine_murale("Vitrine_" + c, SPEC, oe["mur"], oe["u"], m, o["vitre"], m["cartel"],
                                             m["lisere"])
         objs += C.dans(CONSTRUIRE_REELLE[c]("Reel_" + c, m, o), inter)
         ETAT["groupe_" + c] = objs
@@ -824,7 +825,7 @@ def etape_mobilier():
     YC = YO - SOCLE[1] / 2 - 0.50
     for i, (oe, x) in enumerate(((OEUVRES[0], X1), (OEUVRES[1], X2))):
         nom = "Cartel_" + oe["id"].replace("oeuvre_", "")
-        W.cartel(nom, (x, YC, 0), 0.0, str(oe["annee"]), oe["titre"], oe["cartel"], m, largeur=1.5, haut=1.0,
+        W.cartel(nom, (x, YC, 0), 0.0, str(oe["annee"]), oe["titre"], C.insecable(oe["cartel"]), m, largeur=1.5, haut=1.0,
                  inclinaison=math.radians(35), h_centre=0.56, taille_corps=0.060, car=42, mention="ŒUVRE IMAGINÉE")
         ETAT[f"cartel{i}"] = (x, YC, 0.0)
     K.banc("Banc_gauche", (-XM + 0.55, -8.4, 0), math.radians(90), m)
@@ -902,6 +903,11 @@ def etape_lumieres():
     ob.location = ETAT["balise"]
     K.lier(ob, "Lumieres")
     spot("Portique", (1.4, PORTIQUE[1] - 1.6, H - 0.40), (PORTIQUE[0], PORTIQUE[1], 1.3), 220, 44, froid, 0.7)
+    # lumiere rasante sur les murs lateraux (rendu Cycles ; le site a son hemisphere)
+    for s in (-1, 1):
+        for j, yy in enumerate((-6.0, -1.0, 4.5)):
+            K.lumiere_surface(f"L_Mur_{'g' if s < 0 else 'd'}{j}", (s * (XM - 1.0), yy, H - 0.3), (s * XM, yy, 1.8),
+                              260, 2.4, froid, 0.5)
     for i, yy in enumerate((-7.5, -4.5, -1.5, 1.5, 4.5, 7.5)):
         K.lumiere_surface(f"L_Dalle_{i}", (0, yy, H - 0.06), (0, yy, 0), 120, 1.9, (0.88, 0.93, 1.0), 0.40)
 
@@ -909,8 +915,9 @@ def etape_lumieres():
 def etape_cameras():
     sc = bpy.context.scene
     cam = K.camera("Cam_ensemble", (0.0, -5.3, 2.0), (0.0, 3.0), 18.0, 2.9)
-    K.camera("Cam_piece_lien_neuronal_1", (X1 + 0.20, YO - 2.45, 2.20), (X1 + 0.02, YO + 0.1), 30.0, 0.93)
-    K.camera("Cam_piece_premier_passeport_martien", (X2 - 0.30, YO - 2.15, 1.70), (X2 + 0.05, YO + 0.1), 34.0, 1.10)
+    # de face, derriere le cartel : l'oeuvre et son cartel lisible dans la meme image
+    K.camera("Cam_piece_lien_neuronal_1", (X1, YO - 4.3, 2.1), (X1, YO), 24.0, 0.85)
+    K.camera("Cam_piece_premier_passeport_martien", (X2, YO - 4.3, 2.1), (X2, YO), 24.0, 0.85)
     for oe in REELLES:
         u = oe["u"] + DECALAGE_CARTEL / 2
         K.camera("Cam_piece_" + oe["court"], (-XM + 2.9, u - 0.35, 1.55), (-XM, u), 30.0, 1.45)

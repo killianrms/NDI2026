@@ -11,8 +11,8 @@
   },
   "unites": "mètres, Y vers le haut (glTF)",
   "repere": "gltf",
-  "triangles": 130508,
-  "taille_octets": 10070428,
+  "triangles": 131275,
+  "taille_octets": 10101224,
   "depart": {
     "noeud": "depart_visiteur",
     "position": [
@@ -43,7 +43,7 @@
       "position": [
         -7.33,
         0.0,
-        5.6
+        1.7
       ],
       "cartel_noeud": "cartel_premier_bloc"
     },
@@ -61,7 +61,7 @@
       "position": [
         -7.33,
         0.0,
-        2.6
+        -1.3
       ],
       "cartel_noeud": "cartel_rgpd"
     },
@@ -474,6 +474,78 @@
       "ombre": false
     },
     {
+      "nom": "L_Mur_d0",
+      "couleur": "#eef6ff",
+      "position": [
+        6.5,
+        5.7,
+        6.0
+      ],
+      "intensite": 20.69,
+      "watts_cycles": 260.0,
+      "type": "point"
+    },
+    {
+      "nom": "L_Mur_d1",
+      "couleur": "#eef6ff",
+      "position": [
+        6.5,
+        5.7,
+        1.0
+      ],
+      "intensite": 20.69,
+      "watts_cycles": 260.0,
+      "type": "point"
+    },
+    {
+      "nom": "L_Mur_d2",
+      "couleur": "#eef6ff",
+      "position": [
+        6.5,
+        5.7,
+        -4.5
+      ],
+      "intensite": 20.69,
+      "watts_cycles": 260.0,
+      "type": "point"
+    },
+    {
+      "nom": "L_Mur_g0",
+      "couleur": "#eef6ff",
+      "position": [
+        -6.5,
+        5.7,
+        6.0
+      ],
+      "intensite": 20.69,
+      "watts_cycles": 260.0,
+      "type": "point"
+    },
+    {
+      "nom": "L_Mur_g1",
+      "couleur": "#eef6ff",
+      "position": [
+        -6.5,
+        5.7,
+        1.0
+      ],
+      "intensite": 20.69,
+      "watts_cycles": 260.0,
+      "type": "point"
+    },
+    {
+      "nom": "L_Mur_g2",
+      "couleur": "#eef6ff",
+      "position": [
+        -6.5,
+        5.7,
+        -4.5
+      ],
+      "intensite": 20.69,
+      "watts_cycles": 260.0,
+      "type": "point"
+    },
+    {
       "nom": "L_Portique",
       "couleur": "#eef6ff",
       "position": [
@@ -499,7 +571,7 @@
       "position": [
         -5.4,
         5.6,
-        5.02
+        1.12
       ],
       "intensite": 19.1,
       "watts_cycles": 240.0,
@@ -507,7 +579,7 @@
       "cible": [
         -6.768,
         2.93,
-        5.02
+        1.12
       ],
       "angle": 0.977,
       "penombre": 0.85,
@@ -519,7 +591,7 @@
       "position": [
         -5.4,
         5.6,
-        2.02
+        -1.88
       ],
       "intensite": 19.1,
       "watts_cycles": 240.0,
@@ -527,11 +599,35 @@
       "cible": [
         -6.768,
         2.93,
-        2.02
+        -1.88
       ],
       "angle": 0.977,
       "penombre": 0.85,
       "ombre": false
+    },
+    {
+      "nom": "Vitrine_premier_bloc_L",
+      "couleur": "#fff9f1",
+      "position": [
+        -7.35,
+        2.02,
+        1.7
+      ],
+      "intensite": 2.79,
+      "watts_cycles": 35.0,
+      "type": "point"
+    },
+    {
+      "nom": "Vitrine_rgpd_L",
+      "couleur": "#fff9f1",
+      "position": [
+        -7.35,
+        2.02,
+        -1.3
+      ],
+      "intensite": 2.79,
+      "watts_cycles": 35.0,
+      "type": "point"
     }
   ],
   "collisions": {
