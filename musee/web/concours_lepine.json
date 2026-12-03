@@ -1,0 +1,736 @@
+{
+  "salle": "Le Concours Lépine du Futur",
+  "theme": "Inventions géniales et loufoques, de 2007 à 2036",
+  "mention_fiction": "Jusqu'en 2026 : faits réels, avec leur source. Après 2026 : inventions imaginées.",
+  "fichier": "concours_lepine.glb",
+  "gabarit": "nef-15x20",
+  "entree": {
+    "noeud": "entree_salle",
+    "largeur": 4.0,
+    "hauteur": 3.4
+  },
+  "unites": "mètres, Y vers le haut (glTF)",
+  "repere": "gltf",
+  "triangles": 77393,
+  "taille_octets": 6034152,
+  "depart": {
+    "noeud": "depart_visiteur",
+    "position": [
+      0.0,
+      0.0,
+      8.0
+    ],
+    "cible": [
+      0.0,
+      1.4,
+      -2.0
+    ],
+    "hauteur_yeux": 1.6,
+    "regard": "vers -Z (fond de la salle)"
+  },
+  "oeuvres": [
+    {
+      "id": "oeuvre_telephone_tactile",
+      "noeud": "oeuvre_telephone_tactile",
+      "annee": 2007,
+      "titre": "Le Téléphone Tactile",
+      "mention": "Fait réel",
+      "fiction": false,
+      "reel": true,
+      "source": "Présentation publique du 9 janvier 2007 (Macworld, San Francisco) ; mise en vente le 29 juin 2007",
+      "cartel": "Le 9 janvier 2007 est présenté un téléphone presque sans touches : un grand écran tactile que l'on commande avec plusieurs doigts à la fois. En quelques années, presque tous les téléphones lui ressemblent.\nSource : présentation du 9 janvier 2007.",
+      "texte_alternatif": "Dans une vitrine murale, un téléphone noir à grand écran, debout sur un petit chevalet de bois. L'écran bleu lumineux montre une grille de petites icônes vertes, orange, bleues et rouges, et un bouton rond chromé sous l'écran.",
+      "position": [
+        -7.33,
+        0.0,
+        6.8
+      ],
+      "cartel_noeud": "cartel_telephone_tactile"
+    },
+    {
+      "id": "oeuvre_helicoptere_mars",
+      "noeud": "oeuvre_helicoptere_mars",
+      "annee": 2021,
+      "titre": "Le Premier Vol sur Mars",
+      "mention": "Fait réel",
+      "fiction": false,
+      "reel": true,
+      "source": "NASA Jet Propulsion Laboratory, premier vol d'Ingenuity le 19 avril 2021 ; 72 vols au total, fin de mission annoncée le 25 janvier 2024",
+      "cartel": "Le 19 avril 2021, Ingenuity, un hélicoptère de 1,8 kg arrivé avec le rover Perseverance, décolle du sol de Mars : premier vol motorisé et contrôlé sur une autre planète. Prévu pour cinq vols, il en fera 72.\nSource : NASA, 19 avril 2021.",
+      "texte_alternatif": "Dans une vitrine murale, sur un disque de sable rouge, un petit hélicoptère au corps chromé cubique tenu par quatre fines pattes. Au-dessus, deux paires de pales noires croisées et, tout en haut du mât, un petit panneau solaire bleu.",
+      "position": [
+        -7.33,
+        0.0,
+        3.8
+      ],
+      "cartel_noeud": "cartel_helicoptere_mars"
+    },
+    {
+      "id": "oeuvre_fusee_rattrapee",
+      "noeud": "oeuvre_fusee_rattrapee",
+      "annee": 2024,
+      "titre": "La Fusée Rattrapée",
+      "mention": "Fait réel",
+      "fiction": false,
+      "reel": true,
+      "source": "Cinquième vol d'essai du système Starship (SpaceX), Starbase, Texas, 13 octobre 2024",
+      "cartel": "Le 13 octobre 2024, au Texas, le premier étage géant d'une fusée revient vers sa tour de lancement et se fait attraper en plein vol par ses deux bras. Le but : réutiliser les fusées comme des avions.\nSource : vol d'essai n° 5, 13 octobre 2024.",
+      "texte_alternatif": "Dans une vitrine murale, une tour de lancement grise en treillis dont deux bras horizontaux enserrent un étage de fusée argenté, debout, à jupe noire et petits ailerons en haut.",
+      "position": [
+        -7.33,
+        0.0,
+        0.8
+      ],
+      "cartel_noeud": "cartel_fusee_rattrapee"
+    },
+    {
+      "id": "oeuvre_chaussette_auto_appariante",
+      "noeud": "oeuvre_chaussette_auto_appariante",
+      "annee": 2029,
+      "titre": "La Chaussette Auto-Appariante",
+      "mention": "Invention imaginée",
+      "fiction": true,
+      "reel": false,
+      "cartel": "Tissées avec un fil légèrement aimanté, deux chaussettes d'une même paire se retrouvent au fond de la machine à laver. La chaussette orpheline appartient désormais à la légende.",
+      "texte_alternatif": "Sur un socle crème, deux chaussettes orange à bandes blanches, debout face à face comme deux bottes, pointes tournées l'une vers l'autre. Un anneau vert lumineux flotte entre elles.",
+      "position": [
+        -3.2,
+        0.0,
+        1.5
+      ],
+      "cartel_noeud": "cartel_chaussette"
+    },
+    {
+      "id": "oeuvre_parapluie_bulle_air",
+      "noeud": "oeuvre_parapluie_bulle_air",
+      "annee": 2031,
+      "titre": "Le Parapluie à Bulle d'Air",
+      "mention": "Invention imaginée",
+      "fiction": true,
+      "reel": false,
+      "cartel": "Ce manche souffle un dôme d'air qui écarte la pluie sans toile ni baleines. On voit le ciel même sous l'averse.",
+      "texte_alternatif": "Sur un socle crème, un manche noir à crosse surmonté d'un embout chromé. Au-dessus s'arrondit une grande bulle transparente bleutée, en dôme, entourée de gouttes d'eau suspendues.",
+      "position": [
+        3.2,
+        0.0,
+        1.5
+      ],
+      "cartel_noeud": "cartel_parapluie"
+    },
+    {
+      "id": "oeuvre_brique_qui_pousse",
+      "noeud": "oeuvre_brique_qui_pousse",
+      "annee": 2034,
+      "titre": "La Brique qui Pousse",
+      "mention": "Invention imaginée",
+      "fiction": true,
+      "reel": false,
+      "cartel": "Faite de terre, de champignons et de graines, cette brique grandit quand on l'arrose. Un mur fissuré se répare alors tout seul.",
+      "texte_alternatif": "Sur un socle crème, trois briques rouges empilées en quinconce. De jeunes pousses vertes à deux feuilles sortent de la terre posée dessus, et un trait vert referme une fissure.",
+      "position": [
+        -3.2,
+        0.0,
+        -3.6
+      ],
+      "cartel_noeud": "cartel_brique"
+    },
+    {
+      "id": "oeuvre_traducteur_chat_humain",
+      "noeud": "oeuvre_traducteur_chat_humain",
+      "annee": 2036,
+      "titre": "Le Traducteur Chat-Humain",
+      "mention": "Invention imaginée",
+      "fiction": true,
+      "reel": false,
+      "cartel": "Ce collier analyse miaulements et mouvements de queue pour les transformer en phrases. La première phrase traduite réclamait un deuxième repas.",
+      "texte_alternatif": "Sur un socle crème, un chat gris assis aux yeux verts, la queue relevée, porte un collier rouge à petit boîtier bleu lumineux. Une bulle blanche à côté de sa tête dit « Un deuxième repas ? ».",
+      "position": [
+        3.2,
+        0.0,
+        -3.6
+      ],
+      "cartel_noeud": "cartel_traducteur_chat"
+    }
+  ],
+  "lumieres": [
+    {
+      "nom": "Oeuvres_gauche",
+      "type": "spot",
+      "couleur": "#fff4e6",
+      "position": [
+        -1.6,
+        5.6,
+        2.35
+      ],
+      "cible": [
+        -3.2,
+        0.9,
+        -1.05
+      ],
+      "angle": 1.3,
+      "penombre": 0.5,
+      "intensite": 80.0,
+      "ombre": true,
+      "remplace": [
+        "L_Cle_chaussette",
+        "L_Cle_brique"
+      ]
+    },
+    {
+      "nom": "Oeuvres_droite",
+      "type": "spot",
+      "couleur": "#fff4e6",
+      "position": [
+        1.6,
+        5.6,
+        2.35
+      ],
+      "cible": [
+        3.2,
+        0.9,
+        -1.05
+      ],
+      "angle": 1.3,
+      "penombre": 0.5,
+      "intensite": 80.0,
+      "ombre": true,
+      "remplace": [
+        "L_Cle_parapluie",
+        "L_Cle_traducteur_chat"
+      ]
+    },
+    {
+      "nom": "Plafond_avant",
+      "type": "point",
+      "couleur": "#fff6ea",
+      "position": [
+        0,
+        5.5,
+        4.5
+      ],
+      "intensite": 32.0,
+      "ombre": false,
+      "remplace": [
+        "L_Dalle_0",
+        "L_Dalle_1",
+        "L_Dalle_2"
+      ]
+    },
+    {
+      "nom": "Plafond_arriere",
+      "type": "point",
+      "couleur": "#fff6ea",
+      "position": [
+        0,
+        5.5,
+        -4.5
+      ],
+      "intensite": 32.0,
+      "ombre": false,
+      "remplace": [
+        "L_Dalle_3",
+        "L_Dalle_4",
+        "L_Dalle_5"
+      ]
+    },
+    {
+      "nom": "Mur_du_fond",
+      "type": "spot",
+      "couleur": "#ffe8cc",
+      "position": [
+        0,
+        5.6,
+        -6.0
+      ],
+      "cible": [
+        0,
+        3.0,
+        -10.0
+      ],
+      "angle": 2.2,
+      "penombre": 0.8,
+      "intensite": 70.0,
+      "ombre": false,
+      "remplace": [
+        "L_Fond_g",
+        "L_Fond_d"
+      ]
+    },
+    {
+      "nom": "Vitrines_reelles",
+      "type": "spot",
+      "couleur": "#fff6ea",
+      "position": [
+        -4.5,
+        5.6,
+        3.22
+      ],
+      "cible": [
+        -7.5,
+        1.5,
+        3.22
+      ],
+      "angle": 1.9,
+      "penombre": 0.7,
+      "intensite": 45.0,
+      "ombre": false,
+      "remplace": [
+        "L_Reel_telephone_tactile",
+        "L_Reel_helicoptere_mars",
+        "L_Reel_fusee_rattrapee"
+      ]
+    }
+  ],
+  "lumieres_cycles_reference": [
+    {
+      "nom": "L_Cartel_brique",
+      "couleur": "#fff8ee",
+      "position": [
+        -3.2,
+        5.6,
+        -0.85
+      ],
+      "intensite": 11.94,
+      "watts_cycles": 150.0,
+      "type": "spot",
+      "cible": [
+        -3.2,
+        2.742,
+        -1.761
+      ],
+      "angle": 0.454,
+      "penombre": 0.7,
+      "ombre": false
+    },
+    {
+      "nom": "L_Cartel_chaussette",
+      "couleur": "#fff8ee",
+      "position": [
+        -3.2,
+        5.6,
+        4.25
+      ],
+      "intensite": 11.94,
+      "watts_cycles": 150.0,
+      "type": "spot",
+      "cible": [
+        -3.2,
+        2.742,
+        3.339
+      ],
+      "angle": 0.454,
+      "penombre": 0.7,
+      "ombre": false
+    },
+    {
+      "nom": "L_Cartel_parapluie",
+      "couleur": "#fff8ee",
+      "position": [
+        3.2,
+        5.6,
+        4.25
+      ],
+      "intensite": 11.94,
+      "watts_cycles": 150.0,
+      "type": "spot",
+      "cible": [
+        3.2,
+        2.742,
+        3.339
+      ],
+      "angle": 0.454,
+      "penombre": 0.7,
+      "ombre": false
+    },
+    {
+      "nom": "L_Cartel_traducteur_chat",
+      "couleur": "#fff8ee",
+      "position": [
+        3.2,
+        5.6,
+        -0.85
+      ],
+      "intensite": 11.94,
+      "watts_cycles": 150.0,
+      "type": "spot",
+      "cible": [
+        3.2,
+        2.742,
+        -1.761
+      ],
+      "angle": 0.454,
+      "penombre": 0.7,
+      "ombre": false
+    },
+    {
+      "nom": "L_Cle_brique",
+      "couleur": "#fff8ee",
+      "position": [
+        -1.9,
+        5.6,
+        -1.0
+      ],
+      "intensite": 33.42,
+      "watts_cycles": 420.0,
+      "type": "spot",
+      "cible": [
+        -2.606,
+        3.049,
+        -2.411
+      ],
+      "angle": 0.524,
+      "penombre": 0.55,
+      "ombre": false
+    },
+    {
+      "nom": "L_Cle_chaussette",
+      "couleur": "#fff8ee",
+      "position": [
+        -1.9,
+        5.6,
+        4.1
+      ],
+      "intensite": 33.42,
+      "watts_cycles": 420.0,
+      "type": "spot",
+      "cible": [
+        -2.622,
+        3.072,
+        2.655
+      ],
+      "angle": 0.524,
+      "penombre": 0.55,
+      "ombre": false
+    },
+    {
+      "nom": "L_Cle_parapluie",
+      "couleur": "#fff8ee",
+      "position": [
+        1.9,
+        5.6,
+        4.1
+      ],
+      "intensite": 33.42,
+      "watts_cycles": 420.0,
+      "type": "spot",
+      "cible": [
+        2.667,
+        3.138,
+        2.567
+      ],
+      "angle": 0.524,
+      "penombre": 0.55,
+      "ombre": false
+    },
+    {
+      "nom": "L_Cle_traducteur_chat",
+      "couleur": "#fff8ee",
+      "position": [
+        1.9,
+        5.6,
+        -1.0
+      ],
+      "intensite": 33.42,
+      "watts_cycles": 420.0,
+      "type": "spot",
+      "cible": [
+        2.645,
+        3.106,
+        -2.491
+      ],
+      "angle": 0.524,
+      "penombre": 0.55,
+      "ombre": false
+    },
+    {
+      "nom": "L_Contre_brique",
+      "couleur": "#ffe6ca",
+      "position": [
+        -4.1,
+        5.6,
+        -6.0
+      ],
+      "intensite": 15.92,
+      "watts_cycles": 200.0,
+      "type": "spot",
+      "cible": [
+        -3.599,
+        2.961,
+        -4.664
+      ],
+      "angle": 0.628,
+      "penombre": 0.7,
+      "ombre": false
+    },
+    {
+      "nom": "L_Contre_chaussette",
+      "couleur": "#ffe6ca",
+      "position": [
+        -4.1,
+        5.6,
+        -0.9
+      ],
+      "intensite": 15.92,
+      "watts_cycles": 200.0,
+      "type": "spot",
+      "cible": [
+        -3.589,
+        2.977,
+        0.463
+      ],
+      "angle": 0.628,
+      "penombre": 0.7,
+      "ombre": false
+    },
+    {
+      "nom": "L_Contre_parapluie",
+      "couleur": "#ffe6ca",
+      "position": [
+        4.1,
+        5.6,
+        -0.9
+      ],
+      "intensite": 15.92,
+      "watts_cycles": 200.0,
+      "type": "spot",
+      "cible": [
+        3.562,
+        3.02,
+        0.533
+      ],
+      "angle": 0.628,
+      "penombre": 0.7,
+      "ombre": false
+    },
+    {
+      "nom": "L_Contre_traducteur_chat",
+      "couleur": "#ffe6ca",
+      "position": [
+        4.1,
+        5.6,
+        -6.0
+      ],
+      "intensite": 15.92,
+      "watts_cycles": 200.0,
+      "type": "spot",
+      "cible": [
+        3.575,
+        2.999,
+        -4.6
+      ],
+      "angle": 0.628,
+      "penombre": 0.7,
+      "ombre": false
+    },
+    {
+      "nom": "L_Dalle_0",
+      "couleur": "#fff7ec",
+      "position": [
+        0.0,
+        5.94,
+        7.5
+      ],
+      "intensite": 13.53,
+      "watts_cycles": 170.0,
+      "type": "point"
+    },
+    {
+      "nom": "L_Dalle_1",
+      "couleur": "#fff7ec",
+      "position": [
+        0.0,
+        5.94,
+        4.5
+      ],
+      "intensite": 13.53,
+      "watts_cycles": 170.0,
+      "type": "point"
+    },
+    {
+      "nom": "L_Dalle_2",
+      "couleur": "#fff7ec",
+      "position": [
+        0.0,
+        5.94,
+        1.5
+      ],
+      "intensite": 13.53,
+      "watts_cycles": 170.0,
+      "type": "point"
+    },
+    {
+      "nom": "L_Dalle_3",
+      "couleur": "#fff7ec",
+      "position": [
+        0.0,
+        5.94,
+        -1.5
+      ],
+      "intensite": 13.53,
+      "watts_cycles": 170.0,
+      "type": "point"
+    },
+    {
+      "nom": "L_Dalle_4",
+      "couleur": "#fff7ec",
+      "position": [
+        0.0,
+        5.94,
+        -4.5
+      ],
+      "intensite": 13.53,
+      "watts_cycles": 170.0,
+      "type": "point"
+    },
+    {
+      "nom": "L_Dalle_5",
+      "couleur": "#fff7ec",
+      "position": [
+        0.0,
+        5.94,
+        -7.5
+      ],
+      "intensite": 13.53,
+      "watts_cycles": 170.0,
+      "type": "point"
+    },
+    {
+      "nom": "L_Fond_d",
+      "couleur": "#ffe6ca",
+      "position": [
+        2.4,
+        5.6,
+        -7.6
+      ],
+      "intensite": 23.87,
+      "watts_cycles": 300.0,
+      "type": "spot",
+      "cible": [
+        2.4,
+        3.679,
+        -9.905
+      ],
+      "angle": 1.152,
+      "penombre": 0.9,
+      "ombre": false
+    },
+    {
+      "nom": "L_Fond_g",
+      "couleur": "#ffe6ca",
+      "position": [
+        -2.4,
+        5.6,
+        -7.6
+      ],
+      "intensite": 23.87,
+      "watts_cycles": 300.0,
+      "type": "spot",
+      "cible": [
+        -2.4,
+        3.679,
+        -9.905
+      ],
+      "angle": 1.152,
+      "penombre": 0.9,
+      "ombre": false
+    },
+    {
+      "nom": "L_Reel_fusee_rattrapee",
+      "couleur": "#fff8ee",
+      "position": [
+        -5.4,
+        5.6,
+        0.22
+      ],
+      "intensite": 19.1,
+      "watts_cycles": 240.0,
+      "type": "spot",
+      "cible": [
+        -6.768,
+        2.93,
+        0.22
+      ],
+      "angle": 0.977,
+      "penombre": 0.85,
+      "ombre": false
+    },
+    {
+      "nom": "L_Reel_helicoptere_mars",
+      "couleur": "#fff8ee",
+      "position": [
+        -5.4,
+        5.6,
+        3.22
+      ],
+      "intensite": 19.1,
+      "watts_cycles": 240.0,
+      "type": "spot",
+      "cible": [
+        -6.768,
+        2.93,
+        3.22
+      ],
+      "angle": 0.977,
+      "penombre": 0.85,
+      "ombre": false
+    },
+    {
+      "nom": "L_Reel_telephone_tactile",
+      "couleur": "#fff8ee",
+      "position": [
+        -5.4,
+        5.6,
+        6.22
+      ],
+      "intensite": 19.1,
+      "watts_cycles": 240.0,
+      "type": "spot",
+      "cible": [
+        -6.768,
+        2.93,
+        6.22
+      ],
+      "angle": 0.977,
+      "penombre": 0.85,
+      "ombre": false
+    },
+    {
+      "nom": "L_Trophee",
+      "couleur": "#fff1d9",
+      "position": [
+        1.6,
+        5.6,
+        -4.8
+      ],
+      "intensite": 25.46,
+      "watts_cycles": 320.0,
+      "type": "spot",
+      "cible": [
+        0.717,
+        3.117,
+        -6.234
+      ],
+      "angle": 0.524,
+      "penombre": 0.5,
+      "ombre": false
+    }
+  ],
+  "collisions": {
+    "prefixe": "col_",
+    "note": "boîtes simples, à masquer à l'affichage (extras.collision = 1)"
+  },
+  "rendu_threejs": {
+    "conseil": "6 lumières temps réel au maximum (liste 'lumieres'), dont 2 avec ombres. Le .glb ne contient aucune lumière ; dalles, liserés, décor des fenêtres et écrans restent visibles par leurs matériaux émissifs. Verres en transparence mélangée (alpha).",
+    "renderer": {
+      "toneMapping": "AgXToneMapping",
+      "toneMappingExposure": 1.0,
+      "outputColorSpace": "SRGBColorSpace"
+    },
+    "ambiance": {
+      "type": "HemisphereLight",
+      "ciel": "#fff0dc",
+      "sol": "#6a3040",
+      "intensite": 0.5
+    }
+  }
+}

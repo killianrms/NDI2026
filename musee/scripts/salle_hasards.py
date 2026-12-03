@@ -6,7 +6,9 @@ Produit : salles/hasards_heureux.blend, web/hasards_heureux.glb, web/hasards_heu
 Rendus : blender -b musee/salles/hasards_heureux.blend --python-exit-code 1 -P musee/scripts/render.py --
          --out musee/rendus/hasards/it1
 
-Convention du kit : 1 unite = 1 m, Z haut, mur du fond en +Y, porte dans le mur droit (+X).
+Convention du kit : 1 unite = 1 m, Z haut, mur du fond en +Y.
+Gabarit nef-15x20 (scripts/commun.py) : 15 x 20 x 6 m, entree de 4 m au centre du mur d'entree (-Y), fenetres de
+cuisine-laboratoire au fond. Oeuvres reelles (2017, 2018) en vitrines murales a gauche, imaginees au centre.
 Tous les materiaux sont exportables en glTF (textures precalculees par kit/web.py).
 """
 import json
@@ -26,24 +28,28 @@ sys.path.insert(0, RACINE)
 import kit as K  # noqa: E402
 from kit import web as W  # noqa: E402
 
+sys.path.insert(0, ICI)
+import commun as C  # noqa: E402
+
 BLEND = os.path.join(RACINE, "salles", "hasards_heureux.blend")
 GLB = os.path.join(RACINE, "web", "hasards_heureux.glb")
 JSON = os.path.join(RACINE, "web", "hasards_heureux.json")
 
-SPEC = K.SalleSpec(largeur=12.0, profondeur=12.0, hauteur=4.2, porte=(3.4, 5.2, 2.7))
+SPEC = C.spec()
 H = SPEC.hauteur
 YF = SPEC.profondeur / 2          # mur du fond
 XM = SPEC.largeur / 2             # murs lateraux
 SOCLE = (2.1, 1.5, 0.72)
 ECHELLE = 1.25                    # oeuvres agrandies par rapport a leur socle
 ZS = SOCLE[2]                     # dessus des socles
-X1, X2, YO = -2.6, 2.6, 1.0       # centres des deux oeuvres
+X1, X2, YO = -3.2, 3.2, 2.2       # centres des deux oeuvres imaginees
 ETAT = {"groupe1": [], "groupe2": []}
 CHAUD = (1.0, 0.80, 0.58)
 
 OEUVRES = [
     {
         "id": "oeuvre_plastique_mangeable",
+        "court": "plastique_mangeable",
         "annee": 2030,
         "titre": "Le Plastique Mangeable",
         "cartel": ("En 2030, un chercheur renverse son café sur une culture de bactéries. "
@@ -53,6 +59,7 @@ OEUVRES = [
     },
     {
         "id": "oeuvre_batterie_sel",
+        "court": "batterie_sel",
         "annee": 2038,
         "titre": "La Super-Batterie au Sel",
         "cartel": ("En 2038, une chimiste rate sa recette de pâtes : beaucoup trop de sel, et "
@@ -61,6 +68,26 @@ OEUVRES = [
                    "l'époque, avec du simple sel de cuisine."),
     },
 ]
+
+# oeuvres reelles : vitrine murale (u = position le long du mur gauche), cartel mural a sa droite
+DECALAGE_CARTEL = 1.16
+REELLES = [
+    {"id": "oeuvre_chenille_plastique", "court": "chenille_plastique", "annee": 2017, "reel": True, "mur": "gauche",
+     "u": -5.6, "titre": "Les Chenilles Mangeuses",
+     "cartel": ("En 2017, Federica Bertocchini, chercheuse et apicultrice, retire de ses ruches des chenilles de "
+                "fausse teigne et les enferme dans un sac plastique. Peu après, le sac est criblé de trous : les "
+                "chenilles digèrent le polyéthylène.\nSource : Bombelli et al., Current Biology, 2017."),
+     "source": "P. Bombelli, C. J. Howe, F. Bertocchini, « Polyethylene bio-degradation by caterpillars of the wax "
+               "moth Galleria mellonella », Current Biology 27, avril 2017"},
+    {"id": "oeuvre_enzyme_pet", "court": "enzyme_pet", "annee": 2018, "reel": True, "mur": "gauche", "u": -2.6,
+     "titre": "L'Enzyme Améliorée",
+     "cartel": ("En 2018, des chercheurs étudient une enzyme qui digère le plastique des bouteilles, trouvée au "
+                "Japon en 2016. En modifiant sa forme pour la comprendre, ils la rendent par hasard plus efficace."
+                "\nSource : Austin et al., PNAS, 2018."),
+     "source": "H. P. Austin et al., « Characterization and engineering of a plastic-degrading aromatic "
+               "polyesterase », PNAS 115, avril 2018"},
+]
+TOUTES = REELLES + OEUVRES      # ordre chronologique
 
 
 # ---------------------------------------------------------------- materiaux
@@ -149,6 +176,13 @@ def etape_materiaux():
     o["liq_orange"] = W.mat_web("Liquide_orange", lin((236, 120, 36)), 0.1)
     o["liq_menthe"] = W.mat_web("Liquide_menthe", lin((70, 170, 130)), 0.1)
     o["liq_jaune"] = W.mat_web("Liquide_jaune", lin((240, 196, 60)), 0.1)
+    o["vitre"] = W.mat_web("Vitre_murale", (0.0, 0.0, 0.0), 0.04, alpha=0.10)
+    o["cire"] = W.mat_web("Cire_doree", lin((222, 168, 60)), 0.35)
+    o["sac"] = W.mat_web("Sac_plastique", lin((236, 240, 244)), 0.25, alpha=0.45)
+    o["trou"] = W.mat_web("Trou_sombre", (0.02, 0.015, 0.01), 0.8)
+    o["chenille"] = W.mat_web("Chenille_creme", lin((238, 224, 196)), 0.5)
+    o["tete"] = W.mat_web("Tete_brune", lin((92, 56, 30)), 0.4)
+    o["ruban_bleu"] = W.mat_web("Ruban_bleu", lin((60, 110, 210)), 0.25)
     ETAT["o"] = o
 
 
@@ -156,7 +190,7 @@ def etape_materiaux():
 
 def etape_architecture():
     m = ETAT["m"]
-    K.construire_salle(SPEC, materiaux=m)
+    C.construire(SPEC, m)
     bpy.data.objects["Mur_fond"].data.materials[0] = m["mur_fond"]
     # attaches des rails sous les solives (memes positions que dans le kit)
     n = int(SPEC.profondeur // 2.2)
@@ -173,10 +207,10 @@ def etape_architecture():
             col="Architecture")
     # titre, sous-titre, mention de fiction
     K.texte("Titre", "Les Hasards Heureux", 0.50, (0, y - 0.02, 3.28), m["texte"], relief=0.03)
-    K.texte("Sous_titre", "Découvertes accidentelles  ·  2030 → 2038", 0.20, (0, y - 0.004, 2.80),
+    K.texte("Sous_titre", "Découvertes accidentelles  ·  2017 → 2038", 0.20, (0, y - 0.004, 2.80),
             m["texte"], relief=0.006)
     K.boite("Titre_trait", (4.6, 0.016, 0.022), (0, y - 0.008, 3.0), m["frise"], col="Textes")
-    K.texte("Fiction", "Toutes les découvertes de cette salle sont imaginées.", 0.165, (0, y - 0.004, 2.53),
+    K.texte("Fiction", "Jusqu'en 2026 : faits réels.  Après 2026 : découvertes imaginées.", 0.165, (0, y - 0.004, 2.53),
             m["texte"], relief=0.004)
     # annees au-dessus de chaque oeuvre
     for nom, x, an, t in (("2030", X1 - 0.35, "2030", "Le Plastique Mangeable"),
@@ -184,42 +218,80 @@ def etape_architecture():
         K.texte("Annee_" + nom, an, 0.56, (x, y - 0.03, 1.98), m["bandeau"], relief=0.03)
         K.texte("Annee_" + nom + "_titre", t, 0.15, (x, y - 0.004, 1.60), m["texte"], relief=0.004)
     # signaletique et clin d'oeil
-    p0, p1, ph = SPEC.porte
-    K.texte("Suite", "Salle suivante  →", 0.24, (XM - 0.004, (p0 + p1) / 2, ph + 0.34), m["texte"],
-            rot=(math.pi / 2, 0, -math.pi / 2), relief=0.004)
-    K.texte("Oups", "Oups…  Eurêka !", 0.40, (XM - 0.02, -1.2, 2.55), m["bandeau"],
+    K.texte("Oups", "Oups…  Eurêka !", 0.40, (XM - 0.02, -4.0, 2.55), m["bandeau"],
             rot=(math.pi / 2, 0, -math.pi / 2), relief=0.02)
     # mains courantes continues
-    K.main_courante("MC_gauche", (-XM, -5.6, 0), (-XM, 5.6, 0), (1, 0, 0), m)
-    K.main_courante("MC_droite", (XM, -5.6, 0), (XM, p0 - 0.25, 0), (-1, 0, 0), m)
-    # dalles lumineuses au plafond, entre les solives
+    K.main_courante("MC_gauche", (-XM, -9.6, 0), (-XM, 9.6, 0), (1, 0, 0), m)
+    K.main_courante("MC_droite", (XM, -9.6, 0), (XM, 9.6, 0), (-1, 0, 0), m)
     o = ETAT["o"]
-    for i, yy in enumerate((-3.6, -1.2, 1.2, 3.6)):
+    ciel = C.texture_ciel("Jardin_matin", (110, 170, 230), (236, 232, 210), (90, 130, 70), (84, 128, 72), graine=2)
+    C.fenetres(SPEC, m, [(-5.4, 2.2), (5.4, 2.2)], 1.6, 4.8, m["bois"], o["vitre"],
+               C.mat_fond_peint("Jardin_ensoleille", ciel, 1.6), meneaux=(1, 2), recul=5.0)
+    # dalles lumineuses au plafond, entre les solives
+    for i, yy in enumerate((-7.5, -4.5, -1.5, 1.5, 4.5, 7.5)):
         K.boite(f"Dalle_{i}_cadre", (2.5, 0.68, 0.04), (0, yy, H - 0.02), m["metal"], 0.006, col="Architecture")
         K.boite(f"Dalle_{i}", (2.4, 0.58, 0.012), (0, yy, H - 0.044), o["dalle"], col="Architecture")
 
 
-def etape_panneau_reel():
-    """Panneau du mur gauche : trois vrais hasards historiques, pour situer les fictions."""
-    m = ETAT["m"]
-    x = -XM + 0.03
-    yc, zc = -0.9, 2.05
-    K.boite("Reel_panneau", (0.04, 3.5, 1.42), (x, yc, zc), m["cartel"], 0.008)
-    K.boite("Reel_cadre", (0.03, 3.58, 1.50), (x - 0.012, yc, zc), m["bois"], 0.008)
-    rot = (math.pi / 2, 0, math.pi / 2)
-    X = x + 0.0245         # 4,5 mm devant le panneau : pas de z-fighting dans three.js, meme de biais
-    K.texte("Reel_titre", "D'autres hasards, bien réels", 0.155, (X, yc - 1.62, zc + 0.50), m["encre"],
-            rot=rot, align="LEFT")
-    K.boite("Reel_trait", (0.004, 3.2, 0.012), (x + 0.022, yc, zc + 0.37), m["bandeau"])
-    lignes = ("1879  ·  La saccharine : un chimiste trouve son pain sucré.\n"
-              "          Il ne s'était pas lavé les mains après le laboratoire.\n"
-              "1928  ·  La pénicilline : une moisissure envahit une boîte\n"
-              "          de culture oubliée pendant les vacances.\n"
-              "1945  ·  Le four à micro-ondes : une barre chocolatée fond\n"
-              "          dans la poche d'un ingénieur, près d'un radar.")
-    ob = K.texte("Reel_texte", lignes, 0.104, (X, yc - 1.62, zc + 0.27), m["encre"], rot=rot, align="LEFT",
-                 interligne=1.25)
-    ob.data.align_y = "TOP"
+def _chenilles(nom, m, o):
+    """Un sac plastique translucide crible de trous, trois chenilles cremes et un morceau de cadre de ruche."""
+    objs = []
+    objs.append(K.boite(nom + "_cadre_ruche", (0.62, 0.03, 0.40), (0.0, 0.08, 0.32), m["bois"], 0.006, col="Oeuvres"))
+    for k in range(7):
+        for j in range(4):
+            x = -0.24 + k * 0.08 + (0.04 if j % 2 else 0)
+            objs.append(K.cylindre(f"{nom}_alveole{k}_{j}", (x, 0.064, 0.20 + j * 0.075), (x, 0.06, 0.20 + j * 0.075),
+                                   0.036, o["cire"], n=6, col="Oeuvres"))
+    objs.append(K.boite(nom + "_sac", (0.44, 0.10, 0.26), (0.02, -0.08, 0.14), o["sac"], 0.04, col="Oeuvres"))
+    for k, (x, z, r) in enumerate(((-0.12, 0.20, 0.03), (0.05, 0.12, 0.022), (0.14, 0.22, 0.026), (-0.03, 0.25, 0.018))):
+        objs.append(K.cylindre(f"{nom}_trou{k}", (x, -0.128, z), (x, -0.134, z), r, o["trou"], n=16, col="Oeuvres"))
+    for c, (x0, z0, a) in enumerate(((-0.14, 0.215, 0.3), (0.13, 0.235, -0.4), (0.22, 0.01, 0.0))):
+        pts = [(x0 + 0.012 * k * math.cos(a), -0.135 - 0.004 * math.sin(k), z0 + 0.012 * k * math.sin(a))
+               for k in range(7)]
+        objs.append(K.tube(f"{nom}_chenille{c}", pts, 0.011, o["chenille"], col="Oeuvres"))
+        hx, hy, hz = pts[-1]
+        objs.append(K.cylindre(f"{nom}_tete{c}", (hx, hy, hz), (hx + 0.012 * math.cos(a), hy, hz + 0.012 * math.sin(a)),
+                               0.009, o["tete"], n=10, col="Oeuvres"))
+    return objs
+
+
+def _enzyme(nom, m, o):
+    """Maquette d'enzyme en rubans colores qui enserre un morceau de bouteille en plastique."""
+    objs = []
+    couleurs = (o["menthe"], o["moutarde"], o["liq_orange"], o["ruban_bleu"])
+    for k in range(4):
+        a0 = k * math.pi / 2
+        pts = [(0.17 * math.cos(a0 + t * 0.35) * (1 - 0.25 * math.sin(t * 0.7)), -0.05 + 0.05 * math.sin(a0 + t * 0.35),
+                0.20 + 0.020 * t) for t in range(14)]
+        objs.append(K.tube(f"{nom}_ruban{k}", pts, 0.016, couleurs[k], col="Oeuvres"))
+    objs.append(W.tour(nom + "_bouteille", [(0, 0), (0.05, 0), (0.05, 0.16), (0.02, 0.22), (0.02, 0.24), (0, 0.24)],
+                       o["verre_web"], 24, (0.0, -0.05, 0.18), col="Oeuvres"))
+    objs.append(K.cylindre(nom + "_bouchon", (0.0, -0.05, 0.42), (0.0, -0.05, 0.445), 0.024, o["ruban_bleu"], n=16,
+                           col="Oeuvres"))
+    objs.append(K.cylindre(nom + "_tige", (0.0, -0.05, 0.0), (0.0, -0.05, 0.18), 0.008, m["metal"], n=10,
+                           col="Oeuvres"))
+    objs.append(K.cylindre(nom + "_pied", (0.0, -0.05, 0.0), (0.0, -0.05, 0.02), 0.10, m["bois"], n=32,
+                           col="Oeuvres"))
+    return objs
+
+
+CONSTRUIRE_REELLE = {"chenille_plastique": _chenilles, "enzyme_pet": _enzyme}
+
+
+def etape_reelles():
+    """Mur gauche : deux vitrines murales (faits reels 2017 et 2018), chacune avec son cartel « FAIT REEL »."""
+    m, o = ETAT["m"], ETAT["o"]
+    for oe in REELLES:
+        c = oe["court"]
+        objs, inter, col = C.vitrine_murale("Vitrine_" + c, SPEC, oe["mur"], oe["u"], m, o["vitre"], m["panneau"],
+                                            m["lisere"])
+        objs += C.dans(CONSTRUIRE_REELLE[c]("Reel_" + c, m, o), inter)
+        ETAT["groupe_" + c] = objs
+        oe["vitrine_col"] = col
+        oe["pos"] = tuple(inter.translation[:2])
+        _, pos = C.cartel_mural("Cartel_" + c, SPEC, oe["mur"], oe["u"] + DECALAGE_CARTEL, str(oe["annee"]),
+                                oe["titre"], oe["cartel"], m)
+        oe["cartel_pos"] = tuple(pos[:2])
 
 
 # ---------------------------------------------------------------- oeuvre 1 : plastique mangeable
@@ -759,8 +831,8 @@ def etape_mobilier():
         W.cartel(nom, (x, YC, 0), a, str(oe["annee"]), oe["titre"], oe["cartel"], m, largeur=1.5, haut=1.0,
                  inclinaison=math.radians(35), h_centre=0.56, taille_corps=0.060, car=42)
         ETAT[f"cartel{i}"] = (x, YC, a)
-    K.banc("Banc_gauche", (-XM + 0.55, -3.3, 0), math.radians(90), m)
-    K.banc("Banc_droit", (XM - 0.55, -3.3, 0), math.radians(-90), m)
+    K.banc("Banc_gauche", (-XM + 0.55, -8.4, 0), math.radians(90), m)
+    K.banc("Banc_droit", (XM - 0.55, -8.4, 0), math.radians(-90), m)
     # etagere de cuisine-laboratoire au centre du mur du fond
     y = YF
     for i, z in enumerate((1.56, 2.10)):
@@ -822,6 +894,11 @@ def etape_mobilier():
 def etape_web():
     W.grouper("oeuvre_plastique_mangeable", (X1, YO, 0), ETAT["groupe1"])
     W.grouper("oeuvre_batterie_sel", (X2, YO, 0), ETAT["groupe2"])
+    for oe in REELLES:
+        x, y = oe["pos"]
+        W.grouper(oe["id"], (x, y, 0), ETAT["groupe_" + oe["court"]])
+        objs = [ob for ob in bpy.data.objects if ob.name.startswith("Cartel_" + oe["court"])]
+        W.grouper("cartel_" + oe["court"], (*oe["cartel_pos"], 0), objs)
     for i, oe in enumerate(OEUVRES):
         nom = "Cartel_" + oe["id"].replace("oeuvre_", "")
         objs = [ob for ob in bpy.data.objects if ob.name.startswith(nom)]
@@ -830,19 +907,15 @@ def etape_web():
     d = bpy.data.objects.new("depart_visiteur", None)
     d.empty_display_type = "SINGLE_ARROW"
     d.empty_display_size = 0.6
-    d.location = (0, -4.6, 0)
+    d.location = C.DEPART
     d.rotation_euler = (0, 0, 0)        # regarde vers +Y (le fond de la salle) ; -Z en glTF
     d["hauteur_yeux"] = 1.6
     K.lier(d, "Web")
     # collisions : murs (boites d'origine), socles, cartels, bancs, etagere basse
-    for ob in list(bpy.data.objects):
-        if ob.type == "MESH" and (ob.name.startswith("Mur_") or ob.name.startswith("Sas_cote")
-                                  or ob.name.startswith("Sas_fond") or ob.name.startswith("Sas_bout")
-                                  or ob.name.startswith("Sas_retour")):
-            bb = [ob.matrix_world @ Vector(c) for c in ob.bound_box]
-            lo = Vector([min(v[i] for v in bb) for i in range(3)])
-            hi = Vector([max(v[i] for v in bb) for i in range(3)])
-            W.collision("col_" + ob.name.lower(), (lo + hi) / 2, hi - lo)
+    C.collisions_murs()
+    for oe in REELLES:
+        centre, taille = oe["vitrine_col"]
+        W.collision("col_vitrine_" + oe["court"], centre, taille)
     W.collision("col_socle_plastique", (X1, YO, SOCLE[2] / 2), SOCLE)
     W.collision("col_socle_batterie", (X2, YO, SOCLE[2] / 2), SOCLE)
     for i in range(2):
@@ -850,7 +923,7 @@ def etape_web():
         ob = W.collision(f"col_cartel_{i + 1}", (x, y + 0.05, 0.44), (1.56, 0.86, 0.88))
         ob.rotation_euler = (0, 0, a)
     for nom, x in (("gauche", -XM + 0.55), ("droit", XM - 0.55)):
-        W.collision("col_banc_" + nom, (x, -3.3, 0.45), (0.65, 1.85, 0.9))
+        W.collision("col_banc_" + nom, (x, -8.4, 0.45), (0.65, 1.85, 0.9))
     W.collision("col_sol", (0, 0, -0.05), (SPEC.largeur, SPEC.profondeur, 0.1))
 
 
@@ -866,8 +939,8 @@ def etape_lumieres():
     c1 = ETAT["cible_plastique"]
     a = ETAT["ampoule"]
     # cles : projecteurs sur rail, de face et de trois quarts
-    spot("Cle_plastique", (X1 + 1.25, -1.6, H - 0.40), (c1.x - 0.05, c1.y, ZS + 0.12), 420, 28, neutre, 0.55)
-    spot("Cle_batterie", (X2 - 1.30, -1.6, H - 0.40), (X2 - 0.1, YO + 0.05, ZS + 0.22), 300, 28, neutre, 0.55)
+    spot("Cle_plastique", (X1 + 1.25, YO - 2.6, H - 0.40), (c1.x - 0.05, c1.y, ZS + 0.12), 420, 28, neutre, 0.55)
+    spot("Cle_batterie", (X2 - 1.30, YO - 2.6, H - 0.40), (X2 - 0.1, YO + 0.05, ZS + 0.22), 300, 28, neutre, 0.55)
     spot("Contre_plastique", (X1 - 0.6, YO + 2.6, H - 0.40), (X1, YO, ZS + 0.2), 220, 34, chaud, 0.7)
     spot("Contre_batterie", (X2 + 0.6, YO + 2.6, H - 0.40), (X2, YO, ZS + 0.2), 220, 34, chaud, 0.7)
     # cartels
@@ -879,8 +952,10 @@ def etape_lumieres():
     # mur du fond (titre) et panneau de gauche
     for s in (-1, 1):
         spot(f"Fond_{'g' if s < 0 else 'd'}", (s * 2.3, YF - 2.0, H - 0.40), (s * 2.3, YF, 2.4), 240, 70, chaud, 0.9)
-    spot("Panneau_reel", (-XM + 2.2, -0.9, H - 0.40), (-XM, -0.9, 2.0), 230, 64, neutre, 0.9)
-    spot("Oups", (XM - 2.2, -1.2, H - 0.40), (XM, -1.2, 2.4), 140, 50, chaud, 0.9)
+    for oe in REELLES:
+        u = oe["u"] + DECALAGE_CARTEL / 2
+        spot("Reel_" + oe["court"], (-XM + 2.1, u, H - 0.40), (-XM, u, 1.5), 240, 56, neutre, 0.85)
+    spot("Oups", (XM - 2.2, -4.0, H - 0.40), (XM, -4.0, 2.4), 140, 50, chaud, 0.9)
     # ampoule de la batterie
     li = bpy.data.lights.new("L_Ampoule_batterie", "POINT")
     li.energy = 30
@@ -890,13 +965,16 @@ def etape_lumieres():
     ob.location = a + Vector((0, 0, 0.01))
     K.lier(ob, "Lumieres")
     # dalles du plafond : eclairage general doux
-    for i, yy in enumerate((-3.6, -1.2, 1.2, 3.6)):
+    for i, yy in enumerate((-7.5, -4.5, -1.5, 1.5, 4.5, 7.5)):
         K.lumiere_surface(f"L_Dalle_{i}", (0, yy, H - 0.06), (0, yy, 0), 180, 2.4, (1.0, 0.90, 0.78), 0.58)
 
 
 def etape_cameras():
     sc = bpy.context.scene
-    cam = K.camera("Cam_ensemble", (0.0, -5.75, 2.15), (0.0, 1.0), 20.0, 1.95)
+    cam = K.camera("Cam_ensemble", (0.0, -9.6, 2.2), (0.0, 2.0), 20.0, 2.3)
+    for oe in REELLES:
+        u = oe["u"] + DECALAGE_CARTEL / 2
+        K.camera("Cam_piece_" + oe["court"], (-XM + 2.9, u - 0.35, 1.55), (-XM, u), 30.0, 1.45)
     K.camera("Cam_piece", (X2 + 0.05, YO - 1.95, 1.95), (X2 + 0.20, YO + 0.10), 28.0, 1.0)
     K.camera("Cam_piece_plastique", (X1 + 0.10, YO - 1.80, 1.88), (X1 - 0.02, YO + 0.02), 34.0, 0.92)
     sc.camera = cam
@@ -909,7 +987,7 @@ def etape_finitions():
     print("MATERIAUX non exportables :", fautes or "aucun", flush=True)
 
 
-ETAPES = [etape_materiaux, etape_architecture, etape_panneau_reel, etape_plastique, etape_batterie,
+ETAPES = [etape_materiaux, etape_architecture, etape_reelles, etape_plastique, etape_batterie,
           etape_mobilier, etape_web, etape_lumieres, etape_cameras, etape_finitions]
 
 
@@ -935,15 +1013,17 @@ def ecrire_json(tris, taille):
             "batterie verte affiche 100 % et quelques spaghettis crus attendent à plat. Entre la casserole "
             "et l'ampoule, une grande salière en verre pleine de sel et un petit tas de sel renversé."),
     }
-    oeuvres = []
-    for oe in OEUVRES:
-        ob = bpy.data.objects[oe["id"]]
-        oeuvres.append({
-            "id": oe["id"], "noeud": oe["id"], "annee": oe["annee"], "titre": oe["titre"],
-            "mention": "Découverte imaginée", "fiction": True,
-            "cartel": oe["cartel"], "texte_alternatif": alt[oe["id"]],
-            "position": W.vers_gltf(ob.location), "cartel_noeud": "cartel_" + oe["id"].replace("oeuvre_", ""),
-        })
+    alt.update({
+        "oeuvre_chenille_plastique": (
+            "Dans une vitrine murale, devant un morceau de cadre de ruche aux alvéoles de cire dorée, un sac "
+            "plastique translucide est percé de trous sombres. Trois petites chenilles crème à tête brune rampent "
+            "sur le sac, près des trous."),
+        "oeuvre_enzyme_pet": (
+            "Dans une vitrine murale, une petite bouteille en plastique transparent à bouchon bleu se dresse sur un "
+            "pied de bois. Quatre rubans colorés, vert menthe, moutarde, orange et bleu, s'enroulent autour d'elle "
+            "comme une maquette de protéine qui l'enserre."),
+    })
+    oeuvres = [C.oeuvre_json(oe, alt[oe["id"]], W.vers_gltf) for oe in TOUTES]
     lumieres = []
     for ob in bpy.data.objects:
         if ob.type != "LIGHT" or ob.name.startswith("L_sas"):
@@ -976,8 +1056,8 @@ def ecrire_json(tris, taille):
                 "remplace": noms}
 
     web = [dict(par_nom["L_Cle_plastique"]), dict(par_nom["L_Cle_batterie"]),
-           fusion("Plafond_avant", ["L_Dalle_0", "L_Dalle_1"]),
-           fusion("Plafond_arriere", ["L_Dalle_2", "L_Dalle_3"]),
+           fusion("Plafond_avant", ["L_Dalle_0", "L_Dalle_1", "L_Dalle_2"]),
+           fusion("Plafond_arriere", ["L_Dalle_3", "L_Dalle_4", "L_Dalle_5"]),
            dict(par_nom["L_Fond_g"], nom="Mur_du_fond", position=[0.0, par_nom["L_Fond_g"]["position"][1],
                                                                    par_nom["L_Fond_g"]["position"][2]],
                 cible=[0.0, 2.4, -YF], angle=2.2, intensite=round(par_nom["L_Fond_g"]["intensite"] * 2, 2),
@@ -988,9 +1068,11 @@ def ecrire_json(tris, taille):
     d = bpy.data.objects["depart_visiteur"]
     donnees = {
         "salle": "Les Hasards Heureux",
-        "theme": "Découvertes accidentelles (toutes imaginées)",
-        "mention_fiction": "Toutes les découvertes de cette salle sont imaginées.",
+        "theme": "Découvertes accidentelles, de 2017 à 2038",
+        "mention_fiction": "Jusqu'en 2026 : faits réels, avec leur source. Après 2026 : découvertes imaginées.",
         "fichier": "hasards_heureux.glb",
+        "gabarit": C.GABARIT,
+        "entree": {"noeud": "entree_salle", "largeur": C.LARGEUR_ENTREE, "hauteur": C.HAUTEUR_ENTREE},
         "unites": "mètres, Y vers le haut (glTF)",
         "repere": "gltf",
         "triangles": tris, "taille_octets": taille,

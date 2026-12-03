@@ -1,0 +1,658 @@
+{
+  "salle": "Les Collectifs",
+  "theme": "Réussites collectives, ouvertes et citoyennes, de 2012 à 2040",
+  "mention_fiction": "Jusqu'en 2026 : faits réels, avec leur source. Après 2026 : réussites imaginées.",
+  "fichier": "collectifs.glb",
+  "gabarit": "nef-15x20",
+  "entree": {
+    "noeud": "entree_salle",
+    "largeur": 4.0,
+    "hauteur": 3.4
+  },
+  "unites": "mètres, Y vers le haut (glTF)",
+  "repere": "gltf",
+  "triangles": 92972,
+  "taille_octets": 6707032,
+  "depart": {
+    "noeud": "depart_visiteur",
+    "position": [
+      0.0,
+      0.0,
+      8.0
+    ],
+    "cible": [
+      0.0,
+      1.4,
+      -2.0
+    ],
+    "hauteur_yeux": 1.6,
+    "regard": "vers -Z (fond de la salle)"
+  },
+  "oeuvres": [
+    {
+      "id": "oeuvre_boson_higgs",
+      "noeud": "oeuvre_boson_higgs",
+      "annee": 2012,
+      "titre": "Le Boson de Higgs",
+      "mention": "Fait réel",
+      "fiction": false,
+      "reel": true,
+      "source": "CERN, séminaire du 4 juillet 2012 ; collaborations ATLAS et CMS, Physics Letters B 716, 2012",
+      "cartel": "Le 4 juillet 2012, au CERN près de Genève, les expériences ATLAS et CMS annoncent la découverte du boson de Higgs, la particule liée à la masse des autres. Des milliers de chercheurs de dizaines de pays y ont travaillé ensemble.\nSource : CERN, 4 juillet 2012.",
+      "texte_alternatif": "Dans une vitrine murale, sur un fond noir, quatre anneaux concentriques bleu, or, rouge et gris figurent la coupe d'un détecteur ; des traces fines jaunes, bleues et rouges jaillissent du centre en courbes.",
+      "position": [
+        -7.33,
+        0.0,
+        6.8
+      ],
+      "cartel_noeud": "cartel_boson_higgs"
+    },
+    {
+      "id": "oeuvre_accord_paris",
+      "noeud": "oeuvre_accord_paris",
+      "annee": 2015,
+      "titre": "L'Accord de Paris",
+      "mention": "Fait réel",
+      "fiction": false,
+      "reel": true,
+      "source": "Convention-cadre des Nations unies sur les changements climatiques, Accord de Paris adopté le 12 décembre 2015 (COP21)",
+      "cartel": "Le 12 décembre 2015, à Paris, les 196 parties de la COP21 adoptent un accord pour limiter le réchauffement bien en dessous de 2 °C. Presque tous les pays du monde s'engagent ensemble pour le climat.\nSource : ONU (CCNUCC), 12 décembre 2015.",
+      "texte_alternatif": "Dans une vitrine murale, un globe terrestre bleu aux continents verts sur un pied de bois. Devant lui, une feuille de texte posée à plat et un stylo noir.",
+      "position": [
+        -7.33,
+        0.0,
+        3.8
+      ],
+      "cartel_noeud": "cartel_accord_paris"
+    },
+    {
+      "id": "oeuvre_telescope_webb",
+      "noeud": "oeuvre_telescope_webb",
+      "annee": 2022,
+      "titre": "Le Télescope James Webb",
+      "mention": "Fait réel",
+      "fiction": false,
+      "reel": true,
+      "source": "NASA, ESA et Agence spatiale canadienne, premières images publiées le 12 juillet 2022",
+      "cartel": "Le 12 juillet 2022, le télescope spatial James Webb livre ses premières images en couleur. Construit par les agences spatiales américaine, européenne et canadienne, il voit l'infrarouge avec un miroir de 6,5 m fait de 18 hexagones dorés.\nSource : NASA, ESA, ASC, 12 juillet 2022.",
+      "texte_alternatif": "Dans une vitrine murale, une maquette de télescope : un miroir fait de dix-huit hexagones dorés assemblés en nid d'abeille, dressé au-dessus de cinq voiles violettes superposées en losange, avec un petit miroir rond tenu devant par trois tiges.",
+      "position": [
+        -7.33,
+        0.0,
+        0.8
+      ],
+      "cartel_noeud": "cartel_telescope_webb"
+    },
+    {
+      "id": "oeuvre_reseau_electrique_citoyen",
+      "noeud": "oeuvre_reseau_electrique_citoyen",
+      "annee": 2032,
+      "titre": "Le Réseau Électrique Citoyen",
+      "mention": "Réussite imaginée",
+      "fiction": true,
+      "reel": false,
+      "cartel": "Des milliers de voisins relient leurs toits solaires et partagent le courant selon les besoins. Les plans, ouverts à tous, sont recopiés de village en village.",
+      "texte_alternatif": "Sur un socle de chêne, quatre petites maisons blanches aux toits rouges pointus, portant chacune un panneau solaire bleu, disposées en cercle. Des câbles jaunes lumineux les relient à une borne grise centrale.",
+      "position": [
+        -3.2,
+        0.0,
+        1.2
+      ],
+      "cartel_noeud": "cartel_reseau_citoyen"
+    },
+    {
+      "id": "oeuvre_encyclopedie_holographique_libre",
+      "noeud": "oeuvre_encyclopedie_holographique_libre",
+      "annee": 2039,
+      "titre": "L'Encyclopédie Holographique Libre",
+      "mention": "Réussite imaginée",
+      "fiction": true,
+      "reel": false,
+      "cartel": "Écrite et corrigée par des millions de bénévoles, elle fait apparaître chaque savoir en volume. Elle est gratuite, dans toutes les langues, y compris les langues des signes.",
+      "texte_alternatif": "Sur un socle de chêne, un grand livre ouvert à couverture brune. Au-dessus flotte un globe bleu lumineux fait de méridiens et de parallèles, entouré d'un anneau incliné, relié au livre par un fin faisceau.",
+      "position": [
+        3.2,
+        0.0,
+        1.2
+      ],
+      "cartel_noeud": "cartel_encyclopedie"
+    },
+    {
+      "id": "oeuvre_grande_replantation",
+      "noeud": "oeuvre_grande_replantation",
+      "annee": 2040,
+      "titre": "La Grande Replantation",
+      "mention": "Réussite imaginée",
+      "fiction": true,
+      "reel": false,
+      "cartel": "En une saison, des habitants de tous âges plantent un milliard d'arbres choisis avec les forestiers. Chacun veille ensuite sur sa parcelle.",
+      "texte_alternatif": "Sur un large socle de chêne, une butte de terre porte cinq arbres de tailles différentes, aux troncs bruns et aux feuillages ronds de plusieurs verts. Une petite pelle est plantée sur le côté.",
+      "position": [
+        0.0,
+        0.0,
+        -4.6
+      ],
+      "cartel_noeud": "cartel_replantation"
+    }
+  ],
+  "lumieres": [
+    {
+      "nom": "Oeuvres_gauche",
+      "type": "spot",
+      "couleur": "#fff4e6",
+      "position": [
+        -0.8,
+        5.6,
+        1.7
+      ],
+      "cible": [
+        -1.6,
+        0.9,
+        -1.7
+      ],
+      "angle": 1.3,
+      "penombre": 0.5,
+      "intensite": 80.0,
+      "ombre": true,
+      "remplace": [
+        "L_Cle_reseau_citoyen",
+        "L_Cle_replantation"
+      ]
+    },
+    {
+      "nom": "Oeuvres_droite",
+      "type": "spot",
+      "couleur": "#fff4e6",
+      "position": [
+        1.6,
+        5.6,
+        4.6
+      ],
+      "cible": [
+        3.2,
+        0.9,
+        1.2
+      ],
+      "angle": 1.3,
+      "penombre": 0.5,
+      "intensite": 80.0,
+      "ombre": true,
+      "remplace": [
+        "L_Cle_encyclopedie"
+      ]
+    },
+    {
+      "nom": "Plafond_avant",
+      "type": "point",
+      "couleur": "#fff6ea",
+      "position": [
+        0,
+        5.5,
+        4.5
+      ],
+      "intensite": 32.0,
+      "ombre": false,
+      "remplace": [
+        "L_Dalle_0",
+        "L_Dalle_1",
+        "L_Dalle_2"
+      ]
+    },
+    {
+      "nom": "Plafond_arriere",
+      "type": "point",
+      "couleur": "#fff6ea",
+      "position": [
+        0,
+        5.5,
+        -4.5
+      ],
+      "intensite": 32.0,
+      "ombre": false,
+      "remplace": [
+        "L_Dalle_3",
+        "L_Dalle_4",
+        "L_Dalle_5"
+      ]
+    },
+    {
+      "nom": "Mur_du_fond",
+      "type": "spot",
+      "couleur": "#ffe8cc",
+      "position": [
+        0,
+        5.6,
+        -6.0
+      ],
+      "cible": [
+        0,
+        3.0,
+        -10.0
+      ],
+      "angle": 2.2,
+      "penombre": 0.8,
+      "intensite": 70.0,
+      "ombre": false,
+      "remplace": [
+        "L_Fond_g",
+        "L_Fond_d"
+      ]
+    },
+    {
+      "nom": "Vitrines_reelles",
+      "type": "spot",
+      "couleur": "#fff6ea",
+      "position": [
+        -4.5,
+        5.6,
+        3.22
+      ],
+      "cible": [
+        -7.5,
+        1.5,
+        3.22
+      ],
+      "angle": 1.9,
+      "penombre": 0.7,
+      "intensite": 45.0,
+      "ombre": false,
+      "remplace": [
+        "L_Reel_boson_higgs",
+        "L_Reel_accord_paris",
+        "L_Reel_telescope_webb"
+      ]
+    }
+  ],
+  "lumieres_cycles_reference": [
+    {
+      "nom": "L_Cartel_encyclopedie",
+      "couleur": "#fff8ee",
+      "position": [
+        3.2,
+        5.6,
+        3.95
+      ],
+      "intensite": 11.94,
+      "watts_cycles": 150.0,
+      "type": "spot",
+      "cible": [
+        3.2,
+        2.742,
+        3.039
+      ],
+      "angle": 0.454,
+      "penombre": 0.7,
+      "ombre": false
+    },
+    {
+      "nom": "L_Cartel_replantation",
+      "couleur": "#fff8ee",
+      "position": [
+        0.0,
+        5.6,
+        -1.6
+      ],
+      "intensite": 11.94,
+      "watts_cycles": 150.0,
+      "type": "spot",
+      "cible": [
+        0.0,
+        2.742,
+        -2.511
+      ],
+      "angle": 0.454,
+      "penombre": 0.7,
+      "ombre": false
+    },
+    {
+      "nom": "L_Cartel_reseau_citoyen",
+      "couleur": "#fff8ee",
+      "position": [
+        -3.2,
+        5.6,
+        3.95
+      ],
+      "intensite": 11.94,
+      "watts_cycles": 150.0,
+      "type": "spot",
+      "cible": [
+        -3.2,
+        2.742,
+        3.039
+      ],
+      "angle": 0.454,
+      "penombre": 0.7,
+      "ombre": false
+    },
+    {
+      "nom": "L_Cle_encyclopedie",
+      "couleur": "#fff8ee",
+      "position": [
+        1.9,
+        5.6,
+        3.8
+      ],
+      "intensite": 33.42,
+      "watts_cycles": 420.0,
+      "type": "spot",
+      "cible": [
+        2.64,
+        3.097,
+        2.321
+      ],
+      "angle": 0.524,
+      "penombre": 0.55,
+      "ombre": false
+    },
+    {
+      "nom": "L_Cle_replantation",
+      "couleur": "#fff8ee",
+      "position": [
+        1.3,
+        5.6,
+        -2.0
+      ],
+      "intensite": 33.42,
+      "watts_cycles": 420.0,
+      "type": "spot",
+      "cible": [
+        0.572,
+        3.08,
+        -3.456
+      ],
+      "angle": 0.524,
+      "penombre": 0.55,
+      "ombre": false
+    },
+    {
+      "nom": "L_Cle_reseau_citoyen",
+      "couleur": "#fff8ee",
+      "position": [
+        -1.9,
+        5.6,
+        3.8
+      ],
+      "intensite": 33.42,
+      "watts_cycles": 420.0,
+      "type": "spot",
+      "cible": [
+        -2.606,
+        3.049,
+        2.389
+      ],
+      "angle": 0.524,
+      "penombre": 0.55,
+      "ombre": false
+    },
+    {
+      "nom": "L_Contre_encyclopedie",
+      "couleur": "#ffe6ca",
+      "position": [
+        4.1,
+        5.6,
+        -1.2
+      ],
+      "intensite": 15.92,
+      "watts_cycles": 200.0,
+      "type": "spot",
+      "cible": [
+        3.579,
+        2.993,
+        0.19
+      ],
+      "angle": 0.628,
+      "penombre": 0.7,
+      "ombre": false
+    },
+    {
+      "nom": "L_Contre_replantation",
+      "couleur": "#ffe6ca",
+      "position": [
+        -0.9,
+        5.6,
+        -7.0
+      ],
+      "intensite": 15.92,
+      "watts_cycles": 200.0,
+      "type": "spot",
+      "cible": [
+        -0.389,
+        2.977,
+        -5.637
+      ],
+      "angle": 0.628,
+      "penombre": 0.7,
+      "ombre": false
+    },
+    {
+      "nom": "L_Contre_reseau_citoyen",
+      "couleur": "#ffe6ca",
+      "position": [
+        -4.1,
+        5.6,
+        -1.2
+      ],
+      "intensite": 15.92,
+      "watts_cycles": 200.0,
+      "type": "spot",
+      "cible": [
+        -3.599,
+        2.961,
+        0.136
+      ],
+      "angle": 0.628,
+      "penombre": 0.7,
+      "ombre": false
+    },
+    {
+      "nom": "L_Contributions",
+      "couleur": "#fff9ed",
+      "position": [
+        4.9,
+        5.6,
+        -1.6
+      ],
+      "intensite": 25.46,
+      "watts_cycles": 320.0,
+      "type": "spot",
+      "cible": [
+        6.865,
+        3.333,
+        -1.6
+      ],
+      "angle": 1.222,
+      "penombre": 0.9,
+      "ombre": false
+    },
+    {
+      "nom": "L_Dalle_0",
+      "couleur": "#fff7ec",
+      "position": [
+        0.0,
+        5.94,
+        7.5
+      ],
+      "intensite": 13.53,
+      "watts_cycles": 170.0,
+      "type": "point"
+    },
+    {
+      "nom": "L_Dalle_1",
+      "couleur": "#fff7ec",
+      "position": [
+        0.0,
+        5.94,
+        4.5
+      ],
+      "intensite": 13.53,
+      "watts_cycles": 170.0,
+      "type": "point"
+    },
+    {
+      "nom": "L_Dalle_2",
+      "couleur": "#fff7ec",
+      "position": [
+        0.0,
+        5.94,
+        1.5
+      ],
+      "intensite": 13.53,
+      "watts_cycles": 170.0,
+      "type": "point"
+    },
+    {
+      "nom": "L_Dalle_3",
+      "couleur": "#fff7ec",
+      "position": [
+        0.0,
+        5.94,
+        -1.5
+      ],
+      "intensite": 13.53,
+      "watts_cycles": 170.0,
+      "type": "point"
+    },
+    {
+      "nom": "L_Dalle_4",
+      "couleur": "#fff7ec",
+      "position": [
+        0.0,
+        5.94,
+        -4.5
+      ],
+      "intensite": 13.53,
+      "watts_cycles": 170.0,
+      "type": "point"
+    },
+    {
+      "nom": "L_Dalle_5",
+      "couleur": "#fff7ec",
+      "position": [
+        0.0,
+        5.94,
+        -7.5
+      ],
+      "intensite": 13.53,
+      "watts_cycles": 170.0,
+      "type": "point"
+    },
+    {
+      "nom": "L_Fond_d",
+      "couleur": "#ffe6ca",
+      "position": [
+        2.4,
+        5.6,
+        -7.6
+      ],
+      "intensite": 23.87,
+      "watts_cycles": 300.0,
+      "type": "spot",
+      "cible": [
+        2.4,
+        3.679,
+        -9.905
+      ],
+      "angle": 1.152,
+      "penombre": 0.9,
+      "ombre": false
+    },
+    {
+      "nom": "L_Fond_g",
+      "couleur": "#ffe6ca",
+      "position": [
+        -2.4,
+        5.6,
+        -7.6
+      ],
+      "intensite": 23.87,
+      "watts_cycles": 300.0,
+      "type": "spot",
+      "cible": [
+        -2.4,
+        3.679,
+        -9.905
+      ],
+      "angle": 1.152,
+      "penombre": 0.9,
+      "ombre": false
+    },
+    {
+      "nom": "L_Reel_accord_paris",
+      "couleur": "#fff8ee",
+      "position": [
+        -5.4,
+        5.6,
+        3.22
+      ],
+      "intensite": 19.1,
+      "watts_cycles": 240.0,
+      "type": "spot",
+      "cible": [
+        -6.768,
+        2.93,
+        3.22
+      ],
+      "angle": 0.977,
+      "penombre": 0.85,
+      "ombre": false
+    },
+    {
+      "nom": "L_Reel_boson_higgs",
+      "couleur": "#fff8ee",
+      "position": [
+        -5.4,
+        5.6,
+        6.22
+      ],
+      "intensite": 19.1,
+      "watts_cycles": 240.0,
+      "type": "spot",
+      "cible": [
+        -6.768,
+        2.93,
+        6.22
+      ],
+      "angle": 0.977,
+      "penombre": 0.85,
+      "ombre": false
+    },
+    {
+      "nom": "L_Reel_telescope_webb",
+      "couleur": "#fff8ee",
+      "position": [
+        -5.4,
+        5.6,
+        0.22
+      ],
+      "intensite": 19.1,
+      "watts_cycles": 240.0,
+      "type": "spot",
+      "cible": [
+        -6.768,
+        2.93,
+        0.22
+      ],
+      "angle": 0.977,
+      "penombre": 0.85,
+      "ombre": false
+    }
+  ],
+  "collisions": {
+    "prefixe": "col_",
+    "note": "boîtes simples, à masquer à l'affichage (extras.collision = 1)"
+  },
+  "rendu_threejs": {
+    "conseil": "6 lumières temps réel au maximum (liste 'lumieres'), dont 2 avec ombres. Le .glb ne contient aucune lumière ; dalles, liserés, décor des fenêtres et écrans restent visibles par leurs matériaux émissifs. Verres en transparence mélangée (alpha).",
+    "renderer": {
+      "toneMapping": "AgXToneMapping",
+      "toneMappingExposure": 1.0,
+      "outputColorSpace": "SRGBColorSpace"
+    },
+    "ambiance": {
+      "type": "HemisphereLight",
+      "ciel": "#eef6ee",
+      "sol": "#5a4a36",
+      "intensite": 0.5
+    }
+  }
+}

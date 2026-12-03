@@ -15,3 +15,7 @@ Salle de musée sombre consacrée à 2014. Au fond, « 2014 » en grandes lettre
 ## 2014/it2/piece.png
 
 Vue rapprochée de la maquette de la comète 67P/Tchourioumov-Guérassimenko, éclairée par une lumière rasante venant de la gauche : deux lobes inégaux, un cou lisse, des plaines et des falaises. Philae, à facettes couvertes de cellules solaires et à trois pieds, repose sur le petit lobe. La sonde Rosetta, étiquetée à son nom, est suspendue en haut à gauche.
+
+## hasards/it4/ensemble.png
+
+Grande salle claire aux murs crème et au sol en damier rouge brique et blanc, vue depuis l'entrée. Au fond, sur un mur orange, le titre « Les Hasards Heureux », « Découvertes accidentelles · 2017 → 2038 » et « Jusqu'en 2026 : faits réels. Après 2026 : découvertes imaginées. », au-dessus d'étagères de flacons, entre deux fenêtres ouvertes sur un jardin ensoleillé, avec les années « 2030 » et « 2038 » en terre cuite. Deux suspensions vert menthe et moutarde éclairent deux socles clairs : à gauche la boîte de culture et la tasse renversée, à droite la casserole de pâtes et l'ampoule allumée. Un cartel incliné précède chaque socle ; sur le mur gauche, des vitrines murales éclairées.
