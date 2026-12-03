@@ -1,0 +1,490 @@
+{
+ "salles": {
+  "savants-fous": {
+   "signature": "68e84c35f6a5635e",
+   "ensemble": {
+    "origine": "capture",
+    "foyer": [
+     0.5,
+     0.55
+    ],
+    "sources": [
+     {
+      "w": 640,
+      "src": "visite/savants-fous/ensemble-640.webp"
+     },
+     {
+      "w": 1280,
+      "src": "visite/savants-fous/ensemble-1280.webp"
+     },
+     {
+      "w": 1920,
+      "src": "visite/savants-fous/ensemble-1920.webp"
+     }
+    ],
+    "largeur": 1920,
+    "hauteur": 1080
+   },
+   "oeuvres": {
+    "oeuvre_implant_polyglotte": {
+     "origine": "capture",
+     "foyer": [
+      0.62,
+      0.45
+     ],
+     "sources": [
+      {
+       "w": 640,
+       "src": "visite/savants-fous/oeuvre_implant_polyglotte-640.webp"
+      },
+      {
+       "w": 1280,
+       "src": "visite/savants-fous/oeuvre_implant_polyglotte-1280.webp"
+      },
+      {
+       "w": 1920,
+       "src": "visite/savants-fous/oeuvre_implant_polyglotte-1920.webp"
+      }
+     ],
+     "largeur": 1920,
+     "hauteur": 1080
+    },
+    "oeuvre_photosynthese_artificielle": {
+     "origine": "capture",
+     "foyer": [
+      0.62,
+      0.45
+     ],
+     "sources": [
+      {
+       "w": 640,
+       "src": "visite/savants-fous/oeuvre_photosynthese_artificielle-640.webp"
+      },
+      {
+       "w": 1280,
+       "src": "visite/savants-fous/oeuvre_photosynthese_artificielle-1280.webp"
+      },
+      {
+       "w": 1920,
+       "src": "visite/savants-fous/oeuvre_photosynthese_artificielle-1920.webp"
+      }
+     ],
+     "largeur": 1920,
+     "hauteur": 1080
+    },
+    "oeuvre_vaccin_universel": {
+     "origine": "capture",
+     "foyer": [
+      0.62,
+      0.45
+     ],
+     "sources": [
+      {
+       "w": 640,
+       "src": "visite/savants-fous/oeuvre_vaccin_universel-640.webp"
+      },
+      {
+       "w": 1280,
+       "src": "visite/savants-fous/oeuvre_vaccin_universel-1280.webp"
+      },
+      {
+       "w": 1920,
+       "src": "visite/savants-fous/oeuvre_vaccin_universel-1920.webp"
+      }
+     ],
+     "largeur": 1920,
+     "hauteur": 1080
+    },
+    "oeuvre_implant_memoire": {
+     "origine": "capture",
+     "foyer": [
+      0.62,
+      0.45
+     ],
+     "sources": [
+      {
+       "w": 640,
+       "src": "visite/savants-fous/oeuvre_implant_memoire-640.webp"
+      },
+      {
+       "w": 1280,
+       "src": "visite/savants-fous/oeuvre_implant_memoire-1280.webp"
+      },
+      {
+       "w": 1920,
+       "src": "visite/savants-fous/oeuvre_implant_memoire-1920.webp"
+      }
+     ],
+     "largeur": 1920,
+     "hauteur": 1080
+    }
+   }
+  },
+  "concours-lepine": {
+   "signature": "46168276f2cf6743",
+   "ensemble": {
+    "origine": "capture",
+    "foyer": [
+     0.5,
+     0.55
+    ],
+    "sources": [
+     {
+      "w": 640,
+      "src": "visite/concours-lepine/ensemble-640.webp"
+     },
+     {
+      "w": 1280,
+      "src": "visite/concours-lepine/ensemble-1280.webp"
+     },
+     {
+      "w": 1920,
+      "src": "visite/concours-lepine/ensemble-1920.webp"
+     }
+    ],
+    "largeur": 1920,
+    "hauteur": 1080
+   },
+   "oeuvres": {
+    "oeuvre_chaussette_auto_appariante": {
+     "origine": "capture",
+     "foyer": [
+      0.62,
+      0.45
+     ],
+     "sources": [
+      {
+       "w": 640,
+       "src": "visite/concours-lepine/oeuvre_chaussette_auto_appariante-640.webp"
+      },
+      {
+       "w": 1280,
+       "src": "visite/concours-lepine/oeuvre_chaussette_auto_appariante-1280.webp"
+      },
+      {
+       "w": 1920,
+       "src": "visite/concours-lepine/oeuvre_chaussette_auto_appariante-1920.webp"
+      }
+     ],
+     "largeur": 1920,
+     "hauteur": 1080
+    },
+    "oeuvre_parapluie_bulle_air": {
+     "origine": "capture",
+     "foyer": [
+      0.62,
+      0.45
+     ],
+     "sources": [
+      {
+       "w": 640,
+       "src": "visite/concours-lepine/oeuvre_parapluie_bulle_air-640.webp"
+      },
+      {
+       "w": 1280,
+       "src": "visite/concours-lepine/oeuvre_parapluie_bulle_air-1280.webp"
+      },
+      {
+       "w": 1920,
+       "src": "visite/concours-lepine/oeuvre_parapluie_bulle_air-1920.webp"
+      }
+     ],
+     "largeur": 1920,
+     "hauteur": 1080
+    },
+    "oeuvre_brique_qui_pousse": {
+     "origine": "capture",
+     "foyer": [
+      0.62,
+      0.45
+     ],
+     "sources": [
+      {
+       "w": 640,
+       "src": "visite/concours-lepine/oeuvre_brique_qui_pousse-640.webp"
+      },
+      {
+       "w": 1280,
+       "src": "visite/concours-lepine/oeuvre_brique_qui_pousse-1280.webp"
+      },
+      {
+       "w": 1920,
+       "src": "visite/concours-lepine/oeuvre_brique_qui_pousse-1920.webp"
+      }
+     ],
+     "largeur": 1920,
+     "hauteur": 1080
+    },
+    "oeuvre_traducteur_chat_humain": {
+     "origine": "capture",
+     "foyer": [
+      0.62,
+      0.45
+     ],
+     "sources": [
+      {
+       "w": 640,
+       "src": "visite/concours-lepine/oeuvre_traducteur_chat_humain-640.webp"
+      },
+      {
+       "w": 1280,
+       "src": "visite/concours-lepine/oeuvre_traducteur_chat_humain-1280.webp"
+      },
+      {
+       "w": 1920,
+       "src": "visite/concours-lepine/oeuvre_traducteur_chat_humain-1920.webp"
+      }
+     ],
+     "largeur": 1920,
+     "hauteur": 1080
+    }
+   }
+  },
+  "collectifs": {
+   "signature": "3af8d341e2e1eaaa",
+   "ensemble": {
+    "origine": "capture",
+    "foyer": [
+     0.5,
+     0.55
+    ],
+    "sources": [
+     {
+      "w": 640,
+      "src": "visite/collectifs/ensemble-640.webp"
+     },
+     {
+      "w": 1280,
+      "src": "visite/collectifs/ensemble-1280.webp"
+     },
+     {
+      "w": 1920,
+      "src": "visite/collectifs/ensemble-1920.webp"
+     }
+    ],
+    "largeur": 1920,
+    "hauteur": 1080
+   },
+   "oeuvres": {
+    "oeuvre_reseau_electrique_citoyen": {
+     "origine": "capture",
+     "foyer": [
+      0.62,
+      0.45
+     ],
+     "sources": [
+      {
+       "w": 640,
+       "src": "visite/collectifs/oeuvre_reseau_electrique_citoyen-640.webp"
+      },
+      {
+       "w": 1280,
+       "src": "visite/collectifs/oeuvre_reseau_electrique_citoyen-1280.webp"
+      },
+      {
+       "w": 1920,
+       "src": "visite/collectifs/oeuvre_reseau_electrique_citoyen-1920.webp"
+      }
+     ],
+     "largeur": 1920,
+     "hauteur": 1080
+    },
+    "oeuvre_encyclopedie_holographique_libre": {
+     "origine": "capture",
+     "foyer": [
+      0.62,
+      0.45
+     ],
+     "sources": [
+      {
+       "w": 640,
+       "src": "visite/collectifs/oeuvre_encyclopedie_holographique_libre-640.webp"
+      },
+      {
+       "w": 1280,
+       "src": "visite/collectifs/oeuvre_encyclopedie_holographique_libre-1280.webp"
+      },
+      {
+       "w": 1920,
+       "src": "visite/collectifs/oeuvre_encyclopedie_holographique_libre-1920.webp"
+      }
+     ],
+     "largeur": 1920,
+     "hauteur": 1080
+    },
+    "oeuvre_grande_replantation": {
+     "origine": "capture",
+     "foyer": [
+      0.62,
+      0.45
+     ],
+     "sources": [
+      {
+       "w": 640,
+       "src": "visite/collectifs/oeuvre_grande_replantation-640.webp"
+      },
+      {
+       "w": 1280,
+       "src": "visite/collectifs/oeuvre_grande_replantation-1280.webp"
+      },
+      {
+       "w": 1920,
+       "src": "visite/collectifs/oeuvre_grande_replantation-1920.webp"
+      }
+     ],
+     "largeur": 1920,
+     "hauteur": 1080
+    }
+   }
+  },
+  "hasards-heureux": {
+   "signature": "afcb22661d6211e8",
+   "ensemble": {
+    "origine": "rendu",
+    "sources": [
+     {
+      "w": 640,
+      "src": "visite/hasards-heureux/ensemble-640.webp"
+     },
+     {
+      "w": 1280,
+      "src": "visite/hasards-heureux/ensemble-1280.webp"
+     },
+     {
+      "w": 1920,
+      "src": "visite/hasards-heureux/ensemble-1920.webp"
+     }
+    ],
+    "largeur": 1920,
+    "hauteur": 1080,
+    "foyer": [
+     0.5,
+     0.55
+    ],
+    "alt": "Salle claire au sol en damier rouge brique et blanc. Sur le mur du fond, orange, le titre « Les Hasards Heureux » entre les années 2030 et 2038, au-dessus d’étagères de flacons. À gauche, un socle porte la boîte de culture et une tasse renversée ; à droite, un autre porte la casserole de pâtes, une ampoule allumée et une jauge à 100 %. Un cartel incliné précède chaque socle, et une porte à droite mène à la salle suivante."
+   },
+   "oeuvres": {
+    "oeuvre_plastique_mangeable": {
+     "origine": "rendu",
+     "sources": [
+      {
+       "w": 640,
+       "src": "visite/hasards-heureux/oeuvre_plastique_mangeable-640.webp"
+      },
+      {
+       "w": 1280,
+       "src": "visite/hasards-heureux/oeuvre_plastique_mangeable-1280.webp"
+      },
+      {
+       "w": 1920,
+       "src": "visite/hasards-heureux/oeuvre_plastique_mangeable-1920.webp"
+      }
+     ],
+     "largeur": 1920,
+     "hauteur": 1080,
+     "foyer": [
+      0.5,
+      0.55
+     ]
+    },
+    "oeuvre_batterie_sel": {
+     "origine": "rendu",
+     "sources": [
+      {
+       "w": 640,
+       "src": "visite/hasards-heureux/oeuvre_batterie_sel-640.webp"
+      },
+      {
+       "w": 1280,
+       "src": "visite/hasards-heureux/oeuvre_batterie_sel-1280.webp"
+      },
+      {
+       "w": 1920,
+       "src": "visite/hasards-heureux/oeuvre_batterie_sel-1920.webp"
+      }
+     ],
+     "largeur": 1920,
+     "hauteur": 1080,
+     "foyer": [
+      0.36,
+      0.55
+     ]
+    }
+   }
+  },
+  "salle-forte": {
+   "signature": "69f58228eae3f84f",
+   "ensemble": {
+    "origine": "capture",
+    "foyer": [
+     0.5,
+     0.55
+    ],
+    "sources": [
+     {
+      "w": 640,
+      "src": "visite/salle-forte/ensemble-640.webp"
+     },
+     {
+      "w": 1280,
+      "src": "visite/salle-forte/ensemble-1280.webp"
+     },
+     {
+      "w": 1920,
+      "src": "visite/salle-forte/ensemble-1920.webp"
+     }
+    ],
+    "largeur": 1920,
+    "hauteur": 1080
+   },
+   "oeuvres": {
+    "oeuvre_lien_neuronal_1": {
+     "origine": "capture",
+     "foyer": [
+      0.62,
+      0.45
+     ],
+     "sources": [
+      {
+       "w": 640,
+       "src": "visite/salle-forte/oeuvre_lien_neuronal_1-640.webp"
+      },
+      {
+       "w": 1280,
+       "src": "visite/salle-forte/oeuvre_lien_neuronal_1-1280.webp"
+      },
+      {
+       "w": 1920,
+       "src": "visite/salle-forte/oeuvre_lien_neuronal_1-1920.webp"
+      }
+     ],
+     "largeur": 1920,
+     "hauteur": 1080
+    },
+    "oeuvre_premier_passeport_martien": {
+     "origine": "capture",
+     "foyer": [
+      0.62,
+      0.45
+     ],
+     "sources": [
+      {
+       "w": 640,
+       "src": "visite/salle-forte/oeuvre_premier_passeport_martien-640.webp"
+      },
+      {
+       "w": 1280,
+       "src": "visite/salle-forte/oeuvre_premier_passeport_martien-1280.webp"
+      },
+      {
+       "w": 1920,
+       "src": "visite/salle-forte/oeuvre_premier_passeport_martien-1920.webp"
+      }
+     ],
+     "largeur": 1920,
+     "hauteur": 1080
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,22 @@
+{
+  "name": "musee-virtuel",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "salles": "node scripts/copier-salles.mjs",
+    "images": "node scripts/preparer-images.mjs",
+    "predev": "npm run salles && npm run images",
+    "dev": "vite",
+    "prebuild": "npm run salles && npm run images",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test \"tests/**/*.test.js\""
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "vite": "^8.4.1"
+  }
+}

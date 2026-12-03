@@ -1,0 +1,100 @@
+// Hubert, le hibou-guide : préférences, rythme des interventions et conseils.
+// Tout est écrit à l'avance : aucun service extérieur n'est appelé.
+
+export const FREQUENCES = {
+  souvent: { libelle: 'Souvent', pause: 10_000, immobile: 12_000 },
+  parfois: { libelle: 'Parfois', pause: 45_000, immobile: 25_000 },
+  rarement: { libelle: 'Rarement', pause: 180_000, immobile: 75_000 },
+};
+
+export function normaliserPreferences(brut, { petitEcran = false } = {}) {
+  const p = brut && typeof brut === 'object' ? brut : {};
+  return {
+    reduit: typeof p.reduit === 'boolean' ? p.reduit : petitEcran,
+    silence: p.silence === true,
+    frequence: Object.hasOwn(FREQUENCES, p.frequence) ? p.frequence : 'parfois',
+  };
+}
+
+/** Hubert peut-il intervenir de lui-même ? Le silence prime ; l'urgence ignore la pause. */
+export function peutIntervenir(preferences, derniere, maintenant, urgent = false) {
+  if (preferences.silence) return false;
+  return urgent || maintenant - derniere >= FREQUENCES[preferences.frequence].pause;
+}
+
+/** Palier d'alerte du chrono : 'cinq', 'une' ou null. */
+export function palierChrono(reste) {
+  if (reste <= 0 || reste > 300) return null;
+  return reste <= 60 ? 'une' : 'cinq';
+}
+
+const conseil = (texte, ...actions) => ({ texte, actions });
+const action = (id, libelle) => ({ id, libelle });
+
+const ENQUETER = action('enquete', 'Examiner les données');
+const OEUVRE = action('oeuvre', 'Me conduire devant une œuvre');
+const DEPART = action('depart', 'Revenir au point de départ');
+
+export function conseiller(situation, c = {}) {
+  switch (situation) {
+    case 'accueil': {
+      const raison = !c.webgl
+        ? 'Votre appareil ne semble pas pouvoir afficher la 3D : je vous conseille la visite accessible.'
+        : c.mouvementReduit
+          ? 'Vous préférez limiter les animations : la visite accessible sera la plus confortable.'
+          : c.tactile
+            ? 'En 3D, vous marcherez avec les boutons à l’écran. La visite accessible offre le même contenu en texte.'
+            : 'En 3D, vous marchez au clavier. La visite accessible offre le même contenu, sans 3D.';
+      return conseil(
+        `Hou hou ! Je suis Hubert, je reviens de 2046 pour vous guider. ${raison}`,
+        action('accessible', 'Ouvrir la visite accessible'),
+        ...(c.webgl ? [action('3d', 'Ouvrir la visite 3D')] : []),
+      );
+    }
+    case 'menu':
+      return conseil(
+        'Cinq salles sont ouvertes. Je vous conseille Les Hasards Heureux : un souvenir y demande une enquête.',
+        action('salle', 'Entrer dans Les Hasards Heureux'),
+      );
+    case 'salle':
+      if (c.enquete === false) {
+        return conseil('Faites défiler pour avancer d’un plan à l’autre, ou utilisez « Plan suivant ». Toutes les découvertes exposées sont imaginées.',
+          action('accessible', 'Voir la liste des salles'));
+      }
+      return c.anomalie
+        ? conseil('Un souvenir se brouille : le registre de cette salle compte une découverte de façon suspecte. Voulez-vous vérifier ?', ENQUETER)
+        : conseil('Le registre de la salle est corrigé. Votre décision reste consultable dans le journal de l’enquête.',
+            action('enquete', 'Revoir le journal'));
+    case '3d':
+      return conseil(
+        `${c.tactile ? 'Utilisez les boutons pour marcher et glissez le doigt pour regarder.' : 'Marchez avec ZQSD ou WASD, tournez avec les flèches, examinez avec E.'} Les portes mènent aux salles voisines${c.tactile ? '' : ', et M ouvre la liste des salles'}.${c.anomalie ? ' Au fait, le registre de la salle contient une anomalie à vérifier.' : ''}`,
+        OEUVRE,
+        ...(c.anomalie ? [ENQUETER] : []),
+      );
+    case 'immobile':
+      return conseil('Vous êtes immobile depuis un moment. Je peux vous conduire devant une œuvre.', OEUVRE, DEPART);
+    case 'coince':
+      return conseil('Il y a un obstacle devant vous. Tournez-vous ou reculez, ou laissez-moi vous dégager.', DEPART, OEUVRE);
+    case 'fiche':
+      return c.anomalie && c.suspecte
+        ? conseil('Cette découverte semble apparaître deux fois dans le registre de la salle. Les sources vous diront la vérité.', ENQUETER)
+        : conseil('Cette découverte est imaginée. La description de l’œuvre figure sous le cartel. Pour revenir à la salle, appuyez sur Échap ou sur Fermer.');
+    case 'chrono':
+      return conseil(
+        c.palier === 'une'
+          ? 'Plus qu’une minute avant la fermeture ! Vous pouvez retirer la limite de temps.'
+          : 'Moins de cinq minutes avant la fermeture. Vous pouvez retirer la limite de temps.',
+        action('sans-chrono', 'Désactiver le chrono'),
+      );
+    case 'enquete':
+      if (c.decision === 'acceptee') return conseil('Correction consignée. Vous pouvez changer d’avis : une nouvelle décision s’ajoutera au journal.');
+      if (c.decision === 'a-verifier') return conseil('L’anomalie reste à vérifier. Comparez les sources des fiches signalées par le rejeu, puis revenez décider.');
+      return c.rejoue
+        ? conseil('Comparez les deux résultats, choisissez, puis écrivez votre motif. Aucune des deux réponses n’efface les sources.')
+        : conseil('Lisez d’abord les sources et la règle, puis appuyez sur « Rejouer le calcul » pour trouver où le total s’écarte.');
+    case 'fin':
+      return conseil('Le musée a fermé, mais rien ne presse : « Continuer sans chrono » rouvre la visite.');
+    default:
+      return conseil('Je suis là si vous avez besoin d’aide.');
+  }
+}

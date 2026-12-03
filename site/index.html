@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="Musée virtuel des réussites de l’Humanité, ouvert et accessible à tous." />
+    <title>Musée des réussites de l’Humanité</title>
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <a class="evitement" href="#contenu" data-evitement>Aller au contenu</a>
+    <header class="chrono" data-chrono hidden>
+      <p>Fin de la visite à 8 h 01 : <span role="timer" aria-live="off" data-chrono-valeur>--:--:--</span></p>
+    </header>
+    <p class="hors-ecran" role="status" data-annonces></p>
+    <main id="contenu" tabindex="-1"></main>
+
+    <aside class="hubert" aria-label="Hubert, le hibou-guide" data-hubert></aside>
+    <p class="hors-ecran" role="status" data-annonces-hubert></p>
+
+    <dialog class="fiche" aria-labelledby="fiche-titre" aria-describedby="fiche-texte">
+      <p class="mention" data-fiche-mention></p>
+      <h2 id="fiche-titre" data-fiche-titre></h2>
+      <p class="annee" data-fiche-annee></p>
+      <p id="fiche-texte" data-fiche-texte></p>
+      <h3>Description de l’œuvre</h3>
+      <p data-fiche-alt></p>
+      <div class="fiche-aide" data-fiche-hubert></div>
+      <form method="dialog">
+        <button class="bouton" autofocus>Fermer (Échap)</button>
+      </form>
+    </dialog>
+
+    <noscript><p>Ce musée a besoin de JavaScript pour fonctionner.</p></noscript>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

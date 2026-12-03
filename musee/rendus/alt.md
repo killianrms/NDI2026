@@ -1,0 +1,17 @@
+# Textes alternatifs
+
+## 2014/it1/ensemble.png
+
+Salle de musée sombre consacrée à 2014. Au fond, l'année « 2014 » en grandes lettres lumineuses, entourée de « Toucher une comète » et « Rosetta et Philae ». Au centre, sur un socle bas, une maquette de comète à deux lobes tenue par deux tiges d'acier ; l'atterrisseur Philae, couvert de panneaux solaires bleu sombre, repose sur ses trois pieds au sommet du petit lobe. À gauche, une comète miniature à toucher sur une table et un schéma du voyage de 2004 à 2014. À droite, un cartel incliné et la porte vers la salle 2015. Des bancs et des mains courantes longent les murs ; le sol est dégagé et de plain-pied.
+
+## 2014/it1/piece.png
+
+Vue rapprochée de la comète 67P/Tchourioumov-Guérassimenko en maquette : deux lobes rocheux bosselés, éclairés par une lumière rasante venant de la gauche. Philae est posé sur le petit lobe : corps à facettes couvert de cellules solaires, base dorée, trois pieds à doubles patins, antennes et petite parabole.
+
+## 2014/it2/ensemble.png
+
+Salle de musée sombre consacrée à 2014. Au fond, « 2014 » en grandes lettres lumineuses, entre « Toucher une comète » et « Rosetta et Philae ». Au centre, sur un socle bas, la comète 67P : un grand lobe et un petit lobe reliés par un cou étroit, silhouette de canard gris anthracite, tenue par un mât sombre. L'atterrisseur Philae est posé sur le petit lobe. À sa gauche, la maquette de la sonde Rosetta, avec ses deux longs panneaux solaires, est suspendue au plafond par deux câbles. Une comète miniature à toucher, un schéma du voyage de 2004 à 2014, un cartel, des bancs et des mains courantes entourent un sol dégagé et de plain-pied. À droite, un passage éclairé qui tourne mène à la salle 2015.
+
+## 2014/it2/piece.png
+
+Vue rapprochée de la maquette de la comète 67P/Tchourioumov-Guérassimenko, éclairée par une lumière rasante venant de la gauche : deux lobes inégaux, un cou lisse, des plaines et des falaises. Philae, à facettes couvertes de cellules solaires et à trois pieds, repose sur le petit lobe. La sonde Rosetta, étiquetée à son nom, est suspendue en haut à gauche.

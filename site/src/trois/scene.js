@@ -1,0 +1,197 @@
+// Préparation d'une scène de salle (GLB ou remplacement) : œuvres, collisions,
+// point de départ et lumières.
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { enveloppeConvexe } from './collisions.js';
+import { construireSalleRemplacement } from './salle-remplacement.js';
+
+// Un obstacle ne bloque que s'il occupe cette tranche de hauteur (en mètres).
+const MARCHE = 0.25;
+const TETE = 1.75;
+
+export async function construireScene(donnees, glb) {
+  if (glb) {
+    try {
+      const gltf = await new GLTFLoader().parseAsync(glb, '');
+      const analyse = analyser(gltf.scene, donnees);
+      if (analyse.oeuvres.length > 0) return { ...analyse, remplacement: false };
+      console.warn('GLB sans aucune œuvre reconnue : salle de remplacement utilisée.');
+    } catch (erreur) {
+      console.warn('GLB illisible : salle de remplacement utilisée.', erreur);
+    }
+  }
+  return { ...analyser(construireSalleRemplacement(donnees), donnees), remplacement: true };
+}
+
+function empreinte(maille) {
+  const geometrie = maille.geometry;
+  if (!geometrie.boundingBox) geometrie.computeBoundingBox();
+  const { min, max } = geometrie.boundingBox;
+  const coins = [];
+  for (const x of [min.x, max.x])
+    for (const y of [min.y, max.y])
+      for (const z of [min.z, max.z]) coins.push(new THREE.Vector3(x, y, z).applyMatrix4(maille.matrixWorld));
+  const ys = coins.map((c) => c.y);
+  return {
+    bas: Math.min(...ys),
+    haut: Math.max(...ys),
+    polygone: enveloppeConvexe(coins.map((c) => [c.x, c.z])),
+  };
+}
+
+function analyser(racine, donnees) {
+  racine.updateMatrixWorld(true);
+  const cols = [];
+  let departObjet = null;
+  const oeuvres = [];
+
+  racine.traverse((objet) => {
+    if (/^col_/i.test(objet.name)) cols.push(objet);
+    if (objet.name === 'depart_visiteur') departObjet = objet;
+    const oeuvre = donnees.oeuvres.find((o) => o.id === objet.name || (o.noeud && o.noeud === objet.name));
+    if (oeuvre) {
+      objet.userData.oeuvre = oeuvre;
+      oeuvres.push({ objet, oeuvre });
+    }
+    // Le cartel posé près de l'œuvre ouvre la même fiche.
+    const duCartel = donnees.oeuvres.find((o) => o.cartelNoeud && o.cartelNoeud === objet.name);
+    if (duCartel) objet.userData.oeuvre = duCartel;
+  });
+
+  const obstacles = [];
+  const caches = new Set();
+  for (const col of cols) {
+    col.traverse((enfant) => {
+      if (!enfant.isMesh || caches.has(enfant)) return;
+      caches.add(enfant);
+      const e = empreinte(enfant);
+      if (e.haut > MARCHE && e.bas < TETE) obstacles.push(e.polygone);
+    });
+    col.visible = false;
+  }
+
+  // Éléments visibles, pour que les murs masquent le clic sur une œuvre.
+  const cliquables = [];
+  const volume = new THREE.Box3();
+  let lumieresIncluses = 0;
+  racine.traverse((objet) => {
+    if (objet.isLight) lumieresIncluses++;
+    if (objet.isMesh && !caches.has(objet)) {
+      cliquables.push(objet);
+      volume.expandByObject(objet);
+    }
+  });
+
+  // On retient le visiteur dans le volume de la salle, même sans collisions fournies.
+  const limites = volume.isEmpty()
+    ? null
+    : { minX: volume.min.x, maxX: volume.max.x, minZ: volume.min.z, maxZ: volume.max.z };
+
+  const centre = new THREE.Vector3();
+  if (oeuvres.length) {
+    for (const { objet } of oeuvres) centre.add(new THREE.Box3().setFromObject(objet).getCenter(new THREE.Vector3()));
+    centre.divideScalar(oeuvres.length);
+  }
+
+  let position;
+  if (departObjet) position = departObjet.getWorldPosition(new THREE.Vector3());
+  else if (donnees.depart) position = new THREE.Vector3(...donnees.depart.position);
+  else position = new THREE.Vector3(centre.x, 0, centre.z + 4);
+  const cible = donnees.depart?.cible ? new THREE.Vector3(...donnees.depart.cible) : centre;
+
+  return {
+    racine,
+    oeuvres,
+    obstacles,
+    cliquables,
+    limites,
+    lumieresIncluses,
+    depart: { position: [position.x, position.z], cible: [cible.x, cible.z] },
+  };
+}
+
+/** Scène complète prête à rendre : ambiance, lumières, tone mapping et ombres. */
+export function monterScene(renderer, analyse, donnees) {
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x101014);
+  const generateur = new THREE.PMREMGenerator(renderer);
+  const piece = new RoomEnvironment();
+  const environnement = generateur.fromScene(piece, 0.04);
+  piece.dispose();
+  generateur.dispose();
+  scene.environment = environnement.texture;
+  scene.environmentIntensity = 0.25;
+  scene.add(analyse.racine);
+  eclairer(scene, analyse, donnees);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  if (!analyse.remplacement) {
+    if (donnees.rendu.agx) renderer.toneMapping = THREE.AgXToneMapping;
+    renderer.toneMappingExposure = donnees.rendu.exposition;
+  }
+  if (scene.children.some((o) => o.isLight && o.castShadow)) {
+    // Scène fixe : les ombres sont calculées une seule fois.
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.autoUpdate = false;
+    renderer.shadowMap.needsUpdate = true;
+    for (const maille of analyse.cliquables) {
+      const vitre = [maille.material].flat().some((m) => m.transparent || m.transmission > 0);
+      maille.castShadow = !vitre;
+      maille.receiveShadow = true;
+    }
+  }
+  return { scene, environnement };
+}
+
+/** Lumières décrites dans le JSON, plus un éclairage d'appoint pour ne rien laisser noir. */
+function eclairer(scene, analyse, donnees) {
+  const aDesLumieres = analyse.lumieresIncluses > 0;
+  let ajoutees = 0;
+  if (!analyse.remplacement && !aDesLumieres) {
+    for (const l of donnees.lumieres) {
+      const lumiere = creerLumiere(l);
+      if (!lumiere) continue;
+      scene.add(lumiere);
+      if (lumiere.target) scene.add(lumiere.target);
+      ajoutees++;
+    }
+  }
+  const ambiance = !analyse.remplacement && donnees.rendu.ambiance;
+  if (ambiance) scene.add(new THREE.HemisphereLight(ambiance.ciel, ambiance.sol, ambiance.intensite));
+  else scene.add(new THREE.HemisphereLight(0xdfe6ff, 0x4a3b30, aDesLumieres || ajoutees ? 0.6 : 2));
+  // Les intensités exportées depuis Blender peuvent être démesurées.
+  analyse.racine.traverse((objet) => {
+    if (objet.isPointLight || objet.isSpotLight) objet.intensity = Math.min(objet.intensity, 60);
+    else if (objet.isDirectionalLight) objet.intensity = Math.min(objet.intensity, 3);
+  });
+}
+
+function creerLumiere({ genre, couleur, intensite, position, cible, portee, angle, penombre, ombre }) {
+  if (genre === 'ambiante') return new THREE.AmbientLight(couleur, Math.min(intensite ?? 0.4, 2));
+  if (genre === 'directionnelle') {
+    const l = new THREE.DirectionalLight(couleur, Math.min(intensite ?? 1, 3));
+    if (position) l.position.set(...position);
+    if (cible) l.target.position.set(...cible);
+    return l;
+  }
+  if (!position) return null;
+  const force = Math.min(intensite ?? 10, 60);
+  if (genre === 'spot') {
+    // Angle total du cône, en degrés ou en radians.
+    const total = angle ? (angle > Math.PI * 2 ? THREE.MathUtils.degToRad(angle) : angle) : Math.PI / 2;
+    const flou = Math.min(1, Math.max(0, penombre));
+    const l = new THREE.SpotLight(couleur, force, portee, Math.min(total / 2, Math.PI / 2), flou);
+    if (ombre) {
+      l.castShadow = true;
+      l.shadow.mapSize.set(1024, 1024);
+      l.shadow.bias = -0.0005;
+      l.shadow.normalBias = 0.02;
+    }
+    l.position.set(...position);
+    l.target.position.set(...(cible ?? [position[0], 0, position[2]]));
+    return l;
+  }
+  const l = new THREE.PointLight(couleur, force, portee);
+  l.position.set(...position);
+  return l;
+}

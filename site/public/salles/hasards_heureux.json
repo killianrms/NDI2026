@@ -1,0 +1,469 @@
+{
+  "salle": "Les Hasards Heureux",
+  "theme": "Découvertes accidentelles (toutes imaginées)",
+  "mention_fiction": "Toutes les découvertes de cette salle sont imaginées.",
+  "fichier": "hasards_heureux.glb",
+  "unites": "mètres, Y vers le haut (glTF)",
+  "repere": "gltf",
+  "triangles": 122667,
+  "taille_octets": 10678864,
+  "depart": {
+    "noeud": "depart_visiteur",
+    "position": [
+      0.0,
+      0.0,
+      4.6
+    ],
+    "cible": [
+      0.0,
+      1.0,
+      -1.0
+    ],
+    "hauteur_yeux": 1.6,
+    "regard": "vers -Z (fond de la salle, titre et oeuvres)"
+  },
+  "oeuvres": [
+    {
+      "id": "oeuvre_plastique_mangeable",
+      "noeud": "oeuvre_plastique_mangeable",
+      "annee": 2030,
+      "titre": "Le Plastique Mangeable",
+      "mention": "Découverte imaginée",
+      "fiction": true,
+      "cartel": "En 2030, un chercheur renverse son café sur une culture de bactéries. Le lendemain, les bactéries arrosées de café dévorent une bouteille en plastique oubliée dans la boîte. Leurs descendantes digèrent aujourd'hui nos déchets plastiques en quelques semaines.",
+      "texte_alternatif": "Sur un socle clair, une grande boîte de laboratoire ronde en verre, remplie de gélose ambrée. Derrière, une tasse blanche renversée, ouverture tournée vers le visiteur, garde un fond de café ; sa lèvre repose sur le bord de la boîte et un dernier filet de café coule jusqu'à une tache brune sur la gélose. Couchée dans la boîte, une bouteille en plastique transparente est trouée de morsures aux bords grignotés et son fond a disparu ; de petites colonies de bactéries vertes et orange, en gouttes brillantes, sont posées près des trous et sur la tache de café. À gauche, quelques éclats de plastique transparent légèrement bleuté, détachés de la bouteille, et plus loin le bouchon bleu.",
+      "position": [
+        -2.6,
+        0.0,
+        -1.0
+      ],
+      "cartel_noeud": "cartel_plastique_mangeable"
+    },
+    {
+      "id": "oeuvre_batterie_sel",
+      "noeud": "oeuvre_batterie_sel",
+      "annee": 2038,
+      "titre": "La Super-Batterie au Sel",
+      "mention": "Découverte imaginée",
+      "fiction": true,
+      "cartel": "En 2038, une chimiste rate sa recette de pâtes : beaucoup trop de sel, et l'eau qui déborde sur deux fils oubliés près de la casserole. Les cristaux formés au fond gardent l'électricité dix fois mieux qu'une batterie de l'époque, avec du simple sel de cuisine.",
+      "texte_alternatif": "Sur un socle clair, une casserole en inox brillant posée sur une plaque de cuisson noire déborde de spaghettis, crus en éventail et cuits par-dessus le bord. Une croûte de cristaux de sel blancs et translucides, cubes et prismes de toutes tailles, couvre le bord et coule le long de la casserole ; une flaque de sel granuleux s'étale sur la plaque. Deux électrodes, cuivre marqué plus et zinc marqué moins, trempent dans l'eau ; leurs câbles rouge et noir allument une grosse ampoule posée sur un bloc de bois. Devant, une jauge de batterie verte affiche 100 % et quelques spaghettis crus attendent à plat. Entre la casserole et l'ampoule, une grande salière en verre pleine de sel et un petit tas de sel renversé.",
+      "position": [
+        2.6,
+        0.0,
+        -1.0
+      ],
+      "cartel_noeud": "cartel_batterie_sel"
+    }
+  ],
+  "lumieres": [
+    {
+      "nom": "L_Cle_plastique",
+      "couleur": "#fff6e9",
+      "position": [
+        -1.35,
+        3.8,
+        1.6
+      ],
+      "intensite": 33.42,
+      "watts_cycles": 420.0,
+      "type": "spot",
+      "cible": [
+        -2.293,
+        1.611,
+        -0.221
+      ],
+      "angle": 0.489,
+      "penombre": 0.55,
+      "ombre": true
+    },
+    {
+      "nom": "L_Cle_batterie",
+      "couleur": "#fff6e9",
+      "position": [
+        1.3,
+        3.8,
+        1.6
+      ],
+      "intensite": 23.87,
+      "watts_cycles": 300.0,
+      "type": "spot",
+      "cible": [
+        2.182,
+        1.697,
+        -0.349
+      ],
+      "angle": 0.489,
+      "penombre": 0.55,
+      "ombre": true
+    },
+    {
+      "nom": "Plafond_avant",
+      "type": "point",
+      "couleur": "#fff3e4",
+      "position": [
+        0.0,
+        3.74,
+        2.4
+      ],
+      "intensite": 28.64,
+      "ombre": false,
+      "remplace": [
+        "L_Dalle_0",
+        "L_Dalle_1"
+      ]
+    },
+    {
+      "nom": "Plafond_arriere",
+      "type": "point",
+      "couleur": "#fff3e4",
+      "position": [
+        0.0,
+        3.74,
+        -2.4
+      ],
+      "intensite": 28.64,
+      "ombre": false,
+      "remplace": [
+        "L_Dalle_2",
+        "L_Dalle_3"
+      ]
+    },
+    {
+      "nom": "Mur_du_fond",
+      "couleur": "#ffe6ca",
+      "position": [
+        0.0,
+        3.8,
+        -4.0
+      ],
+      "intensite": 38.2,
+      "watts_cycles": 240.0,
+      "type": "spot",
+      "cible": [
+        0.0,
+        2.4,
+        -6.0
+      ],
+      "angle": 2.2,
+      "penombre": 0.9,
+      "ombre": false
+    },
+    {
+      "nom": "L_Ampoule_batterie",
+      "couleur": "#ffcd94",
+      "position": [
+        3.325,
+        1.142,
+        -1.25
+      ],
+      "intensite": 4.0,
+      "watts_cycles": 30.0,
+      "type": "point"
+    }
+  ],
+  "lumieres_cycles_reference": [
+    {
+      "nom": "L_Ampoule_batterie",
+      "couleur": "#ffcd94",
+      "position": [
+        3.325,
+        1.142,
+        -1.25
+      ],
+      "intensite": 2.39,
+      "watts_cycles": 30.0,
+      "type": "point"
+    },
+    {
+      "nom": "L_Cartel_1",
+      "couleur": "#fff6e9",
+      "position": [
+        -2.6,
+        3.8,
+        1.85
+      ],
+      "intensite": 12.73,
+      "watts_cycles": 160.0,
+      "type": "spot",
+      "cible": [
+        -2.6,
+        1.113,
+        0.515
+      ],
+      "angle": 0.454,
+      "penombre": 0.7,
+      "ombre": false
+    },
+    {
+      "nom": "L_Cartel_2",
+      "couleur": "#fff6e9",
+      "position": [
+        2.6,
+        3.8,
+        1.85
+      ],
+      "intensite": 12.73,
+      "watts_cycles": 160.0,
+      "type": "spot",
+      "cible": [
+        2.6,
+        1.113,
+        0.515
+      ],
+      "angle": 0.454,
+      "penombre": 0.7,
+      "ombre": false
+    },
+    {
+      "nom": "L_Cle_batterie",
+      "couleur": "#fff6e9",
+      "position": [
+        1.3,
+        3.8,
+        1.6
+      ],
+      "intensite": 23.87,
+      "watts_cycles": 300.0,
+      "type": "spot",
+      "cible": [
+        2.182,
+        1.697,
+        -0.349
+      ],
+      "angle": 0.489,
+      "penombre": 0.55,
+      "ombre": true
+    },
+    {
+      "nom": "L_Cle_plastique",
+      "couleur": "#fff6e9",
+      "position": [
+        -1.35,
+        3.8,
+        1.6
+      ],
+      "intensite": 33.42,
+      "watts_cycles": 420.0,
+      "type": "spot",
+      "cible": [
+        -2.293,
+        1.611,
+        -0.221
+      ],
+      "angle": 0.489,
+      "penombre": 0.55,
+      "ombre": true
+    },
+    {
+      "nom": "L_Contre_batterie",
+      "couleur": "#ffe6ca",
+      "position": [
+        3.2,
+        3.8,
+        -3.6
+      ],
+      "intensite": 17.51,
+      "watts_cycles": 220.0,
+      "type": "spot",
+      "cible": [
+        2.742,
+        1.599,
+        -1.613
+      ],
+      "angle": 0.593,
+      "penombre": 0.7,
+      "ombre": false
+    },
+    {
+      "nom": "L_Contre_plastique",
+      "couleur": "#ffe6ca",
+      "position": [
+        -3.2,
+        3.8,
+        -3.6
+      ],
+      "intensite": 17.51,
+      "watts_cycles": 220.0,
+      "type": "spot",
+      "cible": [
+        -2.742,
+        1.599,
+        -1.613
+      ],
+      "angle": 0.593,
+      "penombre": 0.7,
+      "ombre": false
+    },
+    {
+      "nom": "L_Dalle_0",
+      "couleur": "#fff3e4",
+      "position": [
+        0.0,
+        4.14,
+        3.6
+      ],
+      "intensite": 14.32,
+      "watts_cycles": 180.0,
+      "type": "point"
+    },
+    {
+      "nom": "L_Dalle_1",
+      "couleur": "#fff3e4",
+      "position": [
+        0.0,
+        4.14,
+        1.2
+      ],
+      "intensite": 14.32,
+      "watts_cycles": 180.0,
+      "type": "point"
+    },
+    {
+      "nom": "L_Dalle_2",
+      "couleur": "#fff3e4",
+      "position": [
+        0.0,
+        4.14,
+        -1.2
+      ],
+      "intensite": 14.32,
+      "watts_cycles": 180.0,
+      "type": "point"
+    },
+    {
+      "nom": "L_Dalle_3",
+      "couleur": "#fff3e4",
+      "position": [
+        0.0,
+        4.14,
+        -3.6
+      ],
+      "intensite": 14.32,
+      "watts_cycles": 180.0,
+      "type": "point"
+    },
+    {
+      "nom": "L_Fond_d",
+      "couleur": "#ffe6ca",
+      "position": [
+        2.3,
+        3.8,
+        -4.0
+      ],
+      "intensite": 19.1,
+      "watts_cycles": 240.0,
+      "type": "spot",
+      "cible": [
+        2.3,
+        2.08,
+        -6.458
+      ],
+      "angle": 1.222,
+      "penombre": 0.9,
+      "ombre": false
+    },
+    {
+      "nom": "L_Fond_g",
+      "couleur": "#ffe6ca",
+      "position": [
+        -2.3,
+        3.8,
+        -4.0
+      ],
+      "intensite": 19.1,
+      "watts_cycles": 240.0,
+      "type": "spot",
+      "cible": [
+        -2.3,
+        2.08,
+        -6.458
+      ],
+      "angle": 1.222,
+      "penombre": 0.9,
+      "ombre": false
+    },
+    {
+      "nom": "L_Oups",
+      "couleur": "#ffe6ca",
+      "position": [
+        3.8,
+        3.8,
+        1.2
+      ],
+      "intensite": 11.14,
+      "watts_cycles": 140.0,
+      "type": "spot",
+      "cible": [
+        6.331,
+        2.189,
+        1.2
+      ],
+      "angle": 0.873,
+      "penombre": 0.9,
+      "ombre": false
+    },
+    {
+      "nom": "L_Panneau_reel",
+      "couleur": "#fff6e9",
+      "position": [
+        -3.8,
+        3.8,
+        0.9
+      ],
+      "intensite": 18.3,
+      "watts_cycles": 230.0,
+      "type": "spot",
+      "cible": [
+        -6.122,
+        1.9,
+        0.9
+      ],
+      "angle": 1.117,
+      "penombre": 0.9,
+      "ombre": false
+    },
+    {
+      "nom": "L_Suspension_batterie",
+      "couleur": "#ffdeb3",
+      "position": [
+        2.5,
+        2.72,
+        -1.05
+      ],
+      "intensite": 4.38,
+      "watts_cycles": 55.0,
+      "type": "point"
+    },
+    {
+      "nom": "L_Suspension_plastique",
+      "couleur": "#ffdeb3",
+      "position": [
+        -2.5,
+        2.72,
+        -1.05
+      ],
+      "intensite": 4.38,
+      "watts_cycles": 55.0,
+      "type": "point"
+    }
+  ],
+  "collisions": {
+    "prefixe": "col_",
+    "note": "boîtes simples, à masquer à l'affichage (extras.collision = 1)"
+  },
+  "rendu_threejs": {
+    "conseil": "6 lumières temps réel au maximum (liste 'lumieres'), dont 2 avec ombres (les spots 'ombre': true sur les oeuvres). Le .glb ne contient aucune lumière. Intensités = W/4π du rendu Cycles ; les quatre dalles du plafond sont regroupées en deux points. Suspensions, dalles, ampoule et liserés restent visibles par leurs matériaux émissifs ; un léger bloom les met en valeur. 'lumieres_cycles_reference' (non lue par le site) liste toutes les lumières du rendu Cycles. Pas de lightmap : les textures sont répétées (tuiles), un précalcul demanderait un second jeu d'UV et un chargeur dédié.",
+    "renderer": {
+      "toneMapping": "AgXToneMapping",
+      "toneMappingExposure": 1.0,
+      "outputColorSpace": "SRGBColorSpace"
+    },
+    "ambiance": {
+      "type": "HemisphereLight",
+      "ciel": "#fff1dc",
+      "sol": "#b8664a",
+      "intensite": 0.35
+    }
+  }
+}
