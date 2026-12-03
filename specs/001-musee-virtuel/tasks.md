@@ -49,8 +49,9 @@ Julian. L'équipe des défis garde les jeux, Hubert, le P2P et le cyber.
 ## Lots pris par Clément à 22 h (ne pas y toucher sans en parler)
 
 - [x] T033 (Clément) Moteur 3D : marche, course, saut, sols en hauteur (`sol_*`), personnage CC0, WebGPU avec repli WebGL 2, rendu cinéma (`site/src/trois/`)
-- [ ] T034 (Clément) Nef centrale à 6 accès inspirée d'Orsay et du musée Fabre : colonnes, escalier, exposition centrale (`musee/scripts/hall.py`, `carte.py`). Remplace T030 et T032 ; Julian, à tenir compte pour T023
+- [x] T034 (Clément) Nef centrale à 6 accès : `musee/scripts/hall.py`, `carte.py`, rendus `musee/rendus/carte/it2/`, cotes dans `musee/carte/DISPOSITION-NEF.md`. Reste T036
 - [ ] T035 (Clément, après T033) Visite cinématique à caméra pilotée par le défilement et refonte de l'interface (`site/src/ui/`, `site/src/visite-guidee/`)
+- [ ] T036 (Clément, avec Julian pour les salles) Brancher la nef dans le site : `disposition.js` à 6 entrées, escalier `sol_*`, salles raccordées aux ouvertures de 4 m
 
 ## Reprise sans les agents de Clément
 

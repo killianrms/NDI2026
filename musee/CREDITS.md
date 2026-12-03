@@ -87,9 +87,13 @@ Connaissances générales établies (sources de référence : articles Wikipédi
 | Ressource | Auteur(s) | URL | Licence | Usage |
 |---|---|---|---|---|
 | Sandstone Blocks 08 | Rob Tuytel | https://polyhaven.com/a/sandstone_blocks_08 | CC0 | Murs en pierre claire du hall |
-| Slab Tiles | Dario Barresi, Dimitrios Savva | https://polyhaven.com/a/slab_tiles | CC0 | Sol en dalles de pierre du hall |
+| Slab Tiles | Dario Barresi, Dimitrios Savva | https://polyhaven.com/a/slab_tiles | CC0 | Grain et relief des dalles en damier de la nef (carrelage généré par script) |
 | Kloofendal 48d Partly Cloudy (Pure Sky) | Greg Zaal, Jarod Guest | https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky | CC0 | Ciel vu par la verrière (rendus Cycles de la carte seulement) |
 
 - Téléchargées en 2k (textures JPG, HDRI .hdr) par les scripts ; textures recolorées en 1024 px dans `musee/assets/_genere_hall/`.
-- Architecture (murs, arcades, verrière, charpente, horloge, bancs, jardinière) créée par script, inspirée en général
-  des gares devenues musées, sans reproduire un bâtiment précis. Police intégrée de Blender. Aucun logo ni marque.
+- Nef (itération 2, 2026-12-03) : architecture, colonnades, verrière en berceau, horloge, escalier, ascenseur,
+  sculptures (« La Vague », « L'Envol », « Le Ruban », « L'Équilibre », « La Sphère des Réussites ») et vitrines
+  sont de la géométrie propre créée par script ; aucune œuvre réelle reproduite. Références d'architecture
+  consultées seulement (aucune image copiée) : nef sous verrière et horloge dans la lunette d'une ancienne gare
+  parisienne devenue musée (nef de 138 x 40 x 32 m, site officiel du musée), galerie à colonnes et escaliers
+  d'un musée des beaux-arts de Montpellier. Aucun nom de musée dans la scène. Police intégrée de Blender.
