@@ -10,6 +10,8 @@ Repere Blender : X vers l'est, Y vers le nord, Z en haut ; glTF = (x, z, -y). So
 Nef interieure : x de -10 a 10, y de -27 a 27. Entree des visiteurs au sud (y = -27), horloge au nord.
 Colonnades a x = +-7 portant deux terrasses laterales (z = 4,5) reliees par la terrasse nord, ou arrive
 l'escalier monumental (axe central). Six ouvertures de plain-pied, trois par mur long (x = +-10).
+Au centre, croisee sous coupole vitree (pendentifs, tambour, dome, lanterne) ; fenetres hautes et baies sur un
+parc a la lumiere doree, vu par une sphere panoramique emissive (Nef_ciel) tiree d'un HDRI Poly Haven CC0.
 """
 import json
 import math
@@ -54,6 +56,17 @@ LE = 3.0                                           # demi-largeur des marches
 ASC = (7.6, 9.6, 22.4, 24.6)                       # ascenseur : x0, x1, y0, y1
 DEPART = (0.0, -23.0, 0.0)
 PLAN = (-3.4, -21.5, 0.0)
+# croisee sous coupole : carre de 20 m (y de -10 a 10), pendentifs, tambour vitre et dome vitre
+CR = 10.0                                          # demi-cote de la croisee
+ZTB = ZV + RV                                      # base du tambour (23 m, sommet des arcs)
+ZDM = ZTB + 3.8                                    # naissance du dome (26,8 m)
+RDM = 10.0                                         # rayon du dome : sommet 36,8 m, lanterne au-dessus
+SEGMENTS_Y = [(-DY, -CR), (CR, DY)]                # voute en berceau de part et d'autre de la croisee
+# fenetres : arcades hautes des murs longs (r 1,25 m) et paires de baies aux deux bouts (r 1,8 m)
+FEN_R, FEN_Z0, FEN_ZA = 1.25, 5.5, 9.4
+BAIE_R, BAIE_X, BAIE_Z0, BAIE_ZA = 1.8, 6.6, 5.2, 10.4
+HDRI_VUE = ("park_bench", "2k")                    # Poly Haven CC0 : parc et etang au soleil bas, vus par les fenetres
+R_PANO = 90.0                                      # rayon de la sphere panoramique (site web)
 
 # Six salles : (id, nom, cote -1 ouest / +1 est, y du centre de l'ouverture, teinte de la carte)
 SALLES = [
@@ -123,9 +136,54 @@ def materiaux():
         "aiguille": mw("Nef_aiguille", (0.02, 0.02, 0.02), 0.4, 0.8),
         "globe": mw("Nef_globe", (0.95, 0.9, 0.8), 0.3, emission=(1.0, 0.82, 0.58), force=6.0),
         "bois": mw("Nef_bois", (0.30, 0.17, 0.08), 0.45),
-        "ciel": mw("Nef_ciel", (0.0, 0.0, 0.0), 1.0, emission=(0.62, 0.78, 1.0), force=2.5, double=True),
-        "porte": mw("Nef_porte_vitree", (0.6, 0.65, 0.66), 0.1, emission=(0.85, 0.9, 1.0), force=1.0),
+        "porte": mw("Nef_porte_vitree", (0.75, 0.82, 0.85), 0.05, alpha=0.2),
+        "dome": mw("Nef_verre_dome", (0.92, 0.96, 1.0), 0.04, alpha=0.22, emission=(1.0, 0.96, 0.88), force=0.6),
+        "lettres": mw("Nef_dorure_lettres", (0.9, 0.68, 0.32), 0.25, 1.0, emission=(1.0, 0.78, 0.45), force=0.9),
     })
+    m["ciel"] = mat_panorama()
+    return m
+
+
+def telecharger_hdri():
+    nom, res = HDRI_VUE
+    dossier = os.path.join(K.ASSETS, "hdri")
+    chemin = os.path.join(dossier, f"{nom}_{res}.hdr")
+    if not os.path.exists(chemin):
+        os.makedirs(dossier, exist_ok=True)
+        ua = {"User-Agent": "museum-asset-fetcher/1.0"}
+        req = urllib.request.Request(f"https://api.polyhaven.com/files/{nom}", headers=ua)
+        url = json.loads(urllib.request.urlopen(req, timeout=60).read())["hdri"][res]["hdr"]["url"]
+        if not url.startswith("https://dl.polyhaven.org/"):
+            raise SystemExit("URL inattendue : " + url)
+        with open(chemin, "wb") as fh:
+            fh.write(urllib.request.urlopen(urllib.request.Request(url, headers=ua), timeout=300).read())
+    return chemin
+
+
+def mat_panorama():
+    """Panorama equirectangulaire 2048 x 1024 (HDRI ramene en LDR), emissif : parc et ciel du site web."""
+    import numpy as np
+    jpg = os.path.join(GENERE, "panorama_vue.jpg")
+    if not os.path.exists(jpg):
+        img = bpy.data.images.load(telecharger_hdri(), check_existing=False)
+        img.scale(2048, 1024)
+        a = np.empty(2048 * 1024 * 4, np.float32)
+        img.pixels.foreach_get(a)
+        bpy.data.images.remove(img)
+        a = a.reshape(1024, 2048, 4)[..., :3].astype(np.float64)
+        lum = a @ np.array([0.2126, 0.7152, 0.0722])
+        s = 0.3 / max(float(np.median(lum)), 1e-4)       # mediane vers 0,26 : le ciel garde ses nuages
+        a = 1.0 - np.exp(-a * s)
+        a = np.clip(a * np.array([1.08, 1.0, 0.84]), 0.0, 1.0)   # lumiere doree de fin d'apres-midi
+        W._ecrire(W._vers_srgb(a), jpg, 92)
+    m, nt, b = K.principled("Nef_ciel")
+    b.inputs["Base Color"].default_value = (0, 0, 0, 1)
+    b.inputs["Roughness"].default_value = 1.0
+    t = nt.nodes.new("ShaderNodeTexImage")
+    t.image = W._charger(jpg, True)
+    nt.links.new(t.outputs["Color"], b.inputs["Emission Color"])
+    b.inputs["Emission Strength"].default_value = 1.4
+    m.use_backface_culling = False
     return m
 
 
@@ -250,25 +308,79 @@ def murs_hauts(m):
             bx(f"Pilastre_base_{cote}_{k}", x0, y - 0.42, ZT, x1, y + 0.42, ZT + 0.35, m["lisse"], 0.02)
         for k in range(len(PIL_Y) - 1):
             y = PIL_Y[k] + 2.0
-            r = 1.25
-            pts = [(y - r, 5.5), (y + r, 5.5)] + [(y + r * math.cos(math.pi * i / 16), 9.4 + r * math.sin(math.pi * i / 16))
-                                                  for i in range(17)]
-            x0, x1 = sorted((f, f - s * 0.04))
-            prisme(f"Arcade_{cote}_{k}", pts, "x", x0, x1, m["panneau"])
+            r = FEN_R
+            # fenetre haute vitree (le mur est perce par percer_fenetres)
+            fenetre(f"Fenetre_{cote}_{k}", "x", s, f, y, r, FEN_Z0, FEN_ZA, m)
             bord = [(f - s * 0.07, y - r - 0.12, 5.4)] + [
                 (f - s * 0.07, y + (r + 0.12) * math.cos(math.pi * i / 20), 9.4 + (r + 0.12) * math.sin(math.pi * i / 20))
                 for i in range(20, -1, -1)] + [(f - s * 0.07, y + r + 0.12, 5.4)]
             tube(f"Arcade_moulure_{cote}_{k}", bord, 0.08, m["lisse"])
             x0, x1 = sorted((f, f - s * 0.22))
             bx(f"Arcade_appui_{cote}_{k}", x0, y - r - 0.25, 5.3, x1, y + r + 0.25, 5.45, m["lisse"], 0.015)
-            # medaillon : anneau dore et rosace
-            K.cylindre(f"Medaillon_{cote}_{k}", (f - s * 0.04, y, 9.3), (f - s * 0.1, y, 9.3), 0.55, m["stuc"], n=32,
+            # medaillon au-dessus de la fenetre : anneau dore et rosace
+            zm = 11.45
+            K.cylindre(f"Medaillon_{cote}_{k}", (f - s * 0.04, y, zm), (f - s * 0.1, y, zm), 0.36, m["stuc"], n=32,
                        col=ARCH)
-            ring = [(f - s * 0.1, y + 0.62 * math.cos(2 * math.pi * i / 32), 9.3 + 0.62 * math.sin(2 * math.pi * i / 32))
+            ring = [(f - s * 0.1, y + 0.41 * math.cos(2 * math.pi * i / 32), zm + 0.41 * math.sin(2 * math.pi * i / 32))
                     for i in range(32)]
-            tube(f"Medaillon_or_{cote}_{k}", ring, 0.05, m["or"], cyclique=True)
-            K.cylindre(f"Medaillon_coeur_{cote}_{k}", (f - s * 0.1, y, 9.3), (f - s * 0.2, y, 9.3), 0.18, m["or"],
-                       r2=0.1, n=16, col=ARCH)
+            tube(f"Medaillon_or_{cote}_{k}", ring, 0.04, m["or"], cyclique=True)
+            K.cylindre(f"Medaillon_coeur_{cote}_{k}", (f - s * 0.1, y, zm), (f - s * 0.18, y, zm), 0.12, m["or"],
+                       r2=0.07, n=16, col=ARCH)
+
+
+def contour_arc(c, r, z0, za, n=16):
+    """Contour (u, z) d'une baie en plein cintre : appui a z0, naissance a za, centre u = c."""
+    return [(c - r, z0), (c + r, z0)] + [(c + r * math.cos(math.pi * i / n), za + r * math.sin(math.pi * i / n))
+                                         for i in range(n + 1)]
+
+
+PERCEMENTS = []      # (axe, u, r, z0, za, plan0, plan1) : trous a percer dans les murs
+
+
+def fenetre(nom, axe, s, f, c, r, z0, za, m):
+    """Baie vitree dans un mur de 0,5 m dont la face nef est au plan f (x = f si axe 'x', y = f si axe 'y').
+    s : sens vers l'exterieur. Verre au milieu du mur, petits bois de metal, percement a faire ensuite."""
+    PERCEMENTS.append((axe, c, r, z0, za, f - s * 0.1, f + s * (EP + 0.1)))
+    pm = f + s * EP / 2
+    a0, a1 = sorted((pm - 0.01, pm + 0.01))
+    prisme(f"{nom}_verre", contour_arc(c, r, z0, za, 20), axe, a0, a1, m["verre"])
+
+    def P(u, z, d=-0.04):
+        q = pm + s * d
+        return (q, u, z) if axe == "x" else (u, q, z)
+    tube(f"{nom}_meneau", [P(c, z0), P(c, za + r)], 0.035, m["metal"], 0)
+    for z in (z0 + (za - z0) * 0.5, za):
+        tube(f"{nom}_traverse_{z:.1f}", [P(c - r, z), P(c + r, z)], 0.03, m["metal"], 0)
+    tube(f"{nom}_cintre", [P(c + r * 0.55 * math.cos(math.pi * i / 12), za + r * 0.55 * math.sin(math.pi * i / 12))
+                           for i in range(13)], 0.025, m["metal"], 0)
+
+
+def percer_fenetres():
+    """Perce les murs de pierre (booleen exact) au droit de chaque baie, puis refait les UV en metres."""
+    murs = [o for o in bpy.data.objects if o.type == "MESH" and o.name.startswith("Nef_mur_")]
+    for k, (axe, c, r, z0, za, p0, p1) in enumerate(PERCEMENTS):
+        a0, a1 = sorted((p0, p1))
+        prisme(f"_percement_{k}", contour_arc(c, r, z0, za, 20), axe, a0, a1, None, col="Percements")
+    coll = bpy.data.collections["Percements"]
+    for ob in murs:
+        mod = ob.modifiers.new("percer", "BOOLEAN")
+        mod.operation = "DIFFERENCE"
+        mod.operand_type = "COLLECTION"
+        mod.collection = coll
+        mod.solver = "EXACT"
+    dg = bpy.context.evaluated_depsgraph_get()
+    for ob in murs:
+        me = bpy.data.meshes.new_from_object(ob.evaluated_get(dg))
+        ob.modifiers.clear()
+        ancien = ob.data
+        ob.data = me
+        me.name = ob.name
+        bpy.data.meshes.remove(ancien)
+        K.uv_metres(me)
+    for o in list(coll.objects):
+        bpy.data.objects.remove(o)
+    bpy.data.collections.remove(coll)
+    PERCEMENTS.clear()
 
 
 # ---------------------------------------------------------------- colonnades et terrasses
@@ -379,25 +491,33 @@ def ouvertures(m):
 
 def voute(m):
     T = math.radians(35)
-    surface_voute("Voute_verre", RV, T, math.pi - T, 40, m["verre"])
+    for g, (ya, yb) in enumerate(SEGMENTS_Y):
+        surface_voute(f"Voute_verre_{g}", RV, T, math.pi - T, 40, m["verre"], ya, yb)
     for s, (t0, t1) in ((1, (0.0, T)), (-1, (math.pi - T, math.pi))):
-        surface_voute(f"Voute_stuc_{s}", RV, t0, t1, 10, m["stuc"])
         rangs = [t0 + (t1 - t0) * i / 3 for i in range(4)]
-        for i, t in enumerate(rangs):
-            tube(f"Caisson_long_{s}_{i}", [arc_pt(t, RV - 0.06, -DY), arc_pt(t, RV - 0.06, DY)], 0.07, m["stuc"], 0)
+        for g, (ya, yb) in enumerate(SEGMENTS_Y):
+            surface_voute(f"Voute_stuc_{s}_{g}", RV, t0, t1, 10, m["stuc"], ya, yb)
+            for i, t in enumerate(rangs):
+                tube(f"Caisson_long_{s}_{g}_{i}", [arc_pt(t, RV - 0.06, ya), arc_pt(t, RV - 0.06, yb)], 0.07,
+                     m["stuc"], 0)
         for j in range(28):
             y = -DY + 2 * j
+            if abs(y) < CR:
+                continue
             tube(f"Caisson_trav_{s}_{j}", [arc_pt(t0 + (t1 - t0) * i / 6, RV - 0.06, y) for i in range(7)], 0.07,
                  m["stuc"], 0)
-            if j == 27:
+            if j == 27 or -CR < y + 2 <= CR:
                 continue
             for i in range(3):
                 t = (rangs[i] + rangs[i + 1]) / 2
                 p = Vector(arc_pt(t, RV - 0.02, y + 1.0))
                 q = Vector(arc_pt(t, RV - 0.14, y + 1.0))
                 K.cylindre(f"Rosace_{s}_{j}_{i}", p, q, 0.22, m["or"], r2=0.12, n=12, col=ARCH)
-    # fermes metalliques treillissees, tous les 4 m
+    croisee(m)
+    # fermes metalliques treillissees, tous les 4 m (hors croisee)
     for j, y in enumerate(range(-26, 27, 4)):
+        if abs(y) <= CR:
+            continue
         ext = [arc_pt(math.pi * i / 36, RV - 0.12, y) for i in range(37)]
         inte = [arc_pt(math.pi * i / 36, RV - 0.62, y) for i in range(37)]
         tube(f"Ferme_ext_{j}", ext, 0.09, m["metal"], 1)
@@ -407,9 +527,12 @@ def voute(m):
     # pannes et petits fers de la verriere
     for i in range(13):
         t = T + (math.pi - 2 * T) * i / 12
-        tube(f"Panne_{i}", [arc_pt(t, RV - 0.05, -DY), arc_pt(t, RV - 0.05, DY)], 0.05, m["metal"], 0)
+        for g, (ya, yb) in enumerate(SEGMENTS_Y):
+            tube(f"Panne_{i}_{g}", [arc_pt(t, RV - 0.05, ya), arc_pt(t, RV - 0.05, yb)], 0.05, m["metal"], 0)
     for j in range(27):
         y = -DY + 1 + 2 * j
+        if abs(y) <= CR:
+            continue
         tube(f"Petit_fer_{j}", [arc_pt(T + (math.pi - 2 * T) * i / 12, RV - 0.04, y) for i in range(13)], 0.025,
              m["metal"], 0)
     # lunettes vitrees des deux bouts, a meneaux et traverses
@@ -429,17 +552,146 @@ def voute(m):
             z = ZV + 1.6 * k
             w = math.sqrt(RV * RV - (z - ZV) ** 2)
             tube(f"Lunette_traverse_{cote}_{k}", [(-w, ym, z), (w, ym, z)], 0.05, m["metal"], 0)
-    # ciel emissif pour le site (masque au rendu Cycles de la carte)
+    panorama(m)
+
+
+def panorama(m, S=64, R=32):
+    """Sphere panoramique emissive (rayon R_PANO), normales vers l'interieur, UV equirectangulaires au meme
+    sens que le fond d'environnement de Blender : le site voit la meme ville que les rendus Cycles."""
+    me = bpy.data.meshes.new("Nef_ciel")
+    verts, faces, uvs = [], [], []
+
+    def pt(u, v):
+        phi, th = 2 * math.pi * (0.5 - u), math.pi * (v - 0.5)
+        return (R_PANO * math.cos(th) * math.cos(phi), R_PANO * math.cos(th) * math.sin(phi), R_PANO * math.sin(th))
+    for j in range(R):
+        for i in range(S):
+            q = [(i / S, j / R), ((i + 1) / S, j / R), ((i + 1) / S, (j + 1) / R), (i / S, (j + 1) / R)]
+            if j == 0:
+                q = [(q[0][0] / 2 + q[1][0] / 2, 0.0), q[2], q[3]]
+            elif j == R - 1:
+                q = [q[0], q[1], (q[2][0] / 2 + q[3][0] / 2, 1.0)]
+            faces.append(list(range(len(verts), len(verts) + len(q))))
+            verts += [pt(*uv) for uv in q]
+            uvs.append(q)
+    me.from_pydata(verts, [], faces)
+    couche = me.uv_layers.new(name="UVMap")
+    k = 0
+    for q in uvs:
+        for uv in q:
+            couche.data[k].uv = uv
+            k += 1
+    me.materials.append(m["ciel"])
+    ob = bpy.data.objects.new("Nef_ciel", me)
+    ob["ciel_web"] = 1
+    K.lier(ob, ARCH)
+    return ob
+
+
+def croisee(m):
+    """Croisee centrale : arcs doubleaux, lunettes laterales vitrees, pendentifs, tambour, dome et lanterne."""
+    Rp = math.sqrt(2) * CR                       # sphere des pendentifs, centree en (0, 0, ZV)
+    # pendentifs : entre le carre de la croisee et le cercle du tambour
+    n, nr = 24, 8
+    for q in range(4):
+        bm = bmesh.new()
+        grille = []
+        for i in range(n + 1):
+            ph = math.pi / 2 * (q + i / n)
+            rq = CR / max(abs(math.cos(ph)), abs(math.sin(ph)))
+            ligne = []
+            for k in range(nr + 1):
+                r = CR + (rq - CR) * k / nr
+                z = ZV + math.sqrt(max(Rp * Rp - r * r, 0.0))
+                ligne.append(bm.verts.new((r * math.cos(ph), r * math.sin(ph), z)))
+            grille.append(ligne)
+        for i in range(n):
+            for k in range(nr):
+                vs = [grille[i][k], grille[i + 1][k], grille[i + 1][k + 1], grille[i][k + 1]]
+                if len({v.co.to_tuple(4) for v in vs}) >= 3:
+                    try:
+                        bm.faces.new(vs)
+                    except ValueError:
+                        pass
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
+        finir(f"Pendentif_{q}", bm, m["stuc"], lisse=40)
+        # medaillon dore au centre du pendentif
+        ph = math.pi / 4 + q * math.pi / 2
+        r = 12.0
+        p = Vector((r * math.cos(ph), r * math.sin(ph), ZV + math.sqrt(Rp * Rp - r * r)))
+        nrm = (Vector((0, 0, ZV)) - p).normalized()
+        K.cylindre(f"Pendentif_medaillon_{q}", p + nrm * 0.02, p + nrm * 0.12, 1.15, m["or"], r2=1.05, n=48, col=ARCH)
+        K.cylindre(f"Pendentif_fond_{q}", p + nrm * 0.12, p + nrm * 0.15, 0.92, m["panneau"], n=48, col=ARCH)
+        K.cylindre(f"Pendentif_etoile_{q}", p + nrm * 0.15, p + nrm * 0.32, 0.35, m["or"], r2=0.05, n=8, col=ARCH)
+    # arcs doubleaux (nord, sud) et formerets (est, ouest) : bandeaux de pierre en plein cintre
+    anneau = [(RV * math.cos(math.pi * i / 48), ZV + RV * math.sin(math.pi * i / 48)) for i in range(49)]
+    intra = [((RV - 0.75) * math.cos(math.pi * i / 48), ZV + (RV - 0.75) * math.sin(math.pi * i / 48)) for i in range(49)]
+    profil = anneau + list(reversed(intra))
+    for s in (-1, 1):
+        a0, a1 = sorted((s * (CR - 0.35), s * (CR + 0.35)))
+        prisme(f"Arc_doubleau_{s}", profil, "y", a0, a1, m["lisse"])
+        tube(f"Arc_doubleau_or_{s}", [(x, s * (CR - 0.36), z) for x, z in intra], 0.05, m["or"], 1)
+        tube(f"Arc_doubleau_or2_{s}", [(x, s * (CR + 0.36), z) for x, z in intra], 0.05, m["or"], 1)
+        # lunette laterale vitree dans le mur (x = +-10,25), meneaux et traverses
+        a0, a1 = sorted((s * (DX + EP / 2 - 0.01), s * (DX + EP / 2 + 0.01)))
+        prisme(f"Lunette_croisee_verre_{s}", anneau, "x", a0, a1, m["verre"])
+        a0, a1 = sorted((s * DX, s * (DX - 0.45)))
+        prisme(f"Formeret_{s}", profil, "x", a0, a1, m["lisse"])
+        xm = s * (DX + EP / 2 - 0.05)
+        for k in range(-5, 6):
+            y = 1.6 * k
+            h = math.sqrt(RV * RV - y * y)
+            tube(f"Lunette_croisee_meneau_{s}_{k}", [(xm, y, ZV), (xm, y, ZV + h)], 0.05, m["metal"], 0)
+        for k in range(1, 6):
+            z = ZV + 1.6 * k
+            w = math.sqrt(RV * RV - (z - ZV) ** 2)
+            tube(f"Lunette_croisee_traverse_{s}_{k}", [(xm, -w, z), (xm, w, z)], 0.05, m["metal"], 0)
+    # tambour : corniche basse, piliers, verre, corniche haute
+    W.tour("Tambour_corniche", [(CR + 0.5, ZTB - 0.35), (CR - 0.65, ZTB - 0.35), (CR - 0.65, ZTB - 0.05),
+                                (CR - 0.4, ZTB + 0.25), (CR + 0.5, ZTB + 0.25), (CR + 0.5, ZTB - 0.35)],
+           m["lisse"], n=96, col=ARCH, angle_vif=30)
+    tube("Tambour_filet_or", [((CR - 0.67) * math.cos(2 * math.pi * i / 96), (CR - 0.67) * math.sin(2 * math.pi * i / 96),
+                               ZTB - 0.2) for i in range(96)], 0.05, m["or"], 1, cyclique=True)
+    W.tour("Tambour_verre", [(CR + 0.15, ZTB + 0.25), (CR + 0.15, ZDM - 0.4)], m["dome"], n=96, col=ARCH)
+    mp = W.maillage_partage("Tambour_pilier", _boite_bm(0.45, 0.55, ZDM - 0.4 - ZTB - 0.25), m["lisse"])
+    for k in range(24):
+        a = 2 * math.pi * (k + 0.5) / 24
+        W.instance(f"Tambour_pilier_{k}", mp, ((CR + 0.05) * math.cos(a), (CR + 0.05) * math.sin(a), ZTB + 0.25),
+                   rot=(0, 0, a), col=ARCH)
+    W.tour("Tambour_corniche_haute", [(CR + 0.5, ZDM - 0.4), (CR - 0.45, ZDM - 0.4), (CR - 0.6, ZDM - 0.15),
+                                      (CR - 0.3, ZDM), (CR + 0.5, ZDM), (CR + 0.5, ZDM - 0.4)],
+           m["lisse"], n=96, col=ARCH, angle_vif=30)
+    tube("Tambour_filet_or_haut", [((CR - 0.62) * math.cos(2 * math.pi * i / 96), (CR - 0.62) * math.sin(2 * math.pi * i / 96),
+                                    ZDM - 0.25) for i in range(96)], 0.04, m["or"], 1, cyclique=True)
+    # dome vitre : verre, 24 cotes metalliques, 5 anneaux, oculus dore et lanterne
+    a_ocu = math.acos(1.7 / RDM)
+    prof = [(RDM * math.cos(a_ocu * i / 24), ZDM + RDM * math.sin(a_ocu * i / 24)) for i in range(25)]
+    W.tour("Dome_verre", prof, m["dome"], n=96, col=ARCH, angle_vif=None)
+    for k in range(24):
+        a = 2 * math.pi * k / 24
+        pts = [((r - 0.1) * math.cos(a), (r - 0.1) * math.sin(a), z) for r, z in prof]
+        tube(f"Dome_cote_{k}", pts, 0.09 if k % 3 == 0 else 0.055, m["metal"] if k % 3 else m["or"], 0)
+    for i in (5, 10, 15, 19):
+        r, z = prof[i]
+        tube(f"Dome_anneau_{i}", [((r - 0.1) * math.cos(2 * math.pi * j / 96), (r - 0.1) * math.sin(2 * math.pi * j / 96), z)
+                                  for j in range(96)], 0.05, m["metal"], 0, cyclique=True)
+    zo = prof[-1][1]
+    tube("Dome_oculus", [(1.7 * math.cos(2 * math.pi * j / 48), 1.7 * math.sin(2 * math.pi * j / 48), zo)
+                         for j in range(48)], 0.14, m["or"], 2, cyclique=True)
+    W.tour("Lanterne_verre", [(1.6, zo), (1.6, zo + 2.0)], m["dome"], n=48, col=ARCH)
+    for k in range(8):
+        a = 2 * math.pi * k / 8
+        tube(f"Lanterne_colonnette_{k}", [(1.62 * math.cos(a), 1.62 * math.sin(a), zo), (1.62 * math.cos(a), 1.62 * math.sin(a),
+                                                                                           zo + 2.0)], 0.06, m["or"], 1)
+    W.tour("Lanterne_coiffe", [(1.95, zo + 2.0), (1.95, zo + 2.15), (1.4, zo + 2.6), (0.6, zo + 3.0), (0.12, zo + 3.6),
+                               (0.0, zo + 3.9)], m["or"], n=48, col=ARCH)
+
+
+def _boite_bm(lx, ly, lz):
+    """Boite (bmesh) de base au sol, centree en x et y."""
     bm = bmesh.new()
-    R2, Y2 = 13.5, DY + 3
-    A = [bm.verts.new((R2 * math.cos(math.pi * i / 24), -Y2, ZV - 3 + R2 * math.sin(math.pi * i / 24))) for i in range(25)]
-    B = [bm.verts.new((v.co.x, Y2, v.co.z)) for v in A]
-    for i in range(24):
-        bm.faces.new((A[i], A[i + 1], B[i + 1], B[i]))
-    bm.faces.new(A)
-    bm.faces.new(list(reversed(B)))
-    ciel = finir("Nef_ciel", bm, m["ciel"], col=ARCH)
-    ciel["ciel_web"] = 1
+    bmesh.ops.create_cube(bm, size=1.0, matrix=Matrix.Translation((0, 0, lz / 2)) @ Matrix.Diagonal((lx, ly, lz, 1)))
+    return bm
 
 
 # ---------------------------------------------------------------- horloge et murs de bout
@@ -474,9 +726,31 @@ def horloge(m):
 
 
 def murs_de_bout(m):
-    # nord : inscription, porte du belvedere sur la terrasse
-    K.texte("Inscription_nord", "MUSÉE DES RÉUSSITES DE L'HUMANITÉ", 0.5, (0, DY - 0.03, 11.6), m["or"], relief=0.02)
-    K.texte("Dates_nord", "2006  -  2046", 0.42, (0, DY - 0.03, 10.85), m["or"], relief=0.02)
+    # baies vitrees : deux par mur de bout, de part et d'autre de l'axe, sur la ville
+    for s, cote in ((-1, "sud"), (1, "nord")):
+        f = s * DY
+        for c in (-1, 1):
+            x = c * BAIE_X
+            fenetre(f"Baie_{cote}_{c:+d}", "y", s, f, x, BAIE_R, BAIE_Z0, BAIE_ZA, m)
+            r = BAIE_R + 0.14
+            yb = f - s * 0.08
+            tube(f"Baie_moulure_{cote}_{c:+d}", [(x - r, yb, BAIE_Z0 - 0.1)] + [
+                (x + r * math.cos(math.pi * i / 24), yb, BAIE_ZA + r * math.sin(math.pi * i / 24)) for i in range(24, -1, -1)]
+                 + [(x + r, yb, BAIE_Z0 - 0.1)], 0.09, m["lisse"], 1)
+            y0, y1 = sorted((f, f - s * 0.24))
+            bx(f"Baie_appui_{cote}_{c:+d}", x - r - 0.2, y0, BAIE_Z0 - 0.2, x + r + 0.2, y1, BAIE_Z0 - 0.05, m["lisse"], 0.015)
+    # nord : inscription doree sur cartouche de marbre sombre (lisible de l'entree), porte du belvedere
+    yc = DY - 0.08
+    bx("Inscription_cartouche", -4.35, yc, 8.75, 4.35, DY, 12.3, m["sombre"], 0.02)
+    tube("Inscription_cadre", [(-4.2, yc - 0.03, 8.9), (4.2, yc - 0.03, 8.9), (4.2, yc - 0.03, 12.15),
+                               (-4.2, yc - 0.03, 12.15)], 0.04, m["or"], 1, cyclique=True)
+    for nom, corps, taille, z in (("Inscription_nord", "MUSÉE DES RÉUSSITES", 0.66, 11.38),
+                                  ("Inscription_nord_2", "DE L'HUMANITÉ", 0.66, 10.42),
+                                  ("Dates_nord", "2006  -  2046", 0.46, 9.45)):
+        ob = K.texte(nom, corps, taille, (0, yc - 0.04, z), m["lettres"], relief=0.025)
+        bpy.context.view_layer.update()
+        if ob.dimensions.x > 7.8:
+            ob.data.size *= 7.8 / ob.dimensions.x
     for s in (-1, 1):
         bx(f"Belvedere_jambage_{s}", s * 2.2 - 0.2, DY - 0.2, ZT, s * 2.2 + 0.2, DY, ZT + 3.6, m["lisse"], 0.02)
     bx("Belvedere_porte", -2.0, DY - 0.04, ZT, 2.0, DY, ZT + 3.4, m["porte"])
@@ -496,7 +770,8 @@ def murs_de_bout(m):
         bx(f"Portail_meneau_{k}", x - 0.03, -DY + 0.04, 0, x + 0.03, -DY + 0.09, h, m["metal"])
     for z in (2.4, 5.2):
         bx(f"Portail_traverse_{z}", -r, -DY + 0.04, z - 0.04, r, -DY + 0.1, z + 0.04, m["metal"])
-    K.texte("Inscription_sud", "2006  -  2046", 0.5, (0, -DY + 0.03, 9.2), m["or"], rot=(math.pi / 2, 0, math.pi), relief=0.02)
+    K.texte("Inscription_sud", "2006  -  2046", 0.5, (0, -DY + 0.03, 9.2), m["lettres"], rot=(math.pi / 2, 0, math.pi),
+            relief=0.02)
     W.collision("col_portail", (0, -DY + 0.2, 2), (5.6, 0.4, 4))
 
 
@@ -575,10 +850,14 @@ def lampadaire(nom, base, m, h=3.6):
         p = (x + 0.45 * math.cos(a), y + 0.45 * math.sin(a), z + h - 0.25)
         tube(f"{nom}_bras_{k}", [(x, y, z + h - 0.5), (x + 0.3 * math.cos(a), y + 0.3 * math.sin(a), z + h - 0.45),
                                  (p[0], p[1], p[2] - 0.05)], 0.025, m["bronze"], 1, col=MOB)
-        W.tour(f"{nom}_globe_{k}", [(0.0, -0.17), (0.12, -0.12), (0.17, 0.0), (0.12, 0.12), (0.0, 0.17)], m["globe"],
-               n=16, pos=(p[0], p[1], p[2] + 0.12), col=MOB)
-    W.tour(f"{nom}_globe_haut", [(0.0, -0.2), (0.14, -0.14), (0.2, 0.0), (0.14, 0.14), (0.0, 0.2)], m["globe"], n=16,
-           pos=(x, y, z + h + 0.2), col=MOB)
+        W.tour(f"{nom}_globe_{k}", profil_globe(0.17), m["globe"], n=28, pos=(p[0], p[1], p[2] + 0.12), col=MOB,
+               angle_vif=None)
+    W.tour(f"{nom}_globe_haut", profil_globe(0.2), m["globe"], n=28, pos=(x, y, z + h + 0.2), col=MOB, angle_vif=None)
+
+
+def profil_globe(r, n=14):
+    """Demi-cercle de 14 segments : globe lisse (l'ancien profil a 4 segments donnait des facettes)."""
+    return [(0.0, -r)] + [(r * math.sin(math.pi * i / n), -r * math.cos(math.pi * i / n)) for i in range(1, n)] + [(0.0, r)]
 
 
 def piedestal(nom, x, y, m, h=1.05, c=0.95, titre=None):
@@ -818,6 +1097,7 @@ def construire(telecharger=True):
     escalier(m)
     ascenseur(m)
     exposition(m)
+    percer_fenetres()
     collisions(m)
     web(m)
     W.basse_resolution_textes(3)
@@ -847,12 +1127,25 @@ def ecrire_json(tris, taille):
     gl = W.vers_gltf
     donnees = {
         "salle": "Hall",
-        "theme": "Nef centrale sous verrière en berceau, exposition dans l'allée, escalier vers les terrasses",
+        "disposition": "nef-6",
+        "theme": "Nef sous verrière en berceau croisée en son centre par une coupole vitrée sur tambour, "
+                 "grandes fenêtres sur la ville, exposition dans l'allée, escalier vers les terrasses",
         "fichier": "hall.glb", "unites": "mètres, Y vers le haut (glTF)", "repere": "gltf",
         "triangles": tris, "taille_octets": taille,
         "oeuvres": [],
-        "depart": {"noeud": "depart_visiteur", "position": gl(DEPART), "cible": gl((0, 26.0, 9.0)),
-                   "hauteur_yeux": 1.6, "regard": "vers -Z : allée centrale, escalier et horloge au fond"},
+        "depart": {"noeud": "depart_visiteur", "position": gl(DEPART), "cible": gl((0, 26.0, 12.0)),
+                   "hauteur_yeux": 1.6, "regard": "vers -Z, légèrement relevé : allée, coupole, escalier et "
+                                                  "horloge au fond"},
+        "coupole": {"centre_sol": [0.0, 0.0, 0.0], "croisee": "x et z gltf de -10 à 10",
+                    "base_tambour": ZTB, "naissance_dome": ZDM, "rayon_dome": RDM,
+                    "sommet_lanterne": round(ZDM + math.sqrt(RDM ** 2 - 1.7 ** 2) + 3.9, 2),
+                    "noeuds": ["Dome_verre", "Tambour_verre", "Lanterne_verre", "Pendentif_*"]},
+        "fenetres": {"murs_longs": f"12 par mur, plein cintre {2 * FEN_R} m x {FEN_ZA + FEN_R - FEN_Z0:.2f} m, "
+                                   f"appui à y = {FEN_Z0}, centres z gltf = -20 à 24 par pas de 4",
+                     "murs_de_bout": f"2 par mur, plein cintre {2 * BAIE_R} m, x = ±{BAIE_X}, appui à y = {BAIE_Z0}",
+                     "lunettes": "lunettes vitrées des bouts et des côtés de la croisée",
+                     "vue": "Nef_ciel : sphère panoramique émissive (rayon 90 m) d'un HDRI Poly Haven CC0 "
+                            "(Park Bench, Greg Zaal : parc et étang au soleil bas), vue à travers fenêtres, verrière et coupole"},
         "lumieres": [
             {"nom": "Soleil_verriere", "type": "directionnelle", "couleur": "#fff0d8", "intensite": 3.0,
              "position": gl((-14.0, -22.0, 40.0)), "cible": [0, 0, 0], "ombre": True},
@@ -864,7 +1157,8 @@ def ecrire_json(tris, taille):
              "position": gl((0.0, 18.0, 9.0)), "portee": 22, "ombre": False},
         ],
         "dimensions": {"interieur_x": [-DX, DX], "interieur_z_gltf": [-DY, DY], "naissance_voute": ZV,
-                       "sommet_voute": ZV + RV, "terrasses": ZT, "colonnades_x": [-XC, XC]},
+                       "sommet_voute": ZV + RV, "terrasses": ZT, "colonnades_x": [-XC, XC],
+                       "sommet_coupole": round(ZDM + math.sqrt(RDM ** 2 - 1.7 ** 2) + 3.9, 2)},
         "entrees": entrees_gltf(),
         "niveaux": {"sol": 0.0, "terrasses": ZT, "prefixe_sols": "sol_",
                     "marche_max": 0.35, "note": "sol_* : surfaces invisibles ; hauteur des pieds = la plus haute "
@@ -875,9 +1169,12 @@ def ecrire_json(tris, taille):
         "collisions": {"prefixe": "col_", "note": "boîtes 3D invisibles (extras.collision = 1) : tester aussi la "
                                                   "hauteur (balustrades des terrasses au-dessus des bas-côtés)"},
         "rendu_threejs": {
-            "conseil": "Aucune lumière dans le .glb. Ciel émissif (Nef_ciel) vu à travers la verrière (alphaMode "
-                       "BLEND). Soleil avec ombres (carte 2048, caméra d'ombre couvrant 24 x 60 m). Globes des "
-                       "lampadaires et cadran émissifs : un bloom léger les fait briller. Masquer sol_* et col_*.",
+            "conseil": "Aucune lumière dans le .glb. Nef_ciel est une sphère panoramique émissive de 90 m de rayon "
+                       "centrée à l'origine (parc et ciel) : plan lointain de la caméra à 200 m au moins, ne pas "
+                       "la soumettre au brouillard ni aux ombres. Verres en alphaMode BLEND. Soleil avec ombres "
+                       "(carte 2048, caméra d'ombre couvrant 24 x 60 m, hauteur 40 m pour la coupole). Globes, "
+                       "cadran, lettres de l'inscription et verre du dôme émissifs : un bloom léger les fait "
+                       "briller. Masquer sol_* et col_*.",
             "renderer": {"toneMapping": "AgXToneMapping", "toneMappingExposure": 1.0,
                          "outputColorSpace": "SRGBColorSpace"},
             "ambiance": {"type": "HemisphereLight", "ciel": "#dfe8f2", "sol": "#8a7458", "intensite": 0.7}},

@@ -88,7 +88,8 @@ Connaissances générales établies (sources de référence : articles Wikipédi
 |---|---|---|---|---|
 | Sandstone Blocks 08 | Rob Tuytel | https://polyhaven.com/a/sandstone_blocks_08 | CC0 | Murs en pierre claire du hall |
 | Slab Tiles | Dario Barresi, Dimitrios Savva | https://polyhaven.com/a/slab_tiles | CC0 | Grain et relief des dalles en damier de la nef (carrelage généré par script) |
-| Kloofendal 48d Partly Cloudy (Pure Sky) | Greg Zaal, Jarod Guest | https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky | CC0 | Ciel vu par la verrière (rendus Cycles de la carte seulement) |
+| Kloofendal 48d Partly Cloudy (Pure Sky) | Greg Zaal, Jarod Guest | https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky | CC0 | Ciel des rendus de l'itération 2 (remplacé à l'itération 3) |
+| Park Bench | Greg Zaal | https://polyhaven.com/a/park_bench | CC0 | Parc, étang et ciel au soleil bas vus par les fenêtres et la coupole : fond d'environnement des rendus Cycles et panorama émissif `Nef_ciel` (2048 x 1024, teinte dorée ajoutée par script) du hall web. Remplace le 2026-12-04 l'HDRI Canary Wharf (Andreas Mischok, CC0), retiré car il montrait un quartier d'affaires et une enseigne lisible |
 
 - Téléchargées en 2k (textures JPG, HDRI .hdr) par les scripts ; textures recolorées en 1024 px dans `musee/assets/_genere_hall/`.
 - Nef (itération 2, 2026-12-03) : architecture, colonnades, verrière en berceau, horloge, escalier, ascenseur,
@@ -97,3 +98,5 @@ Connaissances générales établies (sources de référence : articles Wikipédi
   consultées seulement (aucune image copiée) : nef sous verrière et horloge dans la lunette d'une ancienne gare
   parisienne devenue musée (nef de 138 x 40 x 32 m, site officiel du musée), galerie à colonnes et escaliers
   d'un musée des beaux-arts de Montpellier. Aucun nom de musée dans la scène. Police intégrée de Blender.
+- Itération 3 (2026-12-03) : croisée sous coupole vitrée (pendentifs, tambour, dôme, lanterne), fenêtres hautes et baies,
+  cartouche de l'inscription : géométrie propre créée par script. Seule ressource ajoutée : un HDRI de vue extérieure, aujourd'hui Park Bench ci-dessus.

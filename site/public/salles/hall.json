@@ -1,11 +1,12 @@
 {
   "salle": "Hall",
-  "theme": "Nef centrale sous verrière en berceau, exposition dans l'allée, escalier vers les terrasses",
+  "disposition": "nef-6",
+  "theme": "Nef sous verrière en berceau croisée en son centre par une coupole vitrée sur tambour, grandes fenêtres sur la ville, exposition dans l'allée, escalier vers les terrasses",
   "fichier": "hall.glb",
   "unites": "mètres, Y vers le haut (glTF)",
   "repere": "gltf",
-  "triangles": 209446,
-  "taille_octets": 7245892,
+  "triangles": 249644,
+  "taille_octets": 9143124,
   "oeuvres": [],
   "depart": {
     "noeud": "depart_visiteur",
@@ -16,11 +17,35 @@
     ],
     "cible": [
       0,
-      9.0,
+      12.0,
       -26.0
     ],
     "hauteur_yeux": 1.6,
-    "regard": "vers -Z : allée centrale, escalier et horloge au fond"
+    "regard": "vers -Z, légèrement relevé : allée, coupole, escalier et horloge au fond"
+  },
+  "coupole": {
+    "centre_sol": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "croisee": "x et z gltf de -10 à 10",
+    "base_tambour": 23.0,
+    "naissance_dome": 26.8,
+    "rayon_dome": 10.0,
+    "sommet_lanterne": 40.55,
+    "noeuds": [
+      "Dome_verre",
+      "Tambour_verre",
+      "Lanterne_verre",
+      "Pendentif_*"
+    ]
+  },
+  "fenetres": {
+    "murs_longs": "12 par mur, plein cintre 2.5 m x 5.15 m, appui à y = 5.5, centres z gltf = -20 à 24 par pas de 4",
+    "murs_de_bout": "2 par mur, plein cintre 3.6 m, x = ±6.6, appui à y = 5.2",
+    "lunettes": "lunettes vitrées des bouts et des côtés de la croisée",
+    "vue": "Nef_ciel : sphère panoramique émissive (rayon 90 m) d'un HDRI Poly Haven CC0 (Park Bench, Greg Zaal : parc et étang au soleil bas), vue à travers fenêtres, verrière et coupole"
   },
   "lumieres": [
     {
@@ -95,7 +120,8 @@
     "colonnades_x": [
       -7.0,
       7.0
-    ]
+    ],
+    "sommet_coupole": 40.55
   },
   "entrees": [
     {
@@ -266,7 +292,7 @@
     "note": "boîtes 3D invisibles (extras.collision = 1) : tester aussi la hauteur (balustrades des terrasses au-dessus des bas-côtés)"
   },
   "rendu_threejs": {
-    "conseil": "Aucune lumière dans le .glb. Ciel émissif (Nef_ciel) vu à travers la verrière (alphaMode BLEND). Soleil avec ombres (carte 2048, caméra d'ombre couvrant 24 x 60 m). Globes des lampadaires et cadran émissifs : un bloom léger les fait briller. Masquer sol_* et col_*.",
+    "conseil": "Aucune lumière dans le .glb. Nef_ciel est une sphère panoramique émissive de 90 m de rayon centrée à l'origine (parc et ciel) : plan lointain de la caméra à 200 m au moins, ne pas la soumettre au brouillard ni aux ombres. Verres en alphaMode BLEND. Soleil avec ombres (carte 2048, caméra d'ombre couvrant 24 x 60 m, hauteur 40 m pour la coupole). Globes, cadran, lettres de l'inscription et verre du dôme émissifs : un bloom léger les fait briller. Masquer sol_* et col_*.",
     "renderer": {
       "toneMapping": "AgXToneMapping",
       "toneMappingExposure": 1.0,

@@ -2,7 +2,7 @@
 
 Rejouable, en arriere-plan :
   blender -b --factory-startup --python-exit-code 1 -P musee/scripts/carte.py -- [--rendu it2] [--spp 256]
-            [--cam nef,escalier,exposition,entree] [--pct 100] [--brume 0.0025]
+            [--cam nef,dome,fenetre,escalier] [--pct 100] [--brume 0.0025]
 Produit : carte/musee.blend ; avec --rendu, rendus/carte/<iteration>/<cam>.png (Cycles OptiX, 1920 x 1080).
 
 Les salles appartiennent a leurs auteurs : la carte ne les importe pas et ne lit pas leurs scripts. Chaque
@@ -29,7 +29,6 @@ import hall as H  # noqa: E402
 
 BLEND = os.path.join(RACINE, "carte", "musee.blend")
 VERROU = os.path.join(RACINE, ".rendu.lock")
-HDRI = ("kloofendal_48d_partly_cloudy_puresky", "2k")
 
 
 def args():
@@ -38,7 +37,7 @@ def args():
     p.add_argument("--rendu", default="")
     p.add_argument("--spp", type=int, default=256)
     p.add_argument("--pct", type=int, default=100)
-    p.add_argument("--cam", default="nef,escalier,exposition,entree")
+    p.add_argument("--cam", default="nef,dome,fenetre,escalier")
     p.add_argument("--brume", type=float, default=0.006)
     return p.parse_args(a)
 
@@ -75,18 +74,7 @@ def vestibules(m):
 # ---------------------------------------------------------------- lumiere
 
 def monde(brume):
-    nom, res = HDRI
-    dossier = os.path.join(K.ASSETS, "hdri")
-    chemin = os.path.join(dossier, f"{nom}_{res}.hdr")
-    if not os.path.exists(chemin):
-        os.makedirs(dossier, exist_ok=True)
-        ua = {"User-Agent": "museum-asset-fetcher/1.0"}
-        req = urllib.request.Request(f"https://api.polyhaven.com/files/{nom}", headers=ua)
-        url = json.loads(urllib.request.urlopen(req, timeout=60).read())["hdri"][res]["hdr"]["url"]
-        if not url.startswith("https://dl.polyhaven.org/"):
-            raise SystemExit("URL inattendue : " + url)
-        with open(chemin, "wb") as fh:
-            fh.write(urllib.request.urlopen(urllib.request.Request(url, headers=ua), timeout=300).read())
+    chemin = H.telecharger_hdri()          # meme parc que le panorama Nef_ciel du site web
     sc = bpy.context.scene
     w = bpy.data.worlds.new("Ciel")
     sc.world = w
@@ -97,6 +85,17 @@ def monde(brume):
     env.image = bpy.data.images.load(chemin, check_existing=True)
     nt.links.new(env.outputs["Color"], fond.inputs["Color"])
     fond.inputs["Strength"].default_value = 0.35
+    # vue directe (fenetres, verres) a pleine intensite, eclairage modere
+    vue = nt.nodes.new("ShaderNodeBackground")
+    vue.inputs["Strength"].default_value = 1.0
+    nt.links.new(env.outputs["Color"], vue.inputs["Color"])
+    chemin_l = nt.nodes.new("ShaderNodeLightPath")
+    mix = nt.nodes.new("ShaderNodeMixShader")
+    nt.links.new(chemin_l.outputs["Is Camera Ray"], mix.inputs["Fac"])
+    nt.links.new(fond.outputs["Background"], mix.inputs[1])
+    nt.links.new(vue.outputs["Background"], mix.inputs[2])
+    sortie = next(n for n in nt.nodes if n.type == "OUTPUT_WORLD")
+    nt.links.new(mix.outputs["Shader"], sortie.inputs["Surface"])
     # soleil bas d'apres-midi, venant du sud-ouest : les fermes dessinent leurs ombres sur le sol
     soleil = bpy.data.lights.new("Soleil", "SUN")
     soleil.energy = 7.0
@@ -105,9 +104,6 @@ def monde(brume):
     ob = bpy.data.objects.new("Soleil", soleil)
     ob.rotation_euler = (math.radians(56), 0, math.radians(-128))
     K.lier(ob, "Lumieres")
-    # sol exterieur sous la nef (horizon des portes et lunettes)
-    K.boite("Exterieur_sol", (200, 200, 0.1), (0, 0, -0.4), K.mat_simple("Exterieur", (0.25, 0.23, 0.2), 0.9),
-            col="Exterieur")
     if brume > 0:
         mat = bpy.data.materials.new("Brume")
         mat.use_nodes = True
@@ -152,7 +148,15 @@ def lumieres_interieures():
 # ---------------------------------------------------------------- cameras
 
 def cameras():
-    K.camera("Cam_nef", (0.6, -25.2, 1.62), (0.0, 20.0), 16.0, 6.5)
+    K.camera("Cam_nef", (0.0, -23.0, 1.6), (0.0, 20.0), 16.0, 12.0)      # depart du visiteur
+    K.camera("Cam_fenetre", (0.6, 21.2, 4.5 + 1.6), (6.6, 27.0), 20.0, 8.2)  # terrasse nord, baie sur la ville
+    # sous la coupole, regard leve vers le tambour et le dome
+    cam = bpy.data.cameras.new("Cam_dome")
+    cam.lens, cam.sensor_width, cam.clip_end = 13.0, 36, 200
+    ob = bpy.data.objects.new("Cam_dome", cam)
+    ob.location = (0.0, -15.5, 1.7)
+    K.viser(ob, (0.0, 1.5, 24.0))
+    K.lier(ob, "Cameras")
     K.camera("Cam_escalier", (-4.8, -1.0, 1.5), (0.5, 20.0), 18.0, 8.5)
     K.camera("Cam_exposition", (1.1, -10.5, 1.45), (0.0, 0.0), 30.0, 2.9)
     K.camera("Cam_entree", (3.75, 15.2, 1.6), (10.5, 16.0), 20.0, 2.7)
