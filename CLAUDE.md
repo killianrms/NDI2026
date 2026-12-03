@@ -77,3 +77,13 @@ blender -b --factory-startup --python-exit-code 1 -P musee/scripts/verifier_glb.
 - `git pull` avant de commencer ; petits commits.
 - Rendus GPU un par un par machine (`musee/.rendu.lock`).
 - Aucune mise en ligne ni dépôt du rendu sans accord de l'équipe.
+
+## Publier
+
+`.\scripts\publier.ps1 "type: message"` vérifie (tests, construction), commite tout, récupère le travail des
+autres puis pousse, après confirmation. `-Simulation` vérifie sans rien commiter.
+
+Publication par Claude (accord donné le 2026-12-03 sur la machine de Clément) : quand un lot est terminé et
+vérifié (`npm test` et `npm run build` réussis, salle jugée ou livrée sans défaut bloquant), Claude publie
+**uniquement ses fichiers** avec `-Chemins` et `-Oui`, et un message qui dit ce qui change réellement,
+défauts connus compris. Jamais de travail en cours, de `push --force` ni de mise en ligne du site.
