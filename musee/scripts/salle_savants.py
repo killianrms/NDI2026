@@ -80,27 +80,21 @@ DECALAGE_CARTEL = 1.16
 REELLES = [
     {"id": "oeuvre_crispr_cas9", "court": "crispr_cas9", "annee": 2012, "reel": True, "mur": "gauche", "u": -6.6,
      "titre": "Les Ciseaux CRISPR-Cas9",
-     "cartel": ("En 2012, Emmanuelle Charpentier, Jennifer Doudna et leurs équipes montrent qu'une protéine de "
-                "bactérie, Cas9, guidée par un court ARN, coupe l'ADN à l'endroit choisi. Ces « ciseaux "
-                "génétiques » leur valent le prix Nobel de chimie 2020.\nSource : Jinek et al., Science, 2012."),
-     "source": "M. Jinek, K. Chylinski, I. Fonfara, M. Hauer, J. A. Doudna, E. Charpentier, « A programmable "
-               "dual-RNA-guided DNA endonuclease in adaptive bacterial immunity », Science 337, 2012 ; "
-               "prix Nobel de chimie 2020"},
+     "cartel": ("Les ciseaux génétiques CRISPR-Cas9 sont décrits en 2012. Ce travail reçoit le prix Nobel de "
+                "chimie en 2020.\nSource : Jinek et al. (dont Charpentier et Doudna), Science, juin 2012 ; Nobel de "
+                "chimie 2020."),
+     "source": "Jinek et al. (dont Charpentier et Doudna), Science, juin 2012 ; Nobel de chimie 2020"},
     {"id": "oeuvre_image_trou_noir", "court": "image_trou_noir", "annee": 2019, "reel": True, "mur": "gauche",
      "u": -3.5, "titre": "L'Image d'un Trou Noir",
-     "cartel": ("Le 10 avril 2019, la collaboration Event Horizon Telescope dévoile la première image d'un trou "
-                "noir, au cœur de la galaxie M87. Huit radiotélescopes répartis sur la Terre l'ont observé "
-                "ensemble, comme un seul télescope grand comme la planète.\nSource : EHT, 10 avril 2019."),
-     "source": "Event Horizon Telescope Collaboration, « First M87 Event Horizon Telescope Results », "
-               "The Astrophysical Journal Letters 875, 10 avril 2019"},
+     "cartel": ("La première image d'un trou noir, nommé M87*, est publiée le 10 avril 2019 par l'Event Horizon "
+                "Telescope.\nSource : Event Horizon Telescope, 10 avril 2019."),
+     "source": "Event Horizon Telescope, 10 avril 2019"},
     {"id": "oeuvre_vaccin_arn_messager", "court": "vaccin_arn_messager", "annee": 2020, "reel": True,
      "mur": "gauche", "u": -0.4, "titre": "Le Vaccin à ARN Messager",
-     "cartel": ("Le 2 décembre 2020, le Royaume-Uni autorise le premier vaccin à ARN messager, contre le "
-                "Covid-19. Ce brin de message apprend aux cellules à montrer une protéine du virus au corps. "
-                "Katalin Karikó et Drew Weissman reçoivent pour cette technique le prix Nobel de médecine 2023."
-                "\nSource : MHRA, 2 décembre 2020."),
-     "source": "Agence britannique du médicament (MHRA), autorisation du 2 décembre 2020 ; prix Nobel de "
-               "physiologie ou médecine 2023 (K. Karikó, D. Weissman)"},
+     "cartel": ("Le premier vaccin à ARN messager est autorisé au Royaume-Uni le 2 décembre 2020. Le Vaccin "
+                "Universel imaginé de 2037 en serait la suite.\nSource : autorisation au Royaume-Uni, "
+                "2 décembre 2020."),
+     "source": "autorisation au Royaume-Uni, 2 décembre 2020"},
 ]
 TOUTES = REELLES + OEUVRES      # ordre chronologique
 PAR_COURT = {oe["court"]: oe for oe in TOUTES}

@@ -11,8 +11,8 @@
   },
   "unites": "mètres, Y vers le haut (glTF)",
   "repere": "gltf",
-  "triangles": 96124,
-  "taille_octets": 6884732,
+  "triangles": 88494,
+  "taille_octets": 6586664,
   "depart": {
     "noeud": "depart_visiteur",
     "position": [
@@ -37,8 +37,8 @@
       "mention": "Fait réel",
       "fiction": false,
       "reel": true,
-      "source": "IBM Watson au jeu télévisé Jeopardy!, émissions diffusées du 14 au 16 février 2011",
-      "cartel": "Du 14 au 16 février 2011, une intelligence artificielle affronte à la télévision américaine les deux plus grands champions d'un jeu de questions-réponses, et gagne. Elle comprend des questions posées en langage courant.\nSource : émissions des 14 au 16 février 2011.",
+      "source": "février 2011",
+      "cartel": "En février 2011, une IA gagne un grand jeu télévisé de questions-réponses face aux deux meilleurs champions.\nSource : février 2011.",
       "texte_alternatif": "Dans une vitrine murale, trois pupitres de jeu télévisé alignés, noirs avec un rouge au centre, chacun avec un petit écran bleu. Au-dessus du pupitre central, un disque bleu lumineux d'où partent six rayons jaunes figure l'intelligence artificielle.",
       "position": [
         -7.33,
@@ -55,8 +55,8 @@
       "mention": "Fait réel",
       "fiction": false,
       "reel": true,
-      "source": "Match AlphaGo contre Lee Sedol, Séoul, du 9 au 15 mars 2016 (4 victoires à 1) ; D. Silver et al., Nature 529, 2016",
-      "cartel": "En mars 2016, à Séoul, le programme AlphaGo bat Lee Sedol, l'un des meilleurs joueurs de go du monde, quatre parties à une. Beaucoup pensaient qu'il faudrait encore dix ans pour y arriver.\nSource : Séoul, 9 au 15 mars 2016.",
+      "source": "Séoul, mars 2016",
+      "cartel": "À Séoul, en mars 2016, une IA bat un des meilleurs joueurs mondiaux de go, 4 parties à 1.\nSource : Séoul, mars 2016.",
       "texte_alternatif": "Dans une vitrine murale, un plateau de go en bois clair quadrillé de lignes noires, où sont posées une douzaine de pierres blanches et noires en cours de partie.",
       "position": [
         -7.33,
@@ -73,9 +73,9 @@
       "mention": "Fait réel",
       "fiction": false,
       "reel": true,
-      "source": "Université Carnegie Mellon, tournoi « Brains vs. Artificial Intelligence », Pittsburgh, du 11 au 30 janvier 2017 ; N. Brown, T. Sandholm, Science 359, 2018",
-      "cartel": "En janvier 2017, à Pittsburgh, l'intelligence artificielle Libratus affronte quatre joueurs professionnels de poker pendant 20 jours et 120 000 mains, et les bat largement. Au poker, il faut décider sans voir les cartes adverses.\nSource : Carnegie Mellon, janvier 2017.",
-      "texte_alternatif": "Dans une vitrine murale, cinq cartes blanches en éventail, deux piles de jetons rouges, bleus, verts, blancs et noirs, et au-dessus un compteur noir affichant en jaune « 120 000 mains ».",
+      "source": "Pittsburgh, janvier 2017",
+      "cartel": "À Pittsburgh, en janvier 2017, une IA bat quatre joueurs professionnels de poker en face à face.\nSource : Pittsburgh, janvier 2017.",
+      "texte_alternatif": "Dans une vitrine murale, cinq cartes blanches en éventail, deux piles de jetons rouges, bleus, verts, blancs et noirs, et au-dessus un écran noir affichant en jaune « IA contre 4 ».",
       "position": [
         -7.33,
         0.0,
@@ -771,6 +771,42 @@
       "angle": 0.977,
       "penombre": 0.85,
       "ombre": false
+    },
+    {
+      "nom": "Vitrine_ia_go_L",
+      "couleur": "#fff9f1",
+      "position": [
+        -7.35,
+        2.02,
+        3.8
+      ],
+      "intensite": 2.79,
+      "watts_cycles": 35.0,
+      "type": "point"
+    },
+    {
+      "nom": "Vitrine_ia_jeu_televise_L",
+      "couleur": "#fff9f1",
+      "position": [
+        -7.35,
+        2.02,
+        6.8
+      ],
+      "intensite": 2.79,
+      "watts_cycles": 35.0,
+      "type": "point"
+    },
+    {
+      "nom": "Vitrine_ia_poker_L",
+      "couleur": "#fff9f1",
+      "position": [
+        -7.35,
+        2.02,
+        0.8
+      ],
+      "intensite": 2.79,
+      "watts_cycles": 35.0,
+      "type": "point"
     }
   ],
   "collisions": {

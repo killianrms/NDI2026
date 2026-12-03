@@ -45,6 +45,23 @@ jugés sur une itération antérieure : voir `musee/ETAT-5-SALLES.md`.
 
 - [ ] T037 Juger les 6 salles avec un vérificateur indépendant (`musee/GRILLE.md`)
 
+## Pour le Claude de Julian (2026-12-04, nuit) : deux agents sur le même dépôt
+
+Répartition : le Claude de Julian tient les salles (`musee/scripts/salle_*.py`, `salle_type.py`, `commun.py`) ;
+le Claude de Clément tient `site/`, la nef (`hall.py`, `carte.py`) et le personnage. Faire `git pull` avant de
+retoucher une salle, petits commits, ne jamais régénérer un GLB avec un script plus ancien que `origin/main`.
+
+Fait par le Claude de Clément dans tes salles, à relire (annulable par `git revert`) : les cartels et sources
+des œuvres réelles de Hasards, Savants, Lépine, Collectifs et Casino sont ramenés à la formulation de
+`musee/PLAN-6-SALLES.md` (règle : aucun fait réel au-delà du plan) ; date fausse retirée pour les chenilles ;
+l'écran poker affiche « IA contre 4 ». Scripts, `.blend`, `.glb` et `.json` régénérés.
+
+- [ ] T040 (Claude de Julian) Salle Forte : mêmes écarts au plan (nom propre, « BLOC 0 », référence du règlement
+  dans le cartel RGPD) à simplifier ou à faire ajouter au plan avec une source ; non modifiée
+- [ ] T041 (Claude de Julian) Refaire les rendus des œuvres réelles des 5 salles (anciens cartels visibles)
+- [ ] T042 Vérifier en ligne les faits non contrôlés (téléphone 2007, vol sur Mars, Higgs, CRISPR, trou noir,
+  quiz 2011, go 2016, PNAS 2018, bloc 2009, RGPD) et relire les œuvres imaginées
+
 ## Après la carte it. 1
 
 - [x] T030 Salles ouvertes sans porte : remplacée par la nef et le gabarit `nef-15x20`

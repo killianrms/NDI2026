@@ -30,7 +30,7 @@ Les deux œuvres réelles annoncent le Plastique Mangeable de 2030 : la salle ra
 
 | | Année | Œuvre | Source à citer |
 |---|---|---|---|
-| R | 2012 | Les ciseaux génétiques CRISPR-Cas9 | Jinek, Charpentier, Doudna et al., *Science*, juin 2012 ; Nobel de chimie 2020 |
+| R | 2012 | Les ciseaux génétiques CRISPR-Cas9 | Jinek et al. (dont Charpentier et Doudna), *Science*, juin 2012 ; Nobel de chimie 2020 |
 | R | 2019 | La première image d'un trou noir (M87*) | Event Horizon Telescope, 10 avril 2019 |
 | R | 2020 | Le premier vaccin à ARN messager autorisé | autorisation au Royaume-Uni, 2 décembre 2020 |
 | I | 2033 | L'Implant Polyglotte | |

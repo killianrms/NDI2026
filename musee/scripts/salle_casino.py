@@ -195,7 +195,7 @@ def go(nom, m, o):
 
 
 def cartes_ia(nom, m, o):
-    """Cartes de poker en eventail, piles de jetons et le compteur des 120 000 mains jouees."""
+    """Cartes de poker en eventail, piles de jetons et l'ecran « IA contre 4 » (quatre joueurs professionnels)."""
     objs = []
     for k in range(5):
         a = -0.5 + k * 0.25
@@ -206,7 +206,7 @@ def cartes_ia(nom, m, o):
             objs.append(K.cylindre(f"{nom}_jeton{k}_{j}", (x, -0.05, j * 0.012), (x, -0.05, j * 0.012 + 0.01), 0.035,
                                    o["jetons"][(k * 2 + j) % 5], n=20, col="Oeuvres"))
     objs.append(K.boite(nom + "_compteur", (0.36, 0.02, 0.1), (0, 0.08, 0.5), o["noir"], 0.006, col="Oeuvres"))
-    objs.append(_ecran_texte(nom + "_mains", "120 000 mains", 0.045, (0, 0.068, 0.5), o["ecran_jaune"]))
+    objs.append(_ecran_texte(nom + "_mains", "IA contre 4", 0.045, (0, 0.068, 0.5), o["ecran_jaune"]))
     return objs
 
 
@@ -300,31 +300,26 @@ CFG = {
     "reelles": [
         {"id": "oeuvre_ia_jeu_televise", "court": "ia_jeu_televise", "annee": 2011, "reel": True, "mur": "gauche",
          "u": -6.8, "titre": "Une IA gagne au quiz", "construire": quiz,
-         "cartel": ("Du 14 au 16 février 2011, une intelligence artificielle affronte à la télévision américaine "
-                    "les deux plus grands champions d'un jeu de questions-réponses, et gagne. Elle comprend des "
-                    "questions posées en langage courant.\nSource : émissions des 14 au 16 février 2011."),
-         "source": "IBM Watson au jeu télévisé Jeopardy!, émissions diffusées du 14 au 16 février 2011",
+         "cartel": ("En février 2011, une IA gagne un grand jeu télévisé de questions-réponses face aux deux "
+                    "meilleurs champions.\nSource : février 2011."),
+         "source": "février 2011",
          "alt": ("Dans une vitrine murale, trois pupitres de jeu télévisé alignés, noirs avec un rouge au centre, "
                  "chacun avec un petit écran bleu. Au-dessus du pupitre central, un disque bleu lumineux d'où "
                  "partent six rayons jaunes figure l'intelligence artificielle.")},
         {"id": "oeuvre_ia_go", "court": "ia_go", "annee": 2016, "reel": True, "mur": "gauche", "u": -3.8,
          "titre": "Une IA bat un maître de go", "construire": go,
-         "cartel": ("En mars 2016, à Séoul, le programme AlphaGo bat Lee Sedol, l'un des meilleurs joueurs de go du "
-                    "monde, quatre parties à une. Beaucoup pensaient qu'il faudrait encore dix ans pour y arriver."
-                    "\nSource : Séoul, 9 au 15 mars 2016."),
-         "source": "Match AlphaGo contre Lee Sedol, Séoul, du 9 au 15 mars 2016 (4 victoires à 1) ; D. Silver et al., "
-                   "Nature 529, 2016",
+         "cartel": ("À Séoul, en mars 2016, une IA bat un des meilleurs joueurs mondiaux de go, 4 parties à 1."
+                    "\nSource : Séoul, mars 2016."),
+         "source": "Séoul, mars 2016",
          "alt": ("Dans une vitrine murale, un plateau de go en bois clair quadrillé de lignes noires, où sont posées "
                  "une douzaine de pierres blanches et noires en cours de partie.")},
         {"id": "oeuvre_ia_poker", "court": "ia_poker", "annee": 2017, "reel": True, "mur": "gauche", "u": -0.8,
          "titre": "Une IA gagne au poker", "construire": cartes_ia,
-         "cartel": ("En janvier 2017, à Pittsburgh, l'intelligence artificielle Libratus affronte quatre joueurs "
-                    "professionnels de poker pendant 20 jours et 120 000 mains, et les bat largement. Au poker, il "
-                    "faut décider sans voir les cartes adverses.\nSource : Carnegie Mellon, janvier 2017."),
-         "source": "Université Carnegie Mellon, tournoi « Brains vs. Artificial Intelligence », Pittsburgh, du "
-                   "11 au 30 janvier 2017 ; N. Brown, T. Sandholm, Science 359, 2018",
+         "cartel": ("À Pittsburgh, en janvier 2017, une IA bat quatre joueurs professionnels de poker en face à "
+                    "face.\nSource : Pittsburgh, janvier 2017."),
+         "source": "Pittsburgh, janvier 2017",
          "alt": ("Dans une vitrine murale, cinq cartes blanches en éventail, deux piles de jetons rouges, bleus, "
-                 "verts, blancs et noirs, et au-dessus un compteur noir affichant en jaune « 120 000 mains ».")},
+                 "verts, blancs et noirs, et au-dessus un écran noir affichant en jaune « IA contre 4 ».")},
     ],
     "ambiance": {"type": "HemisphereLight", "ciel": "#ffd9b0", "sol": "#3a1020", "intensite": 0.45},
 }

@@ -11,8 +11,8 @@
   },
   "unites": "mètres, Y vers le haut (glTF)",
   "repere": "gltf",
-  "triangles": 77393,
-  "taille_octets": 6034152,
+  "triangles": 72382,
+  "taille_octets": 5840548,
   "depart": {
     "noeud": "depart_visiteur",
     "position": [
@@ -37,8 +37,8 @@
       "mention": "Fait réel",
       "fiction": false,
       "reel": true,
-      "source": "Présentation publique du 9 janvier 2007 (Macworld, San Francisco) ; mise en vente le 29 juin 2007",
-      "cartel": "Le 9 janvier 2007 est présenté un téléphone presque sans touches : un grand écran tactile que l'on commande avec plusieurs doigts à la fois. En quelques années, presque tous les téléphones lui ressemblent.\nSource : présentation du 9 janvier 2007.",
+      "source": "présentation du 9 janvier 2007",
+      "cartel": "Le 9 janvier 2007 est présenté un téléphone grand public à écran tactile multipoint.\nSource : présentation du 9 janvier 2007.",
       "texte_alternatif": "Dans une vitrine murale, un téléphone noir à grand écran, debout sur un petit chevalet de bois. L'écran bleu lumineux montre une grille de petites icônes vertes, orange, bleues et rouges, et un bouton rond chromé sous l'écran.",
       "position": [
         -7.33,
@@ -55,8 +55,8 @@
       "mention": "Fait réel",
       "fiction": false,
       "reel": true,
-      "source": "NASA Jet Propulsion Laboratory, premier vol d'Ingenuity le 19 avril 2021 ; 72 vols au total, fin de mission annoncée le 25 janvier 2024",
-      "cartel": "Le 19 avril 2021, Ingenuity, un hélicoptère de 1,8 kg arrivé avec le rover Perseverance, décolle du sol de Mars : premier vol motorisé et contrôlé sur une autre planète. Prévu pour cinq vols, il en fera 72.\nSource : NASA, 19 avril 2021.",
+      "source": "vol du 19 avril 2021, mission Mars 2020",
+      "cartel": "Le 19 avril 2021, pendant la mission Mars 2020, un hélicoptère vole sur Mars : c'est le premier hélicoptère à voler sur une autre planète.\nSource : vol du 19 avril 2021, mission Mars 2020.",
       "texte_alternatif": "Dans une vitrine murale, sur un disque de sable rouge, un petit hélicoptère au corps chromé cubique tenu par quatre fines pattes. Au-dessus, deux paires de pales noires croisées et, tout en haut du mât, un petit panneau solaire bleu.",
       "position": [
         -7.33,
@@ -73,8 +73,8 @@
       "mention": "Fait réel",
       "fiction": false,
       "reel": true,
-      "source": "Cinquième vol d'essai du système Starship (SpaceX), Starbase, Texas, 13 octobre 2024",
-      "cartel": "Le 13 octobre 2024, au Texas, le premier étage géant d'une fusée revient vers sa tour de lancement et se fait attraper en plein vol par ses deux bras. Le but : réutiliser les fusées comme des avions.\nSource : vol d'essai n° 5, 13 octobre 2024.",
+      "source": "vol d'essai du 13 octobre 2024",
+      "cartel": "Lors d'un vol d'essai, le 13 octobre 2024, un propulseur de fusée est rattrapé au vol par les bras de sa tour.\nSource : vol d'essai du 13 octobre 2024.",
       "texte_alternatif": "Dans une vitrine murale, une tour de lancement grise en treillis dont deux bras horizontaux enserrent un étage de fusée argenté, debout, à jupe noire et petits ailerons en haut.",
       "position": [
         -7.33,
@@ -713,6 +713,42 @@
       "angle": 0.524,
       "penombre": 0.5,
       "ombre": false
+    },
+    {
+      "nom": "Vitrine_fusee_rattrapee_L",
+      "couleur": "#fff9f1",
+      "position": [
+        -7.35,
+        2.02,
+        0.8
+      ],
+      "intensite": 2.79,
+      "watts_cycles": 35.0,
+      "type": "point"
+    },
+    {
+      "nom": "Vitrine_helicoptere_mars_L",
+      "couleur": "#fff9f1",
+      "position": [
+        -7.35,
+        2.02,
+        3.8
+      ],
+      "intensite": 2.79,
+      "watts_cycles": 35.0,
+      "type": "point"
+    },
+    {
+      "nom": "Vitrine_telephone_tactile_L",
+      "couleur": "#fff9f1",
+      "position": [
+        -7.35,
+        2.02,
+        6.8
+      ],
+      "intensite": 2.79,
+      "watts_cycles": 35.0,
+      "type": "point"
     }
   ],
   "collisions": {

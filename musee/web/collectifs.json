@@ -11,8 +11,8 @@
   },
   "unites": "mètres, Y vers le haut (glTF)",
   "repere": "gltf",
-  "triangles": 92972,
-  "taille_octets": 6707032,
+  "triangles": 85757,
+  "taille_octets": 6425364,
   "depart": {
     "noeud": "depart_visiteur",
     "position": [
@@ -37,8 +37,8 @@
       "mention": "Fait réel",
       "fiction": false,
       "reel": true,
-      "source": "CERN, séminaire du 4 juillet 2012 ; collaborations ATLAS et CMS, Physics Letters B 716, 2012",
-      "cartel": "Le 4 juillet 2012, au CERN près de Genève, les expériences ATLAS et CMS annoncent la découverte du boson de Higgs, la particule liée à la masse des autres. Des milliers de chercheurs de dizaines de pays y ont travaillé ensemble.\nSource : CERN, 4 juillet 2012.",
+      "source": "annonce du CERN, 4 juillet 2012",
+      "cartel": "Le boson de Higgs est trouvé par des milliers de chercheurs de dizaines de pays. Le CERN l'annonce le 4 juillet 2012.\nSource : annonce du CERN, 4 juillet 2012.",
       "texte_alternatif": "Dans une vitrine murale, sur un fond noir, quatre anneaux concentriques bleu, or, rouge et gris figurent la coupe d'un détecteur ; des traces fines jaunes, bleues et rouges jaillissent du centre en courbes.",
       "position": [
         -7.33,
@@ -55,8 +55,8 @@
       "mention": "Fait réel",
       "fiction": false,
       "reel": true,
-      "source": "Convention-cadre des Nations unies sur les changements climatiques, Accord de Paris adopté le 12 décembre 2015 (COP21)",
-      "cartel": "Le 12 décembre 2015, à Paris, les 196 parties de la COP21 adoptent un accord pour limiter le réchauffement bien en dessous de 2 °C. Presque tous les pays du monde s'engagent ensemble pour le climat.\nSource : ONU (CCNUCC), 12 décembre 2015.",
+      "source": "COP21, 12 décembre 2015",
+      "cartel": "L'Accord de Paris sur le climat est adopté par les 196 parties de la COP21, le 12 décembre 2015.\nSource : COP21, 12 décembre 2015.",
       "texte_alternatif": "Dans une vitrine murale, un globe terrestre bleu aux continents verts sur un pied de bois. Devant lui, une feuille de texte posée à plat et un stylo noir.",
       "position": [
         -7.33,
@@ -73,8 +73,8 @@
       "mention": "Fait réel",
       "fiction": false,
       "reel": true,
-      "source": "NASA, ESA et Agence spatiale canadienne, premières images publiées le 12 juillet 2022",
-      "cartel": "Le 12 juillet 2022, le télescope spatial James Webb livre ses premières images en couleur. Construit par les agences spatiales américaine, européenne et canadienne, il voit l'infrarouge avec un miroir de 6,5 m fait de 18 hexagones dorés.\nSource : NASA, ESA, ASC, 12 juillet 2022.",
+      "source": "NASA, ESA, ASC, 12 juillet 2022",
+      "cartel": "Les premières images du télescope spatial James Webb sont publiées le 12 juillet 2022.\nSource : NASA, ESA, ASC, 12 juillet 2022.",
       "texte_alternatif": "Dans une vitrine murale, une maquette de télescope : un miroir fait de dix-huit hexagones dorés assemblés en nid d'abeille, dressé au-dessus de cinq voiles violettes superposées en losange, avec un petit miroir rond tenu devant par trois tiges.",
       "position": [
         -7.33,
@@ -635,6 +635,42 @@
       "angle": 0.977,
       "penombre": 0.85,
       "ombre": false
+    },
+    {
+      "nom": "Vitrine_accord_paris_L",
+      "couleur": "#fff9f1",
+      "position": [
+        -7.35,
+        2.02,
+        3.8
+      ],
+      "intensite": 2.79,
+      "watts_cycles": 35.0,
+      "type": "point"
+    },
+    {
+      "nom": "Vitrine_boson_higgs_L",
+      "couleur": "#fff9f1",
+      "position": [
+        -7.35,
+        2.02,
+        6.8
+      ],
+      "intensite": 2.79,
+      "watts_cycles": 35.0,
+      "type": "point"
+    },
+    {
+      "nom": "Vitrine_telescope_webb_L",
+      "couleur": "#fff9f1",
+      "position": [
+        -7.35,
+        2.02,
+        0.8
+      ],
+      "intensite": 2.79,
+      "watts_cycles": 35.0,
+      "type": "point"
     }
   ],
   "collisions": {

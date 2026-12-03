@@ -274,28 +274,24 @@ CFG = {
     "reelles": [
         {"id": "oeuvre_boson_higgs", "court": "boson_higgs", "annee": 2012, "reel": True, "mur": "gauche", "u": -6.8,
          "titre": "Le Boson de Higgs", "construire": higgs,
-         "cartel": ("Le 4 juillet 2012, au CERN près de Genève, les expériences ATLAS et CMS annoncent la découverte "
-                    "du boson de Higgs, la particule liée à la masse des autres. Des milliers de chercheurs de "
-                    "dizaines de pays y ont travaillé ensemble.\nSource : CERN, 4 juillet 2012."),
-         "source": "CERN, séminaire du 4 juillet 2012 ; collaborations ATLAS et CMS, Physics Letters B 716, 2012",
+         "cartel": ("Le boson de Higgs est trouvé par des milliers de chercheurs de dizaines de pays. Le CERN "
+                    "l'annonce le 4 juillet 2012.\nSource : annonce du CERN, 4 juillet 2012."),
+         "source": "annonce du CERN, 4 juillet 2012",
          "alt": ("Dans une vitrine murale, sur un fond noir, quatre anneaux concentriques bleu, or, rouge et gris "
                  "figurent la coupe d'un détecteur ; des traces fines jaunes, bleues et rouges jaillissent du centre "
                  "en courbes.")},
         {"id": "oeuvre_accord_paris", "court": "accord_paris", "annee": 2015, "reel": True, "mur": "gauche", "u": -3.8,
          "titre": "L'Accord de Paris", "construire": accord,
-         "cartel": ("Le 12 décembre 2015, à Paris, les 196 parties de la COP21 adoptent un accord pour limiter le "
-                    "réchauffement bien en dessous de 2 °C. Presque tous les pays du monde s'engagent ensemble pour "
-                    "le climat.\nSource : ONU (CCNUCC), 12 décembre 2015."),
-         "source": "Convention-cadre des Nations unies sur les changements climatiques, Accord de Paris adopté le "
-                   "12 décembre 2015 (COP21)",
+         "cartel": ("L'Accord de Paris sur le climat est adopté par les 196 parties de la COP21, le 12 décembre "
+                    "2015.\nSource : COP21, 12 décembre 2015."),
+         "source": "COP21, 12 décembre 2015",
          "alt": ("Dans une vitrine murale, un globe terrestre bleu aux continents verts sur un pied de bois. Devant "
                  "lui, une feuille de texte posée à plat et un stylo noir.")},
         {"id": "oeuvre_telescope_webb", "court": "telescope_webb", "annee": 2022, "reel": True, "mur": "gauche",
          "u": -0.8, "titre": "Le Télescope James Webb", "construire": webb,
-         "cartel": ("Le 12 juillet 2022, le télescope spatial James Webb livre ses premières images en couleur. "
-                    "Construit par les agences spatiales américaine, européenne et canadienne, il voit l'infrarouge "
-                    "avec un miroir de 6,5 m fait de 18 hexagones dorés.\nSource : NASA, ESA, ASC, 12 juillet 2022."),
-         "source": "NASA, ESA et Agence spatiale canadienne, premières images publiées le 12 juillet 2022",
+         "cartel": ("Les premières images du télescope spatial James Webb sont publiées le 12 juillet 2022."
+                    "\nSource : NASA, ESA, ASC, 12 juillet 2022."),
+         "source": "NASA, ESA, ASC, 12 juillet 2022",
          "alt": ("Dans une vitrine murale, une maquette de télescope : un miroir fait de dix-huit hexagones dorés "
                  "assemblés en nid d'abeille, dressé au-dessus de cinq voiles violettes superposées en losange, avec "
                  "un petit miroir rond tenu devant par trois tiges.")},

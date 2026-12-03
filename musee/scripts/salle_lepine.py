@@ -308,29 +308,25 @@ CFG = {
     "reelles": [
         {"id": "oeuvre_telephone_tactile", "court": "telephone_tactile", "annee": 2007, "reel": True, "mur": "gauche",
          "u": -6.8, "titre": "Le Téléphone Tactile", "construire": telephone,
-         "cartel": ("Le 9 janvier 2007 est présenté un téléphone presque sans touches : un grand écran tactile que "
-                    "l'on commande avec plusieurs doigts à la fois. En quelques années, presque tous les téléphones "
-                    "lui ressemblent.\nSource : présentation du 9 janvier 2007."),
-         "source": "Présentation publique du 9 janvier 2007 (Macworld, San Francisco) ; mise en vente le 29 juin 2007",
+         "cartel": ("Le 9 janvier 2007 est présenté un téléphone grand public à écran tactile multipoint."
+                    "\nSource : présentation du 9 janvier 2007."),
+         "source": "présentation du 9 janvier 2007",
          "alt": ("Dans une vitrine murale, un téléphone noir à grand écran, debout sur un petit chevalet de bois. "
                  "L'écran bleu lumineux montre une grille de petites icônes vertes, orange, bleues et rouges, et un "
                  "bouton rond chromé sous l'écran.")},
         {"id": "oeuvre_helicoptere_mars", "court": "helicoptere_mars", "annee": 2021, "reel": True, "mur": "gauche",
          "u": -3.8, "titre": "Le Premier Vol sur Mars", "construire": helicoptere,
-         "cartel": ("Le 19 avril 2021, Ingenuity, un hélicoptère de 1,8 kg arrivé avec le rover Perseverance, "
-                    "décolle du sol de Mars : premier vol motorisé et contrôlé sur une autre planète. Prévu pour cinq "
-                    "vols, il en fera 72.\nSource : NASA, 19 avril 2021."),
-         "source": "NASA Jet Propulsion Laboratory, premier vol d'Ingenuity le 19 avril 2021 ; 72 vols au total, "
-                   "fin de mission annoncée le 25 janvier 2024",
+         "cartel": ("Le 19 avril 2021, pendant la mission Mars 2020, un hélicoptère vole sur Mars : c'est le premier "
+                    "hélicoptère à voler sur une autre planète.\nSource : vol du 19 avril 2021, mission Mars 2020."),
+         "source": "vol du 19 avril 2021, mission Mars 2020",
          "alt": ("Dans une vitrine murale, sur un disque de sable rouge, un petit hélicoptère au corps chromé "
                  "cubique tenu par quatre fines pattes. Au-dessus, deux paires de pales noires croisées et, tout en "
                  "haut du mât, un petit panneau solaire bleu.")},
         {"id": "oeuvre_fusee_rattrapee", "court": "fusee_rattrapee", "annee": 2024, "reel": True, "mur": "gauche",
          "u": -0.8, "titre": "La Fusée Rattrapée", "construire": fusee,
-         "cartel": ("Le 13 octobre 2024, au Texas, le premier étage géant d'une fusée revient vers sa tour de "
-                    "lancement et se fait attraper en plein vol par ses deux bras. Le but : réutiliser les fusées "
-                    "comme des avions.\nSource : vol d'essai n° 5, 13 octobre 2024."),
-         "source": "Cinquième vol d'essai du système Starship (SpaceX), Starbase, Texas, 13 octobre 2024",
+         "cartel": ("Lors d'un vol d'essai, le 13 octobre 2024, un propulseur de fusée est rattrapé au vol par les "
+                    "bras de sa tour.\nSource : vol d'essai du 13 octobre 2024."),
+         "source": "vol d'essai du 13 octobre 2024",
          "alt": ("Dans une vitrine murale, une tour de lancement grise en treillis dont deux bras horizontaux "
                  "enserrent un étage de fusée argenté, debout, à jupe noire et petits ailerons en haut.")},
     ],

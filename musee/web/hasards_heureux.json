@@ -11,8 +11,8 @@
   },
   "unites": "mètres, Y vers le haut (glTF)",
   "repere": "gltf",
-  "triangles": 133909,
-  "taille_octets": 11357700,
+  "triangles": 132375,
+  "taille_octets": 11304760,
   "depart": {
     "noeud": "depart_visiteur",
     "position": [
@@ -37,8 +37,8 @@
       "mention": "Fait réel",
       "fiction": false,
       "reel": true,
-      "source": "P. Bombelli, C. J. Howe, F. Bertocchini, « Polyethylene bio-degradation by caterpillars of the wax moth Galleria mellonella », Current Biology 27, avril 2017",
-      "cartel": "En 2017, Federica Bertocchini, chercheuse et apicultrice, retire de ses ruches des chenilles de fausse teigne et les enferme dans un sac plastique. Peu après, le sac est criblé de trous : les chenilles digèrent le polyéthylène.\nSource : Bombelli et al., Current Biology, 2017.",
+      "source": "Bombelli, Howe, Bertocchini, Current Biology, avril 2017",
+      "cartel": "Une apicultrice-chercheuse retire des chenilles de fausse teigne de ses ruches et les met dans un sac plastique, qui se retrouve troué. Cette découverte annonce le Plastique Mangeable imaginé de 2030.\nSource : Bombelli, Howe, Bertocchini, Current Biology, avril 2017.",
       "texte_alternatif": "Dans une vitrine murale, devant un morceau de cadre de ruche aux alvéoles de cire dorée, un sac plastique translucide est percé de trous sombres. Trois petites chenilles crème à tête brune rampent sur le sac, près des trous.",
       "position": [
         -7.33,
@@ -55,8 +55,8 @@
       "mention": "Fait réel",
       "fiction": false,
       "reel": true,
-      "source": "H. P. Austin et al., « Characterization and engineering of a plastic-degrading aromatic polyesterase », PNAS 115, avril 2018",
-      "cartel": "En 2018, des chercheurs étudient une enzyme qui digère le plastique des bouteilles, trouvée au Japon en 2016. En modifiant sa forme pour la comprendre, ils la rendent par hasard plus efficace.\nSource : Austin et al., PNAS, 2018.",
+      "source": "Austin et al., PNAS, avril 2018",
+      "cartel": "En étudiant une enzyme qui digère le plastique PET, des chercheurs la rendent plus efficace sans le vouloir.\nSource : Austin et al., PNAS, avril 2018.",
       "texte_alternatif": "Dans une vitrine murale, une petite bouteille en plastique transparent à bouchon bleu se dresse sur un pied de bois. Quatre rubans colorés, vert menthe, moutarde, orange et bleu, s'enroulent autour d'elle comme une maquette de protéine qui l'enserre.",
       "position": [
         -7.33,
@@ -535,6 +535,30 @@
       ],
       "intensite": 4.38,
       "watts_cycles": 55.0,
+      "type": "point"
+    },
+    {
+      "nom": "Vitrine_chenille_plastique_L",
+      "couleur": "#fff9f1",
+      "position": [
+        -7.35,
+        2.02,
+        5.6
+      ],
+      "intensite": 2.79,
+      "watts_cycles": 35.0,
+      "type": "point"
+    },
+    {
+      "nom": "Vitrine_enzyme_pet_L",
+      "couleur": "#fff9f1",
+      "position": [
+        -7.35,
+        2.02,
+        2.6
+      ],
+      "intensite": 2.79,
+      "watts_cycles": 35.0,
       "type": "point"
     }
   ],

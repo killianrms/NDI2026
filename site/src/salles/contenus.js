@@ -17,7 +17,7 @@ export const SAVANTS_FOUS = {
   oeuvres: [
     reel('crispr_cas9', 2012, 'Les ciseaux génétiques CRISPR-Cas9',
       'Les ciseaux génétiques CRISPR-Cas9 sont décrits en 2012. Ce travail reçoit le prix Nobel de chimie en 2020.',
-      'Jinek, Charpentier, Doudna et al., Science, juin 2012 ; Nobel de chimie 2020'),
+      'Jinek et al. (dont Charpentier et Doudna), Science, juin 2012 ; Nobel de chimie 2020'),
     reel('image_trou_noir', 2019, 'La première image d’un trou noir (M87*)',
       'La première image d’un trou noir, nommé M87*, est publiée le 10 avril 2019 par l’Event Horizon Telescope.',
       'Event Horizon Telescope, 10 avril 2019'),
@@ -46,7 +46,7 @@ export const CONCOURS_LEPINE = {
       'Le 9 janvier 2007 est présenté un téléphone grand public à écran tactile multipoint.',
       'présentation du 9 janvier 2007'),
     reel('helicoptere_mars', 2021, 'Le premier hélicoptère à voler sur une autre planète',
-      'Le 19 avril 2021, pendant la mission Mars 2020, un hélicoptère vole sur Mars : c’est le premier vol sur une autre planète.',
+      'Le 19 avril 2021, pendant la mission Mars 2020, un hélicoptère vole sur Mars : c’est le premier hélicoptère à voler sur une autre planète.',
       'vol du 19 avril 2021, mission Mars 2020'),
     reel('fusee_rattrapee', 2024, 'Le propulseur de fusée rattrapé au vol',
       'Lors d’un vol d’essai, le 13 octobre 2024, un propulseur de fusée est rattrapé au vol par les bras de sa tour.',

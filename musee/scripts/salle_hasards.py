@@ -74,18 +74,15 @@ DECALAGE_CARTEL = 1.16
 REELLES = [
     {"id": "oeuvre_chenille_plastique", "court": "chenille_plastique", "annee": 2017, "reel": True, "mur": "gauche",
      "u": -5.6, "titre": "Les Chenilles Mangeuses",
-     "cartel": ("En 2017, Federica Bertocchini, chercheuse et apicultrice, retire de ses ruches des chenilles de "
-                "fausse teigne et les enferme dans un sac plastique. Peu après, le sac est criblé de trous : les "
-                "chenilles digèrent le polyéthylène.\nSource : Bombelli et al., Current Biology, 2017."),
-     "source": "P. Bombelli, C. J. Howe, F. Bertocchini, « Polyethylene bio-degradation by caterpillars of the wax "
-               "moth Galleria mellonella », Current Biology 27, avril 2017"},
+     "cartel": ("Une apicultrice-chercheuse retire des chenilles de fausse teigne de ses ruches et les met dans un "
+                "sac plastique, qui se retrouve troué. Cette découverte annonce le Plastique Mangeable imaginé de "
+                "2030.\nSource : Bombelli, Howe, Bertocchini, Current Biology, avril 2017."),
+     "source": "Bombelli, Howe, Bertocchini, Current Biology, avril 2017"},
     {"id": "oeuvre_enzyme_pet", "court": "enzyme_pet", "annee": 2018, "reel": True, "mur": "gauche", "u": -2.6,
      "titre": "L'Enzyme Améliorée",
-     "cartel": ("En 2018, des chercheurs étudient une enzyme qui digère le plastique des bouteilles, trouvée au "
-                "Japon en 2016. En modifiant sa forme pour la comprendre, ils la rendent par hasard plus efficace."
-                "\nSource : Austin et al., PNAS, 2018."),
-     "source": "H. P. Austin et al., « Characterization and engineering of a plastic-degrading aromatic "
-               "polyesterase », PNAS 115, avril 2018"},
+     "cartel": ("En étudiant une enzyme qui digère le plastique PET, des chercheurs la rendent plus efficace sans "
+                "le vouloir.\nSource : Austin et al., PNAS, avril 2018."),
+     "source": "Austin et al., PNAS, avril 2018"},
 ]
 TOUTES = REELLES + OEUVRES      # ordre chronologique
 
