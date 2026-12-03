@@ -20,7 +20,7 @@ const LARGEURS = [640, 1280, 1920];
 const QUALITE = 0.8;
 // Tout changement de ces fichiers modifie les captures.
 const SOURCES_CAPTURE = ['src/trois/formes.js', 'src/trois/salle-remplacement.js', 'src/trois/scene.js',
-  'src/salles/contenus.js', 'src/salles/registre.js', 'outils/capture.js'];
+  'src/salles/contenus.js', 'src/salles/registre.js', 'src/salles/disposition.js', 'outils/capture.js'];
 const force = process.argv.includes('--force');
 
 const lister = (dossier) => readdir(dossier, { withFileTypes: true }).catch(() => []);

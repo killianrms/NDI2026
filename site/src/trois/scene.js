@@ -64,28 +64,13 @@ function empreinte(maille) {
   };
 }
 
-function analyser(racine, donnees, parent) {
-  // Les positions du JSON sont données dans le repère de la salle.
-  const versMonde = (v) => (parent ? parent.localToWorld(v) : v);
-  const versSalle = (v) => (parent ? parent.worldToLocal(v) : v);
+/** Empreintes au sol des maillages `col_*` (rendus invisibles). */
+export function collisionsDe(racine) {
   racine.updateMatrixWorld(true);
   const cols = [];
-  let departObjet = null;
-  const oeuvres = [];
-
   racine.traverse((objet) => {
     if (/^col_/i.test(objet.name)) cols.push(objet);
-    if (objet.name === 'depart_visiteur') departObjet = objet;
-    const oeuvre = donnees.oeuvres.find((o) => o.id === objet.name || (o.noeud && o.noeud === objet.name));
-    if (oeuvre) {
-      objet.userData.oeuvre = oeuvre;
-      oeuvres.push({ objet, oeuvre });
-    }
-    // Le cartel posé près de l'œuvre ouvre la même fiche.
-    const duCartel = donnees.oeuvres.find((o) => o.cartelNoeud && o.cartelNoeud === objet.name);
-    if (duCartel) objet.userData.oeuvre = duCartel;
   });
-
   const obstacles = [];
   const caches = new Set();
   for (const col of cols) {
@@ -97,6 +82,29 @@ function analyser(racine, donnees, parent) {
     });
     col.visible = false;
   }
+  return { obstacles, caches, nombre: cols.length };
+}
+
+function analyser(racine, donnees, parent) {
+  // Les positions du JSON sont données dans le repère de la salle.
+  const versMonde = (v) => (parent ? parent.localToWorld(v) : v);
+  const versSalle = (v) => (parent ? parent.worldToLocal(v) : v);
+  racine.updateMatrixWorld(true);
+  const { obstacles, caches, nombre } = collisionsDe(racine);
+  let departObjet = null;
+  const oeuvres = [];
+
+  racine.traverse((objet) => {
+    if (objet.name === 'depart_visiteur') departObjet = objet;
+    const oeuvre = donnees.oeuvres.find((o) => o.id === objet.name || (o.noeud && o.noeud === objet.name));
+    if (oeuvre) {
+      objet.userData.oeuvre = oeuvre;
+      oeuvres.push({ objet, oeuvre });
+    }
+    // Le cartel posé près de l'œuvre ouvre la même fiche.
+    const duCartel = donnees.oeuvres.find((o) => o.cartelNoeud && o.cartelNoeud === objet.name);
+    if (duCartel) objet.userData.oeuvre = duCartel;
+  });
 
   // Éléments visibles, pour que les murs masquent le clic sur une œuvre.
   const cliquables = [];
@@ -134,7 +142,7 @@ function analyser(racine, donnees, parent) {
     racine,
     oeuvres,
     obstacles,
-    aDesCollisions: cols.length > 0,
+    aDesCollisions: nombre > 0,
     cliquables,
     limites,
     lumieresIncluses,

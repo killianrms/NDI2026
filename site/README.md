@@ -7,7 +7,7 @@ Musée virtuel avec une visite en 3D et une visite accessible sans 3D. Les déco
 ```sh
 npm install
 npm run dev       # copie les salles, prépare les images, démarre le serveur de développement
-npm test          # tests : chrono, chargeur, collisions, portes, enquête, Hubert, visite guidée
+npm test          # tests : chrono, chargeur, collisions, plan du musée, enquête, Hubert, visite guidée
 npm run build     # copie les salles, prépare les images, construit dist/
 npm run preview   # sert dist/
 npm run salles    # copie seule : ../musee/web vers public/salles
@@ -25,8 +25,8 @@ La copie n'échoue pas si les fichiers sont absents : le site affiche alors une 
 | Tourner | souris (cliquer dans la salle), flèches gauche et droite | glisser le doigt, boutons ⟲ ⟳ |
 | Examiner une œuvre | E (centre de l'écran) ou clic | toucher l'œuvre ou « Examiner l'œuvre » |
 | Fermer la fiche | Échap | bouton « Fermer » |
-| Franchir une porte | marcher vers elle, E ou clic | toucher la porte ou « Franchir la porte » |
-| Liste des salles | M, Échap pour fermer | « Changer de salle » |
+| Changer de salle | marcher, par le hall central | marcher |
+| Raccourci : liste des salles | M, Échap pour fermer | « Changer de salle » |
 | Appeler ou réduire Hubert | H (Échap pour réduire) | bouton hibou |
 
 ## Chrono
@@ -85,6 +85,7 @@ Textes alternatifs : un titre `## hasards/it2/ensemble.png` suivi du texte, dans
 scripts/copier-salles.mjs     copie des fichiers de salles
 src/main.js                   navigation (#/, #/3d/<salle>, #/accessible/<salle>, #/enquete/<salle>)
 src/salles/registre.js        registre des salles, parcours
+src/salles/disposition.js     dimensions et positions du musée (données pures)
 src/salles/contenus.js        textes et palettes des salles provisoires
 src/salles/chargeur.js        lecture des fichiers, sans jamais lever d'erreur
 src/salles/donnees.js         normalisation tolérante du JSON
@@ -93,14 +94,14 @@ src/visite-guidee/            plans, mouvements, préférence d’animation
 scripts/preparer-images.mjs   images de la visite guidée (outils/capture.* pour les captures)
 src/enquete/                  détective de données : calcul et journal
 src/mascotte/                 Hubert : conseils, préférences, panneau, dessin
-src/trois/                    visite 3D, collisions, préparation de scène, salle provisoire
+src/trois/                    visite 3D, monde continu (plan-monde.js pur, monde.js), collisions, salle provisoire
 src/ui/                       accueil, visite accessible, fiche, enquête, écran de fin
 tests/                        tests node:test
 ```
 
 ## Les cinq salles
 
-Les cinq salles se visitent en 3D et en visite accessible : Les Savants Fous, Le Concours Lépine du Futur, Les Collectifs, Les Hasards Heureux et La Salle Forte. La 3D s'ouvre sur Les Hasards Heureux (`principale` dans le registre).
+Les cinq salles se visitent en 3D et en visite accessible : Les Savants Fous, Le Concours Lépine du Futur, Les Collectifs, Les Hasards Heureux et La Salle Forte. `#/3d` s'ouvre sur Les Hasards Heureux (`principale` dans le registre), `#/3d/<id>` dans la salle demandée, `#/3d/hall` dans le hall.
 
 Tant qu'une salle n'a pas son fichier GLB, le site affiche une salle provisoire : formes simples (`src/trois/formes.js`), palette et textes (`src/salles/contenus.js`). Chaque texte alternatif décrit la forme affichée : modifier les deux ensemble.
 
@@ -108,16 +109,44 @@ Tant qu'une salle n'a pas son fichier GLB, le site affiche une salle provisoire 
 
 Déposer `<id>.glb` et `<id>.json` dans `../musee/web`, puis `npm run salles` (ou `npm run build`). Noms attendus : `savants_fous`, `concours_lepine`, `collectifs`, `hasards_heureux`, `salle_forte`. La copie accepte aussi les tirets ou le nom complet de la salle (par exemple `les_savants_fous`) et renomme. Aucun code à changer. Si le JSON décrit des œuvres aux identifiants différents, il remplace les provisoires qu'il ne reprend pas.
 
-### Passages entre salles
+## Un seul monde continu
 
-Les salles forment une boucle. On franchit une porte en marchant vers elle, avec E, par un clic ou avec le bouton tactile. La touche M (ou « Changer de salle ») ouvre la liste des salles ; Échap la ferme. Le chrono continue d'une salle à l'autre.
+Un hall pentagonal, les cinq salles autour (la salle principale face au départ). On passe de l'une à l'autre en marchant : aucune porte, aucun rechargement, aucun saut de caméra. L'adresse, le titre, le bandeau, le menu, l'enquête et Hubert suivent le lieu où l'on se trouve ; le chrono continue. La touche M ou un lien `#/3d/<id>` reste un raccourci d'accessibilité qui place au départ de la salle.
 
-Les portes sont ajoutées par le site, y compris aux GLB réels :
+- **Gabarit imposé aux salles** : intérieur 12 x 12 m, une ouverture dans le mur droit (+X) entre z = -5,2 et -3,4 (hauteur 2,7 m), sas en L jusqu'à z = -8 (`plan-monde.js`). Les GLB ne changent pas : à l'affichage, le site retire `Sas_bout`, `Sas_lisere_bout`, `col_sas_bout` et le texte `Suite`, puis branche le sas sur le hall.
+- **Collisions** : `col_*` de chaque GLB, murs du hall générés. Un GLB sans aucun `col_*` reçoit les murs du gabarit.
+- **Chargement progressif** : la salle d'arrivée d'abord, les autres ensuite ; l'entrée d'une salle pas encore chargée est bloquée.
+- **Performance** : l'intérieur d'une salle n'est affiché que si l'on y est ou si on peut le voir par son entrée ; le nombre de lumières est constant (une salle éclairée à la fois, 3 projecteurs dont 2 avec ombres et 6 ponctuelles au plus, plus le hall), ce qui évite de recompiler les shaders.
+- **Rendu** : courbe AgX renforcée en contraste et saturation (`scene.js`), ombres de contact sous les meubles.
 
-1. un nœud `porte_precedente` ou `porte_suivante` du GLB fixe la position (au sol, contre un mur d'axe) ;
-2. sinon, la porte est posée contre le mur trouvé selon le gabarit commun : suivante dans le mur droit (+X) vers z = -4,3 (dans les Hasards Heureux, au fond du sas), précédente sur le mur d'entrée (+Z) vers x = -3.
+## Disposition du musée et hall modélisé
 
-Une salle d'un autre gabarit doit fournir les deux nœuds ou laisser ces emplacements libres.
+Toutes les dimensions et positions sont dans un seul module sans Three.js : [`src/salles/disposition.js`](src/salles/disposition.js). Mètres, repère glTF (Y vers le haut, nord = -Z, soit +Y dans Blender), centre du hall à l'origine, sol à y = 0. Conversion Blender : (x, y, z) Blender = (x, -z, y) glTF.
+
+Hall de secours : pentagone régulier de côté 15,2 m (face des côtés à 10,46 m du centre, sommets à 12,93 m), 4,5 m de haut. Le premier côté est au nord ; chaque salle tourne autour de Y de l'angle indiqué (même signe que la rotation Z dans Blender).
+
+| Salle | Origine de la salle (x ; z) | Rotation (°) | Milieu de l'entrée (x ; z) | Coins du seuil au sol (x ; z) |
+|---|---|---|---|---|
+| hasards-heureux | 1,10 ; -18,46 | 180 | -6,15 ; -10,46 | (-5,20 ; -10,46) (-7,10 ; -10,46) (-7,10 ; -10,76) (-5,20 ; -10,76) |
+| salle-forte | 17,90 ; -4,66 | 108 | 8,05 ; -9,08 | (8,34 ; -8,18) (7,75 ; -9,98) (8,04 ; -10,08) (8,63 ; -8,27) |
+| savants-fous | 9,96 ; 15,58 | 36 | 11,12 ; 4,85 | (10,36 ; 5,41) (11,89 ; 4,29) (12,07 ; 4,53) (10,53 ; 5,65) |
+| concours-lepine | -11,74 ; 14,29 | -36 | -1,17 ; 12,08 | (-1,94 ; 11,52) (-0,40 ; 12,64) (-0,58 ; 12,88) (-2,12 ; 11,76) |
+| collectifs | -17,22 ; -6,75 | -108 | -11,85 ; 2,62 | (-11,56 ; 1,71) (-12,14 ; 3,52) (-12,43 ; 3,43) (-11,84 ; 1,62) |
+
+Chaque entrée fait 1,9 m de large et 2,7 m de haut. Le seuil (0,3 m, vers la salle) appartient au hall : sol, jambages et linteau.
+
+### Fichiers facultatifs `musee/web/hall.glb` et `hall.json`
+
+Copiés par `npm run salles`. Si `hall.glb` est présent et lisible, il remplace le sol, les murs et le plafond du hall de secours ; sinon celui-ci reste. Les salles, leurs positions et les enseignes des entrées ne changent pas.
+
+- Le GLB est exprimé dans le repère du musée ci-dessus (pas de déplacement à l'import).
+- Ne rien construire dans l'emprise des salles, au-delà du seuil de chaque entrée.
+- Prévoir la face des murs d'entrée 2 cm devant la ligne du seuil. Le site pose l'enseigne (2,5 x 0,83 m, centrée à 3,2 m) 4 cm devant cette ligne et l'encadrement lumineux de l'entrée 3 cm devant : laisser cette place libre.
+- `col_*` : collisions, une boîte par obstacle. Elles doivent fermer tout le tour de la place, jambages compris, sinon le visiteur peut sortir du musée. Sans aucun `col_*`, les murs invisibles du pentagone sont conservés.
+- `depart_visiteur` : départ dans le hall (regard vers `depart.cible` du JSON, sinon vers le plan).
+- `plan_hall` (facultatif, objet vide) : position et orientation du pupitre du plan (face lisible vers +Z glTF), par défaut en (0 ; 1). Son emprise de 1,8 x 0,7 m est ajoutée aux collisions.
+- Le dôme et le ciel doivent être dans le GLB (matériaux émissifs) : le fond de la scène est sombre.
+- `hall.json` : mêmes champs qu'une salle, tous facultatifs : `lumieres` (3 ponctuelles ou projecteurs au plus, traités comme ponctuels, et 1 directionnelle pour le soleil de la verrière, sans ombre), `rendu_threejs` (`toneMappingExposure`, `ambiance`), `depart`. Les lumières incluses dans le GLB l'emportent sur celles du JSON.
 
 ## Conventions du GLB
 

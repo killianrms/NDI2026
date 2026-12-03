@@ -5,8 +5,8 @@
   "fichier": "salle_forte.glb",
   "unites": "mètres, Y vers le haut (glTF)",
   "repere": "gltf",
-  "triangles": 113867,
-  "taille_octets": 9198288,
+  "triangles": 114687,
+  "taille_octets": 9193604,
   "depart": {
     "noeud": "depart_visiteur",
     "position": [
@@ -47,7 +47,7 @@
       "mention": "Œuvre imaginée",
       "fiction": true,
       "cartel": "En 2045, une habitante de la première base martienne reçoit le passeport n° 000001. Il ne ferme aucune frontière : ses titulaires restent citoyens de l'Humanité, sur Terre comme sur Mars.",
-      "texte_alternatif": "Sur un socle de granit sombre, une vitrine d'acier et de verre intacte, entourée de faisceaux laser rouges tendus entre quatre poteaux, en croix sur la face avant. À l'intérieur, un grand passeport rouge brique fermé se tient debout sur un pupitre incliné. Sa couverture porte en lettres d'or « Passeport », « Première base martienne », « Citoyenne de l'Humanité » et « N° 000001 », autour d'un disque orange cerclé d'un anneau doré et d'une orbite. Devant à droite, un globe de Mars orangé repose sur un anneau doré.",
+      "texte_alternatif": "Sur un socle de granit sombre, une vitrine d'acier et de verre intacte, entourée de faisceaux laser rouges tendus entre quatre poteaux : deux lignes horizontales devant, une croix sur chaque côté. À l'intérieur, un grand passeport rouge brique fermé se tient debout sur un pupitre incliné. Sa couverture porte en lettres d'or « Passeport », « Première base martienne », « Citoyenne de l'Humanité » et « N° 000001 », autour d'un disque orange cerclé d'un anneau doré et d'une orbite. Devant à droite, un globe de Mars orangé repose sur un anneau doré.",
       "position": [
         2.6,
         0.0,

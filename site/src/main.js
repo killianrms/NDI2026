@@ -10,7 +10,7 @@ import { pageEnquete } from './ui/enquete.js';
 import { creerFiche } from './ui/fiche.js';
 import { pageGuidee } from './ui/guidee.js';
 import { pageFin } from './ui/fin.js';
-import { pageVisite3d } from './ui/visite3d.js';
+import { majVisite3d, pageVisite3d } from './ui/visite3d.js';
 
 const NOM = 'Musée des réussites de l’Humanité';
 const base = import.meta.env.BASE_URL;
@@ -84,9 +84,9 @@ function accueillir(nom, contexte = {}) {
   }
 }
 
-function ouvrirFiche(oeuvre, canvas) {
+function ouvrirFiche(oeuvre, canvas, salle = salleCourante) {
   fiche.ouvrir(oeuvre, canvas);
-  const enquete = salleCourante.enquete;
+  const enquete = salle?.enquete;
   const suspecte =
     Boolean(enquete) &&
     comparer(enquete.fiches).doublons.some(
@@ -118,20 +118,44 @@ function poser(page, titre) {
   window.scrollTo(0, 0);
 }
 
+const salleOuverte = (id) => (trouverSalle(id)?.ouverte ? trouverSalle(id) : null);
+
+/** Lieu demandé par l'adresse : une salle, le hall, ou à défaut la salle principale. */
+const salleDemandee = (id) => (id === 'hall' ? null : salleOuverte(id) ?? salleParDefaut());
+
+const titrer = (titre) => {
+  document.title = titre ? `${titre} · ${NOM}` : NOM;
+};
+
+let vue3d = null;
+
+/** Le visiteur a changé de lieu dans le monde 3D : tout suit, sans rien recharger. */
+function suivre3d(salle) {
+  salleCourante = salle;
+  majVisite3d(vue3d, salle);
+  titrer(`${salle?.nom ?? 'Hall central'} en 3D`);
+  accueillir('3d');
+}
+
 async function ouvrir3d(salle, courante) {
   const vue = pageVisite3d(salle);
-  poser(vue, `${salle.nom} en 3D`);
+  vue3d = vue;
+  poser(vue, `${salle?.nom ?? 'Hall central'} en 3D`);
   accueillir('3d');
   try {
     const { lancerVisite } = await import('./trois/visite.js');
     if (courante !== generation) return;
     const nouvelle = await lancerVisite({
       conteneur: vue,
-      salle,
+      depart: salle?.id ?? 'hall',
       base,
-      surOeuvre: (oeuvre) => ouvrirFiche(oeuvre, vue.querySelector('canvas')),
-      surPorte: (id) => {
-        location.hash = `#/3d/${id}`;
+      surOeuvre: (oeuvre, id) => ouvrirFiche(oeuvre, vue.querySelector('canvas'), trouverSalle(id)),
+      surLieu: (id) => {
+        // L'adresse suit la marche sans déclencher « hashchange ».
+        history.replaceState(null, '', `#/3d/${id}`);
+        suivre3d(salleOuverte(id));
+        const annonce = vue.querySelector('[data-lieu]');
+        annonce.textContent = salleCourante ? `Vous entrez : ${salleCourante.nom}` : 'Vous êtes dans le hall central';
       },
       surEvenement: (nom) => hubert.intervenir(nom, contexteCommun()),
       delaiImmobile: hubert.delaiImmobile,
@@ -149,6 +173,15 @@ async function ouvrir3d(salle, courante) {
 }
 
 async function afficher() {
+  const [, section, id] = location.hash.split('/');
+  // Déjà dans le musée en 3D : le menu ou un lien déplace le visiteur sans recharger.
+  if (section === '3d' && visite && !chrono.estTermine()) {
+    fiche.fermer();
+    const salle = salleDemandee(id);
+    suivre3d(salle);
+    visite.allerA(salle?.id ?? 'hall').catch((erreur) => console.error(erreur));
+    return;
+  }
   const courante = ++generation;
   visite?.arreter();
   visite = null;
@@ -162,9 +195,8 @@ async function afficher() {
     accueillir('fin');
     return;
   }
-  const [, section, id] = location.hash.split('/');
-  const salle = trouverSalle(id)?.ouverte ? trouverSalle(id) : null;
-  salleCourante = salle ?? salleParDefaut();
+  const salle = salleOuverte(id);
+  salleCourante = section === '3d' ? salleDemandee(id) : salle ?? salleParDefaut();
   if (section === 'enquete' && salleCourante.enquete) {
     const decision = () => derniereDecision(lireJournal(salleCourante.id))?.choix;
     const vue = pageEnquete(salleCourante, {
@@ -174,7 +206,7 @@ async function afficher() {
     accueillir('enquete', { rejoue: Boolean(decision()), decision: decision() });
   } else if (section === '3d') {
     document.body.classList.add('en-3d');
-    await ouvrir3d(salle ?? salleParDefaut(), courante);
+    await ouvrir3d(salleCourante, courante);
   } else if (section === 'accessible') {
     if (!salle) {
       poser(pageMenu(chrono), 'Visite accessible');

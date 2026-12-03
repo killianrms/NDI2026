@@ -5,8 +5,8 @@
   "fichier": "savants_fous.glb",
   "unites": "mètres, Y vers le haut (glTF)",
   "repere": "gltf",
-  "triangles": 158970,
-  "taille_octets": 10072592,
+  "triangles": 159046,
+  "taille_octets": 10076240,
   "depart": {
     "noeud": "depart_visiteur",
     "position": [
@@ -31,7 +31,7 @@
       "mention": "Découverte imaginée",
       "fiction": true,
       "cartel": "En 2033, une neurologue et un linguiste glissent derrière l'oreille une puce grosse comme un grain de riz. Elle traduit chaque langue à mesure qu'on l'entend : deux inconnus discutent enfin sans interprète, chacun dans sa langue.",
-      "texte_alternatif": "Sur un socle de noyer sombre, un grand buste blanc lisse aux traits simplifiés, posé sur un piédestal doré, tourne la tête vers la gauche. Derrière son oreille brille une petite puce dorée à cœur turquoise lumineux. Autour de la tête, trois bulles de parole tenues par de fines tiges de laiton : une rouge « Hola », une jaune « Hallo » et, au-dessus, une bleue « Bonjour ».",
+      "texte_alternatif": "Sur un socle de noyer sombre, un grand buste blanc lisse aux traits simplifiés, posé sur un piédestal doré, regarde droit devant. Derrière son oreille gauche brille une petite puce dorée à cœur turquoise lumineux. Autour de la tête, trois bulles de parole tenues par de fines tiges de laiton : une rouge « Hola », une jaune « Hallo » et, au-dessus, une bleue « Bonjour ».",
       "position": [
         -2.8,
         0.0,

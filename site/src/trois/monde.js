@@ -2,13 +2,15 @@
 // visibilité par salle et réserve fixe de lumières.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { chargerDonnees, chargerGlb } from '../salles/chargeur.js';
+import { FICHIERS_HALL } from '../salles/disposition.js';
 import {
-  APOTHEME, COTE, GABARIT, HALL, HAUTEUR_HALL, PLACES, PLAN_HALL,
+  APOTHEME, COTE, DEPART_HALL, GABARIT, HALL, HAUTEUR_HALL, PLACES, PLAN_HALL,
   barriere, foyer, lieuDe, obstaclePlan, obstaclesGabarit, obstaclesHall, salleVisible, versLocal, versMonde,
 } from './plan-monde.js';
 import { panneau } from './salle-remplacement.js';
-import { construireScene, creerLumiere } from './scene.js';
+import { collisionsDe, construireScene, creerLumiere } from './scene.js';
 
 // Retiré des GLB : le bout du sas (la sortie vers le hall) et l'ancien « Salle suivante ».
 const A_RETIRER = /^(col_)?sas_(lisere_)?bout|^suite$/i;
@@ -38,7 +40,7 @@ function dessinerPlan(salles) {
   const c = toile.getContext('2d');
   c.fillStyle = FONCE;
   c.fillRect(0, 0, 1024, 1024);
-  const px = ([x, z]) => [512 + x * 22, 540 + z * 22];
+  const px = ([x, z]) => [512 + x * 18, 560 + z * 18];
   const tracer = (points, remplissage) => {
     c.beginPath();
     points.forEach((p, i) => c[i ? 'lineTo' : 'moveTo'](...px(p)));
@@ -86,9 +88,11 @@ function dessinerPlan(salles) {
   return texture;
 }
 
+/** Hall de secours (`coque`), enseignes des entrées et pupitre du plan. */
 function construireHall(salles) {
   const hall = new THREE.Group();
   hall.name = 'hall';
+  const enseignes = new THREE.Group();
   const mur = new THREE.MeshStandardMaterial({ color: MUR_HALL, roughness: 0.95 });
   const sol = new THREE.MeshStandardMaterial({ color: '#6e5b4b', roughness: 0.55 });
   const plafond = new THREE.MeshStandardMaterial({ color: '#2c2933', roughness: 1 });
@@ -132,24 +136,26 @@ function construireHall(salles) {
     });
     enseigne.position.set(axe, h + 0.5, sortie - 0.04);
     enseigne.rotation.y = Math.PI;
-    cote.add(enseigne);
+    const entree = new THREE.Group();
+    entree.position.copy(cote.position);
+    entree.rotation.copy(cote.rotation);
+    entree.add(enseigne);
+    enseignes.add(entree);
     // Encadrement lumineux de l'entrée.
     const liseré = new THREE.MeshBasicMaterial({ color: salle.palette?.accent ?? ACCENT, toneMapped: false });
-    cote.add(
-      new THREE.Mesh(new THREE.BoxGeometry(0.06, h, 0.04), liseré),
-      new THREE.Mesh(new THREE.BoxGeometry(0.06, h, 0.04), liseré),
-      new THREE.Mesh(new THREE.BoxGeometry(largeur + 0.06, 0.06, 0.04), liseré),
+    const [g, d, haut] = [[0.06, h], [0.06, h], [largeur + 0.06, 0.06]].map(
+      ([l, ht]) => new THREE.Mesh(new THREE.BoxGeometry(l, ht, 0.04), liseré),
     );
-    const [g, d, haut] = cote.children.slice(-3);
     g.position.set(sas.minX, h / 2, sortie - 0.03);
     d.position.set(sas.maxX, h / 2, sortie - 0.03);
     haut.position.set(axe, h, sortie - 0.03);
+    entree.add(g, d, haut);
     hall.add(cote);
   });
 
   // Plan incliné sur son pupitre, face au point de départ.
   const pupitre = new THREE.Group();
-  pupitre.position.set(0, 0, PLAN_HALL.z);
+  pupitre.position.set(PLAN_HALL.x, 0, PLAN_HALL.z);
   const bois = new THREE.MeshStandardMaterial({ color: '#4a3a30', roughness: 0.7 });
   const plan = new THREE.Mesh(
     new THREE.PlaneGeometry(1.5, 1.5),
@@ -158,8 +164,7 @@ function construireHall(salles) {
   plan.position.set(0, 1.2, 0.05);
   plan.rotation.x = -0.75;
   pupitre.add(bloc(0.16, 1.1, 0.16, bois, -0.55, 0.55, -0.15), bloc(0.16, 1.1, 0.16, bois, 0.55, 0.55, -0.15), plan);
-  hall.add(pupitre);
-  return hall;
+  return { coque: hall, enseignes, pupitre };
 }
 
 /** Tache douce sous les meubles : les ombres de contact que le temps réel ne donne pas. */
@@ -231,20 +236,33 @@ export function creerMonde({ renderer, salles, base }) {
   renderer.shadowMap.autoUpdate = false;
 
   const hall = construireHall(salles);
-  scene.add(hall);
-  const maillesHall = [];
-  hall.traverse((o) => {
-    if (o.isMesh) maillesHall.push(o);
-  });
+  scene.add(hall.coque, hall.enseignes, hall.pupitre);
+  const maillesDe = (...objets) => {
+    const mailles = [];
+    for (const objet of objets) {
+      objet.traverse((o) => {
+        if (o.isMesh && o.visible) mailles.push(o);
+      });
+    }
+    return mailles;
+  };
+  let maillesHall = maillesDe(hall.coque, hall.enseignes, hall.pupitre);
+  let ambianceHall = AMBIANCE_HALL;
+  let expositionHall = 1;
+  let departHall = DEPART_HALL;
 
   const hemisphere = new THREE.HemisphereLight(AMBIANCE_HALL.ciel, AMBIANCE_HALL.sol, AMBIANCE_HALL.intensite);
   scene.add(hemisphere);
-  for (let i = 0; i < 3; i++) {
+  const lampesHall = [0, 1, 2].map((i) => {
     const a = (i * 2 * Math.PI) / 3;
     const l = new THREE.PointLight(0xfff0dc, 26, 15);
     l.position.set(Math.sin(a) * 4.5, HAUTEUR_HALL - 0.6, Math.cos(a) * 4.5);
     scene.add(l);
-  }
+    return l;
+  });
+  // Soleil de la verrière, éteint tant que hall.json n'en demande pas.
+  const soleil = new THREE.DirectionalLight(0xffffff, 0);
+  scene.add(soleil, soleil.target);
   const projecteurs = Array.from({ length: PROJECTEURS }, (_, i) => {
     const l = new THREE.SpotLight(0xffffff, 0);
     if (i < 2) {
@@ -268,7 +286,7 @@ export function creerMonde({ renderer, salles, base }) {
   const dalleContact = new THREE.PlaneGeometry(1, 1);
 
   const etats = PLACES.map((place) => ({ place, salle: salles[place.i], promesse: null, charge: null }));
-  const fixes = [...obstaclesHall(), obstaclePlan()];
+  let fixes = [...obstaclesHall(), obstaclePlan()];
   let obstacles = [];
   const recenser = () => {
     obstacles = [...fixes, ...etats.flatMap((e) => e.charge?.obstacles ?? [barriere(e.place)])];
@@ -295,6 +313,76 @@ export function creerMonde({ renderer, salles, base }) {
       tache.position.set((Math.max(...xs) + Math.min(...xs)) / 2, 0.006, (Math.max(...zs) + Math.min(...zs)) / 2);
       groupe.add(tache);
     }
+  }
+
+  /** Remplace le hall de secours par musee/web/hall.glb et hall.json s'ils existent. */
+  async function chargerHall() {
+    const [donnees, glb] = await Promise.all([chargerDonnees(FICHIERS_HALL, { base }), chargerGlb(FICHIERS_HALL, { base })]);
+    if (!glb || libere) return false;
+    let racine;
+    try {
+      racine = (await new GLTFLoader().parseAsync(glb, '')).scene;
+    } catch (erreur) {
+      console.warn('hall.glb illisible : hall de secours conservé.', erreur);
+      return false;
+    }
+    scene.add(racine);
+    const { obstacles: cols, nombre } = collisionsDe(racine);
+
+    const incluses = [];
+    let departObjet = null;
+    let planObjet = null;
+    racine.traverse((o) => {
+      if (o.isLight) incluses.push(o);
+      if (o.name === 'depart_visiteur') departObjet = o;
+      if (o.name === 'plan_hall') planObjet = o;
+      if (o.isMesh) o.receiveShadow = true;
+    });
+    const sources = incluses.length ? incluses : donnees.lumieres.map(creerLumiere).filter(Boolean);
+    const points = sources.filter((l) => l.isPointLight || l.isSpotLight);
+    const directe = sources.find((l) => l.isDirectionalLight);
+    if (points.length || directe) {
+      lampesHall.forEach((lampe, i) => {
+        const s = points[i];
+        lampe.intensity = s ? Math.min(s.intensity, 60) : 0;
+        if (!s) return;
+        s.getWorldPosition(lampe.position);
+        lampe.color.copy(s.color);
+        lampe.distance = s.distance || 25;
+      });
+    }
+    if (directe) {
+      directe.getWorldPosition(soleil.position);
+      directe.target.getWorldPosition(soleil.target.position);
+      soleil.target.updateMatrixWorld();
+      soleil.color.copy(directe.color);
+      soleil.intensity = Math.min(directe.intensity, 3);
+    }
+    for (const l of incluses) l.removeFromParent();
+
+    const plan = { ...PLAN_HALL };
+    if (planObjet) {
+      const p = planObjet.getWorldPosition(new THREE.Vector3());
+      const avant = new THREE.Vector3(0, 0, 1).applyQuaternion(planObjet.getWorldQuaternion(new THREE.Quaternion()));
+      Object.assign(plan, { x: p.x, z: p.z, angle: Math.atan2(avant.x, avant.z) });
+      hall.pupitre.position.set(plan.x, 0, plan.z);
+      hall.pupitre.rotation.y = plan.angle;
+    }
+    const position = departObjet?.getWorldPosition(new THREE.Vector3())
+      ?? (donnees.depart && new THREE.Vector3(...donnees.depart.position));
+    if (position) {
+      const [cx, , cz] = donnees.depart?.cible ?? [0, 0, plan.z];
+      departHall = { x: position.x, z: position.z, lacet: Math.atan2(position.x - cx, position.z - cz), tangage: -0.1 };
+    }
+
+    hall.coque.removeFromParent();
+    // Sans aucun col_*, on garde les murs du hall de secours.
+    fixes = [...(nombre ? cols : obstaclesHall()), obstaclePlan(plan)];
+    recenser();
+    ambianceHall = donnees.rendu.ambiance ?? AMBIANCE_HALL;
+    expositionHall = donnees.rendu.exposition;
+    maillesHall = maillesDe(racine, hall.enseignes, hall.pupitre);
+    return true;
   }
 
   async function preparerSalle(etat) {
@@ -399,11 +487,13 @@ export function creerMonde({ renderer, salles, base }) {
   function suivre(position, dt) {
     lieu = lieuDe(position, lieu);
     voulue = foyer(position, lieu, voulue);
+    // Du fond d'une salle, aucune autre n'est visible : seulement depuis le hall ou son propre sas.
+    const dehors = lieu === HALL || versLocal(PLACES[lieu], position)[0] > 5.5;
     for (const etat of etats) {
       const c = etat.charge;
       if (!c) continue;
       const i = etat.place.i;
-      const visible = i === voulue || (lieu !== i && salleVisible(etat.place, position));
+      const visible = i === voulue || (dehors && lieu !== i && salleVisible(etat.place, position));
       if (visible !== c.visible) {
         c.visible = visible;
         for (const m of c.interieur) m.visible = visible;
@@ -417,18 +507,20 @@ export function creerMonde({ renderer, salles, base }) {
     for (const l of [...projecteurs, ...ponctuelles]) l.intensity = (l.userData.cible ?? 0) * montee;
 
     const c = lieu === HALL ? null : etats[lieu].charge;
-    const ambiance = !c ? AMBIANCE_HALL : (!c.remplacement && c.donnees.rendu.ambiance) || AMBIANCE_PROVISOIRE;
+    const ambiance = !c ? ambianceHall : (!c.remplacement && c.donnees.rendu.ambiance) || AMBIANCE_PROVISOIRE;
     const k = Math.min(1, dt * 4);
     hemisphere.color.lerp(couleur.set(ambiance.ciel), k);
     hemisphere.groundColor.lerp(couleur.set(ambiance.sol), k);
     hemisphere.intensity += (ambiance.intensite - hemisphere.intensity) * k;
-    const exposition = c && !c.remplacement ? c.donnees.rendu.exposition : 1;
+    const exposition = !c ? expositionHall : c.remplacement ? 1 : c.donnees.rendu.exposition;
     renderer.toneMappingExposure += (exposition - renderer.toneMappingExposure) * k;
     return lieu;
   }
 
   return {
     scene,
+    chargerHall,
+    departHall: () => departHall,
     charger,
     suivre,
     /** Repart d'un lieu connu après un saut (départ, menu des salles). */
@@ -444,6 +536,7 @@ export function creerMonde({ renderer, salles, base }) {
       ...etats.flatMap((e) => (e.charge ? e.charge.cliquables.filter((m) => m.visible) : [])),
     ],
     diagnostic() {
+      const hallModele = !hall.coque.parent;
       let lumieres = 0;
       scene.traverseVisible((o) => {
         if (o.isLight) lumieres++;
@@ -451,6 +544,7 @@ export function creerMonde({ renderer, salles, base }) {
       return {
         lumieres,
         eclairee,
+        hallModele,
         chargees: etats.filter((e) => e.charge).map((e) => e.salle.id),
         visibles: etats.filter((e) => e.charge?.visible).map((e) => e.salle.id),
         provisoires: etats.filter((e) => e.charge?.remplacement).map((e) => e.salle.id),
@@ -458,6 +552,7 @@ export function creerMonde({ renderer, salles, base }) {
     },
     liberer() {
       libere = true;
+      if (!hall.coque.parent) scene.add(hall.coque); // à libérer aussi
       scene.traverse((o) => {
         o.geometry?.dispose();
         for (const m of [o.material].flat()) {

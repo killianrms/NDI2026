@@ -28,7 +28,10 @@ Fichiers : `musee/web/<id>.glb` et `<id>.json`, avec `<id>` parmi `hasards_heure
 `savants_fous`, `concours_lepine`, `collectifs`.
 
 Dans le GLB :
-- salle de 12 x 12 m, sol à la hauteur 0, une ouverture avec sas au même emplacement que le pilote ;
+- salle de 12 x 12 m, sol à la hauteur 0, une ouverture dans le mur droit (+X, z de -5,2 à -3,4, hauteur 2,7 m)
+  avec sas en L jusqu'à z = -8, comme le pilote ;
+- les noms `Sas_bout`, `Sas_lisere_bout`, `col_sas_bout` et le texte `Suite` sont retirés par le site pour
+  brancher la salle sur le hall : ne pas les renommer (`site/src/trois/plan-monde.js`) ;
 - `depart_visiteur` : position de départ ;
 - `oeuvre_*` : groupe cliquable, **même nom** que l'`id` de l'œuvre dans le JSON et dans `site/src/salles/registre.js` ;
 - `col_*` : une boîte de collision par obstacle ; passages d'au moins 1,5 m ;
@@ -41,6 +44,13 @@ Règles :
 - Ne renomme jamais un nœud, un identifiant ou un fichier sans modifier les deux côtés dans le même commit.
 - Ne retouche pas un `.glb` ou un `.blend` à la main : modifie le script, puis régénère.
 - Une salle validée ne se reconstruit pas sans raison (`musee/ETAT-5-SALLES.md`).
+
+## Musée continu et hall
+
+Les salles sont placées autour d'un hall central, sans porte. Toutes les positions sont dans
+`site/src/salles/disposition.js` (un seul endroit à modifier, à garder en accord avec le hall Blender).
+Fichiers facultatifs `musee/web/hall.glb` et `hall.json` : ils remplacent le hall de secours
+(détail dans `site/README.md`).
 
 ## Commandes
 

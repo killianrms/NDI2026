@@ -1,6 +1,6 @@
 # Tasks: Musée virtuel
 
-État au 2026-12-03 à 21 h 15. Inscrire son nom devant une tâche avant de la commencer.
+État au 2026-12-03 à 21 h 30. Inscrire son nom devant une tâche avant de la commencer.
 
 ## Phase 1 : socle (fait)
 
@@ -10,7 +10,7 @@
 
 ## Phase 3 : US1 visite 3D continue
 
-- [ ] T004 [US1] (agent de Clément) Hall central et marche continue sans portes dans `site/src/trois/` ; mettre à jour `site/README.md`
+- [ ] T004 [US1] (agent de Clément, en cours) Hall central et marche continue dans `site/src/trois/` : en place, 38 tests et build réussis à 21 h 27, rapport final attendu
 
 ## Phase 4 : US2 visite accessible
 
@@ -20,12 +20,21 @@
 ## Phase 5 : US3 salles Blender
 
 - [x] T007 [US3] Les Hasards Heureux, validée, dans `musee/scripts/salle_hasards.py`
-- [ ] T008 [P] [US3] (agent de Clément) La Salle Forte dans `musee/scripts/salle_forte.py`
-- [ ] T009 [P] [US3] (agent de Clément) Les Savants Fous dans `musee/scripts/salle_savants.py`
-- [ ] T010 [US3] Vérifier T008 et T009 selon `musee/GRILLE.md`
+- [x] T008 [P] [US3] La Salle Forte dans `musee/scripts/salle_forte.py` : livrée (itération 1)
+- [x] T009 [P] [US3] Les Savants Fous dans `musee/scripts/salle_savants.py` : livrée (itération 1)
+- [ ] T010 [US3] (agent de Clément, en cours) Vérifier les Savants Fous puis La Salle Forte selon `musee/GRILLE.md`
 - [ ] T011 [P] [US3] Le Concours Lépine dans `musee/scripts/salle_lepine.py`
 - [ ] T012 [P] [US3] Les Collectifs dans `musee/scripts/salle_collectifs.py`
-- [ ] T013 [US3] Carte Blender complète dans `musee/carte/musee.blend`
+- [ ] T013 [US3] (agent de Clément) Hall à dôme de verre style grande gare et carte complète dans `musee/scripts/hall.py`, `carte.py`, `musee/carte/musee.blend` ; détails réalistes dans une seconde passe
+
+## Reprise sans les agents de Clément
+
+Si un lot « en cours » n'avance plus (limite d'usage), il est libre après accord avec Clément :
+- salle : relire son script, la régénérer, puis la faire vérifier (`musee/GRILLE.md`) ;
+- site : `cd site; npm test; npm run build`, puis parcourir `#/3d/hall` et les 5 salles ;
+- carte et hall : respecter `site/src/salles/disposition.js`.
+
+Les lots T011, T012, T017, T018, T019 et T006 sont libres et indépendants.
 
 ## Phase 6 : US4 Hubert et détective (CESI, BGH)
 

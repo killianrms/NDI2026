@@ -1,0 +1,651 @@
+{
+  "salle": "Les Savants Fous",
+  "theme": "Découvertes scientifiques (toutes imaginées)",
+  "mention_fiction": "Toutes les découvertes de cette salle sont imaginées.",
+  "fichier": "savants_fous.glb",
+  "unites": "mètres, Y vers le haut (glTF)",
+  "repere": "gltf",
+  "triangles": 159046,
+  "taille_octets": 10076240,
+  "depart": {
+    "noeud": "depart_visiteur",
+    "position": [
+      0.0,
+      0.0,
+      4.6
+    ],
+    "cible": [
+      0.0,
+      1.4,
+      -1.0
+    ],
+    "hauteur_yeux": 1.6,
+    "regard": "vers -Z (fond de la salle : tableau noir et oeuvres)"
+  },
+  "oeuvres": [
+    {
+      "id": "oeuvre_implant_polyglotte",
+      "noeud": "oeuvre_implant_polyglotte",
+      "annee": 2033,
+      "titre": "L'Implant Polyglotte",
+      "mention": "Découverte imaginée",
+      "fiction": true,
+      "cartel": "En 2033, une neurologue et un linguiste glissent derrière l'oreille une puce grosse comme un grain de riz. Elle traduit chaque langue à mesure qu'on l'entend : deux inconnus discutent enfin sans interprète, chacun dans sa langue.",
+      "texte_alternatif": "Sur un socle de noyer sombre, un grand buste blanc lisse aux traits simplifiés, posé sur un piédestal doré, regarde droit devant. Derrière son oreille gauche brille une petite puce dorée à cœur turquoise lumineux. Autour de la tête, trois bulles de parole tenues par de fines tiges de laiton : une rouge « Hola », une jaune « Hallo » et, au-dessus, une bleue « Bonjour ».",
+      "position": [
+        -2.8,
+        0.0,
+        0.9
+      ],
+      "cartel_noeud": "cartel_implant_polyglotte"
+    },
+    {
+      "id": "oeuvre_photosynthese_artificielle",
+      "noeud": "oeuvre_photosynthese_artificielle",
+      "annee": 2035,
+      "titre": "La Photosynthèse Artificielle",
+      "mention": "Découverte imaginée",
+      "fiction": true,
+      "cartel": "En 2035, des chimistes fabriquent une feuille qui imite les plantes. Elle capte la lumière et le gaz carbonique de l'air, rejette de l'oxygène et produit assez d'énergie pour alimenter une maison.",
+      "texte_alternatif": "Sur un socle de noyer sombre, une grande fiole de verre en forme de cône, à moitié pleine d'eau où montent des bulles. De son col sort une tige qui porte une immense feuille verte, haute comme un enfant, quadrillée de petites cellules et parcourue de nervures argentées. Une lampe de laiton recourbée tient au-dessus un globe jaune lumineux, comme un soleil. Au pied, un câble noir relie la fiole à une petite maison blanche au toit rouge dont les fenêtres sont allumées.",
+      "position": [
+        -2.8,
+        0.0,
+        -3.0
+      ],
+      "cartel_noeud": "cartel_photosynthese_artificielle"
+    },
+    {
+      "id": "oeuvre_vaccin_universel",
+      "noeud": "oeuvre_vaccin_universel",
+      "annee": 2037,
+      "titre": "Le Vaccin Universel",
+      "mention": "Découverte imaginée",
+      "fiction": true,
+      "cartel": "En 2037, des immunologistes mettent au point une seule injection qui apprend au corps à reconnaître des familles entières de virus, même ceux qui n'existent pas encore. Ses inventeurs l'offrent à tous les pays.",
+      "texte_alternatif": "Sur un socle de noyer sombre, une seringue géante, longue comme un banc, couchée sur deux berceaux de bois et légèrement relevée vers l'arrière gauche. Son corps transparent gradué, marqué « UNIVERSEL », est rempli d'un liquide bleu lumineux ; une goutte perle au bout de la fine aiguille d'acier. Devant, trois maquettes de virus de familles différentes : une boule rouge hérissée de pointes, une capside verte à facettes avec des fibres, et un virus violet debout sur six pattes.",
+      "position": [
+        2.8,
+        0.0,
+        -3.0
+      ],
+      "cartel_noeud": "cartel_vaccin_universel"
+    },
+    {
+      "id": "oeuvre_implant_memoire",
+      "noeud": "oeuvre_implant_memoire",
+      "annee": 2041,
+      "titre": "L'Implant de Mémoire",
+      "mention": "Découverte imaginée",
+      "fiction": true,
+      "cartel": "En 2041, un implant aide les personnes qui perdent leurs souvenirs à les retrouver. Il ne lit et n'enregistre rien à leur insu : chacun reste seul maître de ce qu'il garde et de ce qu'il oublie.",
+      "texte_alternatif": "Sur un socle de noyer sombre, une puce électronique géante, carrée et noire, posée sur des pattes dorées, avec une fenêtre turquoise lumineuse au centre. Au-dessus, un cerveau rose aux plis bien visibles, vu de profil, repose sur trois bras de laiton ; des fibres de lumière turquoise montent de la puce jusqu'à sa base. Devant, à gauche, trois photos souvenirs sont glissées dans un porte-cartes : une plage, une maison et un arbre.",
+      "position": [
+        2.8,
+        0.0,
+        0.9
+      ],
+      "cartel_noeud": "cartel_implant_memoire"
+    }
+  ],
+  "lumieres": [
+    {
+      "nom": "Oeuvres_gauche",
+      "type": "spot",
+      "couleur": "#fff6ec",
+      "position": [
+        -0.924,
+        3.8,
+        2.5
+      ],
+      "cible": [
+        -2.8,
+        0.9,
+        -0.7
+      ],
+      "angle": 1.25,
+      "penombre": 0.5,
+      "intensite": 75.0,
+      "ombre": true,
+      "remplace": [
+        "L_Cle_implant_polyglotte",
+        "L_Cle_photosynthese_artificielle"
+      ]
+    },
+    {
+      "nom": "Oeuvres_droite",
+      "type": "spot",
+      "couleur": "#fff6ec",
+      "position": [
+        0.924,
+        3.8,
+        2.5
+      ],
+      "cible": [
+        2.8,
+        0.9,
+        -0.7
+      ],
+      "angle": 1.25,
+      "penombre": 0.5,
+      "intensite": 75.0,
+      "ombre": true,
+      "remplace": [
+        "L_Cle_vaccin_universel",
+        "L_Cle_implant_memoire"
+      ]
+    },
+    {
+      "nom": "Verriere_avant",
+      "type": "point",
+      "couleur": "#f8fbff",
+      "position": [
+        0,
+        3.7,
+        2.4
+      ],
+      "intensite": 22.0,
+      "ombre": false,
+      "remplace": [
+        "L_Verriere_0",
+        "L_Verriere_1"
+      ]
+    },
+    {
+      "nom": "Verriere_arriere",
+      "type": "point",
+      "couleur": "#f8fbff",
+      "position": [
+        0,
+        3.7,
+        -2.4
+      ],
+      "intensite": 22.0,
+      "ombre": false,
+      "remplace": [
+        "L_Verriere_2",
+        "L_Verriere_3"
+      ]
+    },
+    {
+      "nom": "Tableau_et_bibliotheques",
+      "type": "spot",
+      "couleur": "#ffe6c9",
+      "position": [
+        0,
+        3.8,
+        -3.0
+      ],
+      "cible": [
+        0,
+        1.9,
+        -6.0
+      ],
+      "angle": 2.4,
+      "penombre": 0.8,
+      "intensite": 60.0,
+      "ombre": false,
+      "remplace": [
+        "L_Tableau_g",
+        "L_Tableau_d",
+        "L_Biblio_g",
+        "L_Biblio_d"
+      ]
+    },
+    {
+      "nom": "Soleil_de_la_feuille",
+      "type": "point",
+      "couleur": "#ffd08a",
+      "position": [
+        -2.38,
+        2.3,
+        -2.42
+      ],
+      "intensite": 3.5,
+      "ombre": false,
+      "remplace": [
+        "L_Soleil"
+      ]
+    }
+  ],
+  "lumieres_cycles_reference": [
+    {
+      "nom": "L_Biblio_d",
+      "couleur": "#ffe6ca",
+      "position": [
+        3.94,
+        3.8,
+        -3.8
+      ],
+      "intensite": 15.92,
+      "watts_cycles": 200.0,
+      "type": "spot",
+      "cible": [
+        4.771,
+        1.636,
+        -5.704
+      ],
+      "angle": 0.873,
+      "penombre": 0.85,
+      "ombre": false
+    },
+    {
+      "nom": "L_Biblio_g",
+      "couleur": "#ffe6ca",
+      "position": [
+        -3.94,
+        3.8,
+        -3.8
+      ],
+      "intensite": 15.92,
+      "watts_cycles": 200.0,
+      "type": "spot",
+      "cible": [
+        -4.771,
+        1.636,
+        -5.704
+      ],
+      "angle": 0.873,
+      "penombre": 0.85,
+      "ombre": false
+    },
+    {
+      "nom": "L_Cartel_1",
+      "couleur": "#fff7ec",
+      "position": [
+        -3.94,
+        3.8,
+        3.45
+      ],
+      "intensite": 11.94,
+      "watts_cycles": 150.0,
+      "type": "spot",
+      "cible": [
+        -3.014,
+        1.183,
+        2.312
+      ],
+      "angle": 0.454,
+      "penombre": 0.7,
+      "ombre": false
+    },
+    {
+      "nom": "L_Cartel_2",
+      "couleur": "#fff7ec",
+      "position": [
+        -3.94,
+        3.8,
+        -0.45
+      ],
+      "intensite": 11.94,
+      "watts_cycles": 150.0,
+      "type": "spot",
+      "cible": [
+        -3.014,
+        1.183,
+        -1.588
+      ],
+      "angle": 0.454,
+      "penombre": 0.7,
+      "ombre": false
+    },
+    {
+      "nom": "L_Cartel_3",
+      "couleur": "#fff7ec",
+      "position": [
+        3.94,
+        3.8,
+        -0.45
+      ],
+      "intensite": 11.94,
+      "watts_cycles": 150.0,
+      "type": "spot",
+      "cible": [
+        3.014,
+        1.183,
+        -1.588
+      ],
+      "angle": 0.454,
+      "penombre": 0.7,
+      "ombre": false
+    },
+    {
+      "nom": "L_Cartel_4",
+      "couleur": "#fff7ec",
+      "position": [
+        3.94,
+        3.8,
+        3.45
+      ],
+      "intensite": 11.94,
+      "watts_cycles": 150.0,
+      "type": "spot",
+      "cible": [
+        3.014,
+        1.183,
+        2.312
+      ],
+      "angle": 0.454,
+      "penombre": 0.7,
+      "ombre": false
+    },
+    {
+      "nom": "L_Cle_implant_memoire",
+      "couleur": "#fff7ec",
+      "position": [
+        1.54,
+        3.8,
+        2.6
+      ],
+      "intensite": 28.65,
+      "watts_cycles": 360.0,
+      "type": "spot",
+      "cible": [
+        2.624,
+        1.443,
+        1.094
+      ],
+      "angle": 0.524,
+      "penombre": 0.55,
+      "ombre": false
+    },
+    {
+      "nom": "L_Cle_implant_polyglotte",
+      "couleur": "#fff7ec",
+      "position": [
+        -1.54,
+        3.8,
+        2.6
+      ],
+      "intensite": 30.24,
+      "watts_cycles": 380.0,
+      "type": "spot",
+      "cible": [
+        -2.646,
+        1.473,
+        1.063
+      ],
+      "angle": 0.524,
+      "penombre": 0.55,
+      "ombre": false
+    },
+    {
+      "nom": "L_Cle_photosynthese_artificielle",
+      "couleur": "#fff7ec",
+      "position": [
+        -1.54,
+        3.8,
+        -1.1
+      ],
+      "intensite": 36.61,
+      "watts_cycles": 460.0,
+      "type": "spot",
+      "cible": [
+        -2.773,
+        1.794,
+        -2.959
+      ],
+      "angle": 0.663,
+      "penombre": 0.55,
+      "ombre": false
+    },
+    {
+      "nom": "L_Cle_vaccin_universel",
+      "couleur": "#fff7ec",
+      "position": [
+        1.54,
+        3.8,
+        -1.2
+      ],
+      "intensite": 28.65,
+      "watts_cycles": 360.0,
+      "type": "spot",
+      "cible": [
+        2.604,
+        1.443,
+        -2.721
+      ],
+      "angle": 0.559,
+      "penombre": 0.55,
+      "ombre": false
+    },
+    {
+      "nom": "L_Contre_implant_memoire",
+      "couleur": "#ffe6ca",
+      "position": [
+        3.94,
+        3.8,
+        -1.1
+      ],
+      "intensite": 15.92,
+      "watts_cycles": 200.0,
+      "type": "spot",
+      "cible": [
+        2.984,
+        1.503,
+        0.577
+      ],
+      "angle": 0.628,
+      "penombre": 0.7,
+      "ombre": false
+    },
+    {
+      "nom": "L_Contre_implant_polyglotte",
+      "couleur": "#ffe6ca",
+      "position": [
+        -3.94,
+        3.8,
+        -1.1
+      ],
+      "intensite": 15.92,
+      "watts_cycles": 200.0,
+      "type": "spot",
+      "cible": [
+        -2.984,
+        1.503,
+        0.577
+      ],
+      "angle": 0.628,
+      "penombre": 0.7,
+      "ombre": false
+    },
+    {
+      "nom": "L_Contre_photosynthese_artificielle",
+      "couleur": "#ffe6ca",
+      "position": [
+        -3.94,
+        3.8,
+        -5.0
+      ],
+      "intensite": 15.92,
+      "watts_cycles": 200.0,
+      "type": "spot",
+      "cible": [
+        -2.984,
+        1.503,
+        -3.323
+      ],
+      "angle": 0.628,
+      "penombre": 0.7,
+      "ombre": false
+    },
+    {
+      "nom": "L_Contre_vaccin_universel",
+      "couleur": "#ffe6ca",
+      "position": [
+        3.94,
+        3.8,
+        -5.0
+      ],
+      "intensite": 15.92,
+      "watts_cycles": 200.0,
+      "type": "spot",
+      "cible": [
+        2.984,
+        1.503,
+        -3.323
+      ],
+      "angle": 0.628,
+      "penombre": 0.7,
+      "ombre": false
+    },
+    {
+      "nom": "L_Et_si",
+      "couleur": "#ffe6ca",
+      "position": [
+        3.94,
+        3.8,
+        -0.7
+      ],
+      "intensite": 11.94,
+      "watts_cycles": 150.0,
+      "type": "spot",
+      "cible": [
+        6.421,
+        2.114,
+        -0.7
+      ],
+      "angle": 0.873,
+      "penombre": 0.9,
+      "ombre": false
+    },
+    {
+      "nom": "L_Panneau_reel",
+      "couleur": "#fff7ec",
+      "position": [
+        -3.94,
+        3.8,
+        -0.7
+      ],
+      "intensite": 20.69,
+      "watts_cycles": 260.0,
+      "type": "spot",
+      "cible": [
+        -6.254,
+        1.891,
+        -0.7
+      ],
+      "angle": 1.117,
+      "penombre": 0.9,
+      "ombre": false
+    },
+    {
+      "nom": "L_Soleil",
+      "couleur": "#ffe6b1",
+      "position": [
+        -2.38,
+        2.3,
+        -2.42
+      ],
+      "intensite": 3.58,
+      "watts_cycles": 45.0,
+      "type": "point"
+    },
+    {
+      "nom": "L_Tableau_d",
+      "couleur": "#ffe6ca",
+      "position": [
+        1.54,
+        3.8,
+        -3.8
+      ],
+      "intensite": 20.69,
+      "watts_cycles": 260.0,
+      "type": "spot",
+      "cible": [
+        1.265,
+        2.196,
+        -6.32
+      ],
+      "angle": 1.187,
+      "penombre": 0.9,
+      "ombre": false
+    },
+    {
+      "nom": "L_Tableau_g",
+      "couleur": "#ffe6ca",
+      "position": [
+        -1.54,
+        3.8,
+        -3.8
+      ],
+      "intensite": 20.69,
+      "watts_cycles": 260.0,
+      "type": "spot",
+      "cible": [
+        -1.265,
+        2.196,
+        -6.32
+      ],
+      "angle": 1.187,
+      "penombre": 0.9,
+      "ombre": false
+    },
+    {
+      "nom": "L_Verriere_0",
+      "couleur": "#f9fbff",
+      "position": [
+        0.0,
+        4.14,
+        3.6
+      ],
+      "intensite": 13.53,
+      "watts_cycles": 170.0,
+      "type": "point"
+    },
+    {
+      "nom": "L_Verriere_1",
+      "couleur": "#f9fbff",
+      "position": [
+        0.0,
+        4.14,
+        1.2
+      ],
+      "intensite": 13.53,
+      "watts_cycles": 170.0,
+      "type": "point"
+    },
+    {
+      "nom": "L_Verriere_2",
+      "couleur": "#f9fbff",
+      "position": [
+        0.0,
+        4.14,
+        -1.2
+      ],
+      "intensite": 13.53,
+      "watts_cycles": 170.0,
+      "type": "point"
+    },
+    {
+      "nom": "L_Verriere_3",
+      "couleur": "#f9fbff",
+      "position": [
+        0.0,
+        4.14,
+        -3.6
+      ],
+      "intensite": 13.53,
+      "watts_cycles": 170.0,
+      "type": "point"
+    }
+  ],
+  "collisions": {
+    "prefixe": "col_",
+    "note": "boîtes simples, à masquer à l'affichage (extras.collision = 1)"
+  },
+  "rendu_threejs": {
+    "conseil": "6 lumières temps réel au maximum (liste 'lumieres'), dont 2 avec ombres (une par rangée d'oeuvres). Le .glb ne contient aucune lumière. Verrière, globe-soleil, fenêtres de la maison, fibres et liserés restent visibles par leurs matériaux émissifs. Verre, eau et bulles utilisent la transparence mélangée (alphaMode BLEND), pas la transmission. 'lumieres_cycles_reference' (non lue par le site) liste les lumières du rendu Cycles.",
+    "renderer": {
+      "toneMapping": "AgXToneMapping",
+      "toneMappingExposure": 1.0,
+      "outputColorSpace": "SRGBColorSpace"
+    },
+    "ambiance": {
+      "type": "HemisphereLight",
+      "ciel": "#e8f2f0",
+      "sol": "#5a4632",
+      "intensite": 0.45
+    }
+  }
+}

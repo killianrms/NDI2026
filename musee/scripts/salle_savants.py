@@ -1167,7 +1167,7 @@ ETAPES = [etape_materiaux, etape_architecture, etape_tableau, etape_panneau_reel
 ALT = {
     "oeuvre_implant_polyglotte": (
         "Sur un socle de noyer sombre, un grand buste blanc lisse aux traits simplifiés, posé sur un piédestal "
-        "doré, tourne la tête vers la gauche. Derrière son oreille brille une petite puce dorée à cœur turquoise "
+        "doré, regarde droit devant. Derrière son oreille gauche brille une petite puce dorée à cœur turquoise "
         "lumineux. Autour de la tête, trois bulles de parole tenues par de fines tiges de laiton : une rouge "
         "« Hola », une jaune « Hallo » et, au-dessus, une bleue « Bonjour »."),
     "oeuvre_photosynthese_artificielle": (

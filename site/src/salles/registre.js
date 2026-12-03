@@ -135,7 +135,7 @@ export function salleParDefaut() {
   return ouvertes().find((salle) => salle.principale) ?? ouvertes()[0] ?? null;
 }
 
-/** Salles reliées par les portes : le parcours forme une boucle. */
+/** Salles précédente et suivante du parcours (visite guidée), qui forme une boucle. */
 export function voisines(id) {
   const liste = ouvertes();
   const i = liste.findIndex((salle) => salle.id === id);

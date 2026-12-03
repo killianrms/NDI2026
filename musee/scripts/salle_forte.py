@@ -159,7 +159,7 @@ def etape_materiaux():
                                rug=(0.72, 0.96), normale=0.4, taille=512)
     o["verre"] = W.mat_web("Verre_vitrine", (0.04, 0.05, 0.06), 0.02, alpha=0.12)
     o["eclat"] = W.mat_web("Eclat_verre", (0.82, 0.90, 0.94), 0.05, alpha=0.40, double=True)
-    o["fissure"] = W.mat_web("Fissure", (0.90, 0.94, 0.96), 0.3, alpha=0.75, double=True)
+    o["fissure"] = W.mat_web("Fissure", (0.92, 0.95, 0.97), 0.3, alpha=0.9, double=True)
     o["laser"] = W.mat_web("Laser_rouge", (1.0, 0.05, 0.03), 0.5, emission=(1.0, 0.04, 0.02), force=14.0)
     o["lentille_on"] = W.mat_web("Lentille_allumee", (1.0, 0.1, 0.05), 0.2, emission=(1.0, 0.08, 0.04), force=6.0)
     o["lentille_off"] = W.mat_web("Lentille_eteinte", (0.06, 0.02, 0.02), 0.15)
@@ -170,7 +170,7 @@ def etape_materiaux():
                             rug=(0.42, 0.78), normale=0.5, taille=512)
     o["pages"] = W.mat_asset("Pages_creme", "plastered_wall_04", 0.3, couleur=lin((236, 226, 200)), contraste=0.15,
                              rug=(0.6, 0.85), normale=0.2, taille=512)
-    o["mars"] = W.mat_asset("Mars", "dark_rock", 0.45, couleur=lin((196, 92, 50)), contraste=1.1, rug=(0.6, 0.92),
+    o["mars"] = W.mat_asset("Mars", "dark_rock", 0.45, couleur=lin((196, 92, 50)), contraste=0.6, rug=(0.6, 0.92),
                             normale=1.2, taille=512)
     o["ecran_rouge"] = W.mat_web("Ecran_alerte", (0.06, 0.01, 0.01), 0.2, emission=(0.35, 0.02, 0.02), force=0.6)
     o["ecran_vert"] = W.mat_web("Ecran_vert", (0.1, 0.5, 0.2), 0.2, emission=(0.2, 1.0, 0.35), force=2.0)
@@ -237,8 +237,8 @@ def etape_porte_coffre():
                        o["acier_sombre"], 20, (0.54 * c, YF - 0.42, CZ_PORTE + 0.54 * s), rot, ferme=False))
     for i in range(18):
         a = 2 * math.pi * (i + 0.5) / 18
-        g.append(K.cylindre(f"Coffre_rivet{i}", (1.04 * math.cos(a), YF - 0.204, CZ_PORTE + 1.04 * math.sin(a)),
-                            (1.04 * math.cos(a), YF - 0.235, CZ_PORTE + 1.04 * math.sin(a)), 0.03, o["acier_sombre"],
+        g.append(K.cylindre(f"Coffre_rivet{i}", (1.04 * math.cos(a), YF - 0.186, CZ_PORTE + 1.04 * math.sin(a)),
+                            (1.04 * math.cos(a), YF - 0.222, CZ_PORTE + 1.04 * math.sin(a)), 0.03, o["acier_sombre"],
                             n=16, col="Oeuvres", biseau=0.006))
     for i, dz in enumerate((-0.62, 0.62)):
         g.append(K.cylindre(f"Coffre_gond{i}", (1.30, YF - 0.20, CZ_PORTE + dz - 0.2),
@@ -281,8 +281,9 @@ def etape_porte_coffre():
         g.append(K.cylindre(f"Camera_surv{s}_bras", (x, YF - 0.02, 3.45), (x, YF - 0.25, 3.45), 0.02, m["metal"],
                             n=12, col="Oeuvres"))
         cible = Vector((0, 0, 1.2))
-        p = Vector((x, YF - 0.38, 3.40))
-        d = (cible - p).normalized()
+        bout = Vector((x, YF - 0.25, 3.45))
+        d = (cible - bout).normalized()
+        p = bout + d * 0.14
         q = d.to_track_quat("Y", "Z")
         corps = K.boite(f"Camera_surv{s}_corps", (0.13, 0.30, 0.12), (0, 0, 0), o["noir"], 0.012, col="Oeuvres")
         corps.matrix_world = Matrix.Translation(p) @ q.to_matrix().to_4x4()
@@ -404,22 +405,25 @@ def _vitre_brisee(nom, x, w, h, y, zc):
     ob.location = (x, y, zc)
     ob.visible_shadow = False
     out = [ob]
+    # arete du trou soulignee (verre casse vu de face) ; 1,5 mm devant la vitre
+    out.append(K.tube(nom + "_bord_trou", [(x + u, y - 0.0058, zc + v) for u, v in trou], 0.0016, o["fissure"],
+                      col="Oeuvres", cyclique=True))
     for k, (u, v) in enumerate(trou):
         if k % 2:
             continue
         a = math.atan2(v - v0, u - u0)
         p = Vector((u, v))
         pts = [p]
-        for j in range(rnd.randint(2, 4)):
+        for j in range(rnd.randint(3, 5)):
             a += rnd.uniform(-0.35, 0.35)
-            q = pts[-1] + Vector((math.cos(a), math.sin(a))) * rnd.uniform(0.04, 0.09)
+            q = pts[-1] + Vector((math.cos(a), math.sin(a))) * rnd.uniform(0.05, 0.11)
             if abs(q.x) > w / 2 - 0.02 or abs(q.y) > h / 2 - 0.02:
                 break
             pts.append(q)
         if len(pts) < 2:
             continue
         p3 = [(x + q.x, y - 0.0058, zc + q.y) for q in pts]
-        out.append(W.tube_variable(f"{nom}_fissure{k}", p3, [0.0012] + [0.0009] * (len(p3) - 2) + [0.0002],
+        out.append(W.tube_variable(f"{nom}_fissure{k}", p3, [0.0016] + [0.0012] * (len(p3) - 2) + [0.0003],
                                    o["fissure"], resolution=0, res_u=2))
     return out
 
@@ -562,34 +566,35 @@ def etape_lien():
         bm.faces.new((b0[i], b0[(i + 1) % 3], b1[(i + 1) % 3], b1[i]))
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     me = W.maillage_partage("Eclat_verre", bm, o["eclat"])
-    poses = []
-    zones = [((cx - 0.55, cx + 0.55), (YO - 0.46, YO - 0.36), ZB, 14),          # devant le coussin
-             ((cx - 0.70, cx + 0.70), (YO - 0.72, YO - 0.56), ZS, 12)]          # rebord du socle
+    marques = ((X1 - 0.62, YO - 0.64, 0.15), (X1 + 0.10, YO - 0.64, -0.1), (X1 + 0.62, YO - 0.64, 0.2))
+    poses = [(mx, my, 0.075) for mx, my, _ in marques]
+    # (x, y min, y max des centres avant marge, z) : devant le coussin, puis rebord du socle
+    zones = [((cx - 0.55, cx + 0.55), (YO - 0.48, cy - 0.27), ZB, 12),
+             ((cx - 0.75, cx + 0.75), (YO - 0.75 + 0.02, YO - 0.50), ZS, 14)]
     k = 0
     for (xa, xb), (ya, yb), z, nb in zones:
         n = essais = 0
-        while n < nb and essais < 800:
+        while n < nb and essais < 1500:
             essais += 1
-            s = rnd.uniform(0.03, 0.07)
-            px, py_ = rnd.uniform(xa, xb), rnd.uniform(ya, yb)
-            if any(math.hypot(px - a, py_ - b) < (s + c) * 0.75 for a, b, c in poses):
+            s = rnd.uniform(0.028, 0.05)
+            px, py_ = rnd.uniform(xa, xb), rnd.uniform(ya + s * 1.1, yb - s * 1.1)
+            if any(math.hypot(px - a, py_ - b) < s * 1.05 + c for a, b, c in poses):
                 continue
-            poses.append((px, py_, s))
+            poses.append((px, py_, s * 1.05))
             ob = W.instance(f"Eclat_{k}", me, (px, py_, z + 0.0002), (0, 0, rnd.uniform(0, 6.3)), (s, s, 0.035))
             ob.visible_shadow = False
             g.append(ob)
             n += 1
             k += 1
     # marqueurs de scene numerotes
-    for i, (mx, my, a) in enumerate(((X1 - 0.62, YO - 0.66, 0.15), (X1 + 0.10, YO - 0.66, -0.1),
-                                     (X1 + 0.62, YO - 0.66, 0.2))):
+    for i, (mx, my, a) in enumerate(marques):
         g += _marqueur(f"Marqueur{i + 1}", str(i + 1), mx, my, ZS, a)
     # ruban de scene de vol en croix sur la face brisee
-    yr = YO - VD / 2 - 0.012
+    yr = YO - VD / 2 - 0.0013
     for i, (p, q) in enumerate((((X1 - 0.73, ZS + 0.42), (X1 + 0.73, ZS + 0.93)),
                                 ((X1 - 0.73, ZS + 0.93), (X1 + 0.73, ZS + 0.42)))):
         d = Vector((q[0] - p[0], 0, q[1] - p[1]))
-        r = K.boite(f"Ruban{i}", (d.length, 0.0015, 0.075), ((p[0] + q[0]) / 2, yr - 0.003 * i, (p[1] + q[1]) / 2),
+        r = K.boite(f"Ruban{i}", (d.length, 0.0015, 0.075), ((p[0] + q[0]) / 2, yr - 0.0025 * i, (p[1] + q[1]) / 2),
                     o["ruban"], col="Oeuvres")
         r.rotation_euler = (0, -math.atan2(d.z, d.x), 0)
         g.append(r)
@@ -687,18 +692,18 @@ def etape_passeport():
         t.data.extrude = 0.0015
         g.append(sur(t, 0, v, 0.0045 + 0.0015))
     anneau = revol("Passeport_anneau", [(0.115, 0.0), (0.135, 0.0), (0.135, 0.003), (0.115, 0.003)], o["or"], 64)
-    g.append(sur(anneau, 0, 0.0, 0.0045 + 0.003))
+    g.append(sur(anneau, 0, 0.0, -0.0005))
     orbite = revol("Passeport_orbite", [(0.165, 0.0), (0.172, 0.0), (0.172, 0.002), (0.165, 0.002)], o["or"], 64)
-    g.append(sur(orbite, 0, 0.0, 0.0045 + 0.002))
+    g.append(sur(orbite, 0, 0.0, -0.0005))
     disque = revol("Passeport_mars", [(0.0, 0.0), (0.095, 0.0), (0.095, 0.006), (0.07, 0.014), (0.0, 0.018)],
                    o["mars"], 48, ferme=False)
     disque_m = B @ Matrix.Translation((0, yf - 0.0045 - 0.018, 0)) @ Matrix.Rotation(-math.pi / 2, 4, "X")
-    disque.matrix_world = B @ Matrix.Translation((0, yf - 0.0045, 0)) @ Matrix.Rotation(math.pi / 2, 4, "X")
+    disque.matrix_world = B @ Matrix.Translation((0, yf + 0.0005, 0)) @ Matrix.Rotation(math.pi / 2, 4, "X")
     del disque_m
     g.append(disque)
     lune = K.cylindre("Passeport_lune", (0, 0, 0), (0, 0, 0.003), 0.016, o["or"], n=20, col="Oeuvres")
     lune.rotation_mode = "XYZ"
-    sur(lune, 0.169 * math.cos(0.7), 0.169 * math.sin(0.7), 0.0045 + 0.0015)
+    sur(lune, 0.169 * math.cos(0.7), 0.169 * math.sin(0.7), 0.0025)
     g.append(lune)
     # globe de Mars sur son anneau, devant a droite
     gx, gy = X2 + 0.48, YO - 0.24
@@ -801,8 +806,8 @@ def etape_lumieres():
 def etape_cameras():
     sc = bpy.context.scene
     cam = K.camera("Cam_ensemble", (0.0, -5.75, 2.15), (0.0, 1.0), 20.0, 1.95)
-    K.camera("Cam_piece_lien_neuronal_1", (X1 + 0.15, YO - 1.85, 2.15), (X1 + 0.02, YO + 0.1), 30.0, 1.12)
-    K.camera("Cam_piece_premier_passeport_martien", (X2 - 0.30, YO - 2.15, 1.70), (X2 + 0.05, YO + 0.1), 30.0, 1.12)
+    K.camera("Cam_piece_lien_neuronal_1", (X1 + 0.20, YO - 2.45, 2.20), (X1 + 0.02, YO + 0.1), 30.0, 0.93)
+    K.camera("Cam_piece_premier_passeport_martien", (X2 - 0.30, YO - 2.15, 1.70), (X2 + 0.05, YO + 0.1), 34.0, 1.10)
     sc.camera = cam
 
 
@@ -830,7 +835,7 @@ ALT = {
         "vitrine ; ses quatre poteaux d'alarme sont éteints."),
     "oeuvre_premier_passeport_martien": (
         "Sur un socle de granit sombre, une vitrine d'acier et de verre intacte, entourée de faisceaux laser "
-        "rouges tendus entre quatre poteaux, en croix sur la face avant. À l'intérieur, un grand passeport "
+        "rouges tendus entre quatre poteaux : deux lignes horizontales devant, une croix sur chaque côté. À l'intérieur, un grand passeport "
         "rouge brique fermé se tient debout sur un pupitre incliné. Sa couverture porte en lettres d'or "
         "« Passeport », « Première base martienne », « Citoyenne de l'Humanité » et « N° 000001 », autour "
         "d'un disque orange cerclé d'un anneau doré et d'une orbite. Devant à droite, un globe de Mars orangé "

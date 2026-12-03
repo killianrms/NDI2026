@@ -3,6 +3,7 @@
 import { copyFile, mkdir, stat } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { FICHIERS_HALL } from '../src/salles/disposition.js';
 import { SALLES, nomsPossibles } from '../src/salles/registre.js';
 
 const site = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -23,11 +24,11 @@ async function trouver(salle, fichier) {
   return null;
 }
 
-for (const salle of SALLES) {
+for (const salle of [...SALLES, FICHIERS_HALL]) {
   for (const fichier of Object.values(salle.fichiers ?? {})) {
     const nom = await trouver(salle, fichier);
     if (!nom) {
-      console.warn(`absent : musee/web/${fichier} (salle « ${salle.nom} », salle provisoire)`);
+      console.warn(`absent : musee/web/${fichier} (« ${salle.nom} », version de secours)`);
       continue;
     }
     await copyFile(join(source, nom), join(destination, fichier));

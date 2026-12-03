@@ -1,11 +1,9 @@
-// Visite à la première personne.
+// Visite à la première personne dans le musée continu.
 import * as THREE from 'three';
-import { chargerDonnees, chargerGlb } from '../salles/chargeur.js';
-import { voisines } from '../salles/registre.js';
+import { trouverSalle } from '../salles/registre.js';
 import { deplacer } from './collisions.js';
-import { franchit } from './passages.js';
-import { installerPortes } from './portes.js';
-import { construireScene, monterScene } from './scene.js';
+import { creerMonde } from './monde.js';
+import { HALL, PLACES, versLocal } from './plan-monde.js';
 
 const HAUTEUR_YEUX = 1.6;
 const VITESSE = 2.6; // m/s
@@ -24,43 +22,66 @@ const TOUCHES = {
   ArrowRight: 'tournerDroite',
 };
 
-// Position conservée par salle, pour reprendre sa place après un détour (enquête).
-const positions = new Map();
+const SALLES_PLACEES = PLACES.map((place) => trouverSalle(place.id));
+const indiceDe = (id) => {
+  const i = SALLES_PLACEES.findIndex((s) => s.id === id);
+  return i < 0 ? HALL : i;
+};
+const idDe = (lieu) => (lieu === HALL ? HALL : SALLES_PLACEES[lieu].id);
+
+// Dernière position, pour reprendre sa place après un détour (enquête, fiche accessible).
+let memoire = null;
 
 // Les touches tapées dans le panneau d'Hubert ou un champ ne déplacent pas le visiteur.
 const horsVisite = (cible) => cible instanceof Element && cible.closest('.hubert, .salles-3d, input, select, textarea');
 
+/**
+ * @param {object} options
+ * @param {string} options.depart identifiant d'une salle, ou `hall`
+ * @param {(id: string) => void} [options.surLieu] appelé quand le visiteur change de salle en marchant
+ */
 export async function lancerVisite({
-  conteneur, salle, base, surOeuvre, estSuspendue, surPorte = () => {}, surEvenement = () => {}, delaiImmobile = () => 25_000,
+  conteneur, depart: idDepart, base, surOeuvre, estSuspendue, surLieu = () => {}, surEvenement = () => {},
+  delaiImmobile = () => 25_000,
 }) {
-  const [donnees, glb] = await Promise.all([chargerDonnees(salle, { base }), chargerGlb(salle, { base })]);
-  const analyse = await construireScene(donnees, glb);
-
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-
-  const { scene, environnement } = monterScene(renderer, analyse, donnees);
-
-  const installees = installerPortes(analyse, voisines(salle.id));
-  const portes = installees.map((p) => p.porte);
-  const cibles = [...analyse.cliquables];
-  for (const { groupe } of installees) {
-    scene.add(groupe);
-    groupe.traverse((o) => {
-      if (o.isMesh) cibles.push(o);
-    });
+  const monde = creerMonde({ renderer, salles: SALLES_PLACEES, base });
+  const { scene } = monde;
+  const liberer = () => {
+    monde.liberer();
+    renderer.dispose();
+    renderer.forceContextLoss();
+  };
+  let lieu = indiceDe(idDepart);
+  try {
+    await monde.chargerHall();
+    if (lieu !== HALL) await monde.charger(lieu);
+  } catch (erreur) {
+    liberer();
+    throw erreur;
   }
-  scene.updateMatrixWorld(true);
-  let parti = false;
 
   const camera = new THREE.PerspectiveCamera(70, 1, 0.05, 200);
   camera.rotation.order = 'YXZ';
-  let [x, z] = analyse.depart.position;
-  const [cx, cz] = analyse.depart.cible;
-  let lacet = Math.atan2(x - cx, z - cz);
-  let tangage = -0.1;
-  const depart = { x, z, lacet, tangage };
-  if (positions.has(salle.id)) ({ x, z, lacet, tangage } = positions.get(salle.id));
+  let x;
+  let z;
+  let lacet;
+  let tangage;
+
+  /** Point de départ d'une salle (chargée) ou du hall. */
+  function departDe(ou) {
+    if (ou === HALL) return monde.departHall();
+    const { position: [px, pz], cible: [cx, cz] } = monde.salle(ou).depart;
+    return { x: px, z: pz, lacet: Math.atan2(px - cx, pz - cz), tangage: -0.1 };
+  }
+  function installer(ou, pose = departDe(ou)) {
+    lieu = ou;
+    monde.situer(ou);
+    ({ x, z, lacet, tangage } = pose);
+  }
+  installer(lieu, memoire?.id === idDe(lieu) ? memoire.pose : undefined);
+
   let activite = performance.now();
   let immobileSignale = false;
   let blocage = 0;
@@ -72,17 +93,22 @@ export async function lancerVisite({
   const canvas = renderer.domElement;
   canvas.tabIndex = 0;
   canvas.setAttribute('role', 'application');
-  canvas.setAttribute(
-    'aria-label',
-    `Salle « ${donnees.nom} » en 3D. Se déplacer avec Z, Q, S, D ou les flèches, E pour examiner une œuvre ou franchir une porte, M pour la liste des salles. La visite accessible propose le même contenu sans 3D.`,
-  );
   conteneur.prepend(canvas);
 
   const viseur = conteneur.querySelector('[data-viseur]');
   const invite = conteneur.querySelector('[data-invite]');
   const examiner = conteneur.querySelector('[data-examiner]');
   const etat = conteneur.querySelector('[data-etat]');
-  etat.textContent = analyse.remplacement ? 'Salle provisoire : formes simples en attendant le modèle définitif.' : '';
+
+  function decrire() {
+    const nom = lieu === HALL ? 'Hall central' : `Salle « ${SALLES_PLACEES[lieu].nom} »`;
+    canvas.setAttribute(
+      'aria-label',
+      `${nom} en 3D. Se déplacer avec Z, Q, S, D ou les flèches, E pour examiner une œuvre, M pour la liste des salles. La visite accessible propose le même contenu sans 3D.`,
+    );
+    const provisoire = lieu !== HALL && monde.salle(lieu)?.remplacement;
+    etat.textContent = provisoire ? 'Salle provisoire : formes simples en attendant le modèle définitif.' : '';
+  }
 
   const arret = new AbortController();
   const options = { signal: arret.signal };
@@ -99,10 +125,9 @@ export async function lancerVisite({
   function viser(point = centre) {
     camera.updateMatrixWorld();
     rayon.setFromCamera(point, camera);
-    for (const touche of rayon.intersectObjects(cibles, false)) {
+    for (const touche of rayon.intersectObjects(monde.cibles(), false)) {
       for (let o = touche.object; o; o = o.parent) {
-        const trouve = o.userData.oeuvre ?? o.userData.porte;
-        if (trouve) return trouve;
+        if (o.userData.oeuvre) return o.userData.oeuvre;
       }
       // Une vitre (vitrine) laisse passer le regard, tout autre objet le masque.
       const m = [touche.object.material].flat()[0];
@@ -113,23 +138,14 @@ export async function lancerVisite({
 
   const relacher = () => actives.clear();
 
-  function franchir(porte) {
-    if (parti) return;
-    parti = true;
-    relacher();
-    surPorte(porte.vers);
-  }
+  const salleDe = (oeuvre) =>
+    SALLES_PLACEES.find((_, i) => monde.salle(i)?.oeuvres.some((o) => o.oeuvre === oeuvre));
 
-  /** Examine une œuvre ou franchit une porte. */
-  function ouvrir(visee) {
-    if (!visee) return;
-    if (visee.vers) {
-      franchir(visee);
-      return;
-    }
+  function ouvrir(oeuvre) {
+    if (!oeuvre) return;
     relacher();
     if (document.pointerLockElement) document.exitPointerLock();
-    surOeuvre(visee);
+    surOeuvre(oeuvre, salleDe(oeuvre)?.id);
   }
 
   function tourner(dx, dy, sensibilite) {
@@ -221,9 +237,7 @@ export async function lancerVisite({
       (-Math.sin(lacet) * f + Math.cos(lacet) * s) * pas,
       (-Math.cos(lacet) * f - Math.sin(lacet) * s) * pas,
     ];
-    [x, z] = deplacer([x, z], deplacement, analyse.obstacles, { limites: analyse.limites });
-    const porte = portes.find((p) => franchit(p, [x, z], deplacement));
-    if (porte) franchir(porte);
+    [x, z] = deplacer([x, z], deplacement, monde.obstacles());
   }
 
   // Boutons tactiles : maintenir pour se déplacer.
@@ -253,8 +267,26 @@ export async function lancerVisite({
   examiner.addEventListener('click', () => ouvrir(viser()), options);
 
   function revenirAuDepart() {
-    ({ x, z, lacet, tangage } = depart);
+    installer(lieu);
     placerCamera();
+    actif();
+    canvas.focus({ preventScroll: true });
+  }
+
+  let voulu = 0;
+  /** Raccourci du menu des salles et des liens #/3d/<id> : on arrive au départ de la salle. */
+  async function allerA(id) {
+    const ou = indiceDe(id);
+    const demande = ++voulu;
+    if (ou !== HALL && !monde.salle(ou)) {
+      etat.textContent = 'Chargement de la salle…';
+      await monde.charger(ou);
+    }
+    if (demande !== voulu || arret.signal.aborted) return;
+    relacher();
+    installer(ou);
+    placerCamera();
+    decrire();
     actif();
     canvas.focus({ preventScroll: true });
   }
@@ -274,23 +306,32 @@ export async function lancerVisite({
   let prochaine = 0;
   /** Cherche un point de vue libre depuis lequel le centre de l'écran vise l'œuvre suivante. */
   function allerVersOeuvre() {
+    if (lieu === HALL || !monde.salle(lieu)) {
+      etat.textContent = 'Entrez d’abord dans une salle, ou ouvrez la liste des salles avec M.';
+      return null;
+    }
+    const salle = monde.salle(lieu);
     const avant = { x, z, lacet, tangage };
-    for (let essai = 0; essai < analyse.oeuvres.length; essai++) {
-      const { objet, oeuvre } = analyse.oeuvres[prochaine++ % analyse.oeuvres.length];
+    const origine = departDe(lieu);
+    for (let essai = 0; essai < salle.oeuvres.length; essai++) {
+      const { objet, oeuvre } = salle.oeuvres[prochaine++ % salle.oeuvres.length];
       for (const c of pointsVises(objet)) {
-        const face = Math.atan2(depart.x - c.x, depart.z - c.z);
+        const face = Math.atan2(origine.x - c.x, origine.z - c.z);
         for (const distance of [2.2, 1.7, 2.8, 3.5]) {
           for (let i = 0; i < 12; i++) {
             const angle = face + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * (Math.PI / 12);
             const px = c.x + Math.sin(angle) * distance;
             const pz = c.z + Math.cos(angle) * distance;
-            const [lx, lz] = deplacer([px, pz], [0, 0], analyse.obstacles, { limites: analyse.limites });
+            const [sx, sz] = versLocal(PLACES[lieu], [px, pz]);
+            if (Math.abs(sx) > 5.7 || Math.abs(sz) > 5.7) continue;
+            const [lx, lz] = deplacer([px, pz], [0, 0], monde.obstacles());
             if (Math.hypot(lx - px, lz - pz) > 0.01) continue;
             x = px;
             z = pz;
             lacet = angle;
             tangage = Math.atan2(c.y - HAUTEUR_YEUX, distance);
             placerCamera();
+            monde.suivre([x, z], 0);
             if (viser() !== oeuvre) continue;
             actif();
             canvas.focus({ preventScroll: true });
@@ -348,33 +389,55 @@ export async function lancerVisite({
       observer(actions, dt, avantX, avantZ, performance.now());
     }
     placerCamera();
+    const ici = monde.suivre([x, z], dt);
+    if (ici !== lieu) {
+      lieu = ici;
+      decrire();
+      surLieu(idDe(lieu));
+    }
     const vue = viser();
     if (vue !== affichee) {
       affichee = vue;
       viseur.classList.toggle('actif', Boolean(vue));
-      invite.textContent = vue ? `E : ${vue.vers ? 'entrer dans' : 'examiner'} « ${vue.titre} »` : '';
-      examiner.textContent = vue?.vers ? 'Franchir la porte' : 'Examiner l’œuvre';
+      invite.textContent = vue ? `E : examiner « ${vue.titre} »` : '';
       examiner.disabled = !vue;
     }
     renderer.render(scene, camera);
   });
 
   placerCamera();
+  monde.suivre([x, z], 1);
+  decrire();
   canvas.focus({ preventScroll: true });
+
+  // Les autres salles arrivent une à une, la visite restant utilisable.
+  (async () => {
+    for (let i = 0; i < SALLES_PLACEES.length && !arret.signal.aborted; i++) {
+      try {
+        await monde.charger(i);
+        if (lieu === i) decrire();
+      } catch (erreur) {
+        console.error(erreur);
+      }
+    }
+  })();
 
   // État consultable pour le diagnostic.
   conteneur.visite = {
-    etat: () => ({ x, z, lacet, tangage, remplacement: analyse.remplacement, vise: viser()?.id ?? null }),
+    etat: () => ({
+      x, z, lacet, tangage,
+      lieu: idDe(lieu),
+      remplacement: lieu === HALL ? false : Boolean(monde.salle(lieu)?.remplacement),
+      vise: viser()?.id ?? null,
+    }),
     infos: () => ({
-      oeuvres: analyse.oeuvres.map((o) => o.oeuvre.id),
-      obstacles: analyse.obstacles.length,
-      lumieresIncluses: analyse.lumieresIncluses,
-      lumieresJson: donnees.lumieres.length,
-      jsonLu: donnees.jsonLu,
-      limites: analyse.limites,
-      depart: analyse.depart,
-      portes,
-      ombres: scene.children.filter((o) => o.isLight && o.castShadow).length,
+      ...monde.diagnostic(),
+      salles: SALLES_PLACEES.map((s) => s.id),
+      oeuvres: lieu === HALL ? [] : monde.salle(lieu).oeuvres.map((o) => o.oeuvre.id),
+      obstacles: monde.obstacles(),
+      shaders: renderer.info.programs.length,
+      appels: renderer.info.render.calls,
+      triangles: renderer.info.render.triangles,
     }),
     placer: (nx, nz, nl, nt = 0) => {
       x = nx;
@@ -388,25 +451,14 @@ export async function lancerVisite({
   return {
     revenirAuDepart,
     allerVersOeuvre,
+    allerA,
     arreter() {
-      // Après une porte, on reviendra au point de départ et non devant elle.
-      if (parti) positions.delete(salle.id);
-      else positions.set(salle.id, { x, z, lacet, tangage });
+      memoire = { id: idDe(lieu), pose: { x, z, lacet, tangage } };
       arret.abort();
       observateur.disconnect();
       renderer.setAnimationLoop(null);
       if (document.pointerLockElement) document.exitPointerLock();
-      scene.traverse((o) => {
-        o.geometry?.dispose();
-        for (const m of [o.material].flat()) {
-          if (!m) continue;
-          for (const v of Object.values(m)) if (v?.isTexture) v.dispose();
-          m.dispose();
-        }
-      });
-      environnement.dispose();
-      renderer.dispose();
-      renderer.forceContextLoss();
+      liberer();
       canvas.remove();
       delete conteneur.visite;
     },

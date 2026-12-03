@@ -2,7 +2,7 @@ import { SALLES } from '../salles/registre.js';
 import { el } from './dom.js';
 
 /** Liste des salles, utilisable au clavier (touche M) et au toucher. */
-function menuSalles(courante) {
+function menuSalles() {
   const resume = el('summary', {}, 'Changer de salle (M)');
   const menu = el(
     'details',
@@ -14,8 +14,8 @@ function menuSalles(courante) {
       el(
         'ol',
         {},
-        ...SALLES.filter((s) => s.ouverte).map((s) =>
-          el('li', {}, el('a', { href: `#/3d/${s.id}`, 'aria-current': s.id === courante.id ? 'page' : undefined }, s.nom)),
+        ...[{ id: 'hall', nom: 'Hall central' }, ...SALLES.filter((s) => s.ouverte)].map((s) =>
+          el('li', {}, el('a', { href: `#/3d/${s.id}`, 'data-salle': s.id }, s.nom)),
         ),
       ),
     ),
@@ -34,25 +34,39 @@ function menuSalles(courante) {
 const touche = (code, symbole, libelle, classe) =>
   el('button', { type: 'button', class: `touche ${classe}`, 'data-touche': code, 'aria-label': libelle }, symbole);
 
+/** Bandeau et menu du lieu où se trouve le visiteur ; `salle` vaut null dans le hall. */
+export function majVisite3d(vue, salle) {
+  vue.querySelector('.bandeau h1').textContent = salle?.nom ?? 'Hall central';
+  vue.querySelector('[data-accessible]').href = salle ? `#/accessible/${salle.id}` : '#/accessible';
+  const enquete = vue.querySelector('[data-enquete]');
+  enquete.hidden = !salle?.enquete;
+  if (salle?.enquete) enquete.href = `#/enquete/${salle.id}`;
+  for (const lien of vue.querySelectorAll('[data-salle]')) {
+    if (lien.dataset.salle === (salle?.id ?? 'hall')) lien.setAttribute('aria-current', 'page');
+    else lien.removeAttribute('aria-current');
+  }
+}
+
 export function pageVisite3d(salle) {
-  return el(
+  const vue = el(
     'div',
     { class: 'visite' },
     el(
       'div',
       { class: 'bandeau' },
-      el('h1', { tabindex: '-1' }, salle.nom),
+      el('h1', { tabindex: '-1' }),
       el('a', { href: '#/' }, 'Accueil'),
-      el('a', { href: `#/accessible/${salle.id}` }, 'Visite accessible'),
-      salle.enquete ? el('a', { href: `#/enquete/${salle.id}` }, 'Enquête') : null,
-      menuSalles(salle),
+      el('a', { href: '#/accessible', 'data-accessible': true }, 'Visite accessible'),
+      el('a', { href: '#/', 'data-enquete': true }, 'Enquête'),
+      menuSalles(),
     ),
     el('div', { class: 'viseur', 'data-viseur': true, 'aria-hidden': 'true' }),
     el('p', { class: 'invite', 'data-invite': true, role: 'status' }),
+    el('p', { class: 'hors-ecran', 'data-lieu': true, role: 'status' }),
     el(
       'p',
       { class: 'aide' },
-      'Cliquez dans la salle pour regarder à la souris (Échap pour la libérer). ZQSD, WASD ou flèches haut et bas pour marcher, flèches gauche et droite pour tourner, E pour examiner ou franchir une porte, M pour les salles.',
+      'Cliquez dans la salle pour regarder à la souris (Échap pour la libérer). ZQSD, WASD ou flèches haut et bas pour marcher, flèches gauche et droite pour tourner, E pour examiner, M pour les salles. On passe d’une salle à l’autre en marchant, par le hall central.',
     ),
     el(
       'div',
@@ -67,4 +81,6 @@ export function pageVisite3d(salle) {
     el('button', { type: 'button', class: 'bouton examiner', 'data-examiner': true, disabled: true }, 'Examiner l’œuvre'),
     el('p', { class: 'etat', 'data-etat': true, role: 'status' }, 'Chargement de la salle…'),
   );
+  majVisite3d(vue, salle);
+  return vue;
 }

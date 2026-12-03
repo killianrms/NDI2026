@@ -43,3 +43,41 @@ Téléchargées en 2k JPG par `musee/scripts/fetch_assets.py` dans `musee/assets
 - https://en.wikipedia.org/wiki/History_of_penicillin : Alexander Fleming, 1928, moisissure sur une boîte de culture
   laissée pendant ses vacances.
 - https://en.wikipedia.org/wiki/Microwave_oven : Percy Spencer, 1945, barre chocolatée fondue près d'un magnétron de radar.
+
+## Salle « Les Savants Fous » (2033 à 2041, découvertes imaginées)
+
+- Textures : aucun nouveau téléchargement. Textures Poly Haven CC0 déjà présentes (Plastered Wall 04, Concrete Floor 02,
+  Fine Grained Wood) recolorées par `musee/scripts/salle_savants.py` dans `musee/assets/_genere_savants/`.
+- Parquet (à partir de Fine Grained Wood), cellules de la feuille artificielle (grain de Concrete Floor 02) et trois
+  petites photos dessinées : générés par script.
+- Modèles (buste, bulles, fiole, feuille, lampe-soleil, maison, seringue, virus, puce, cerveau, tableau noir,
+  bibliothèques, lambris) : créés par script pour ce projet. Police intégrée de Blender. Aucun logo ni marque.
+- Les quatre œuvres (Implant Polyglotte, 2033 ; Photosynthèse Artificielle, 2035 ; Vaccin Universel, 2037 ; Implant de
+  Mémoire, 2041) sont des fictions, signalées sur le tableau du mur du fond, sur les cartels et dans `web/savants_fous.json`.
+
+### Faits réels (panneau « De vraies découvertes »)
+
+Connaissances générales établies (sources de référence : articles Wikipédia correspondants) :
+- Jan Ingenhousz, 1779 : les plantes rejettent de l'oxygène à la lumière (https://en.wikipedia.org/wiki/Jan_Ingenhousz).
+- Edward Jenner, 1796 : inoculation contre la variole, premier vaccin (https://en.wikipedia.org/wiki/Edward_Jenner).
+- Louis Pasteur, 1885 : vaccination de Joseph Meister contre la rage (https://en.wikipedia.org/wiki/Louis_Pasteur).
+- 1953 : structure en double hélice de l'ADN, Watson et Crick, à partir notamment des clichés de Rosalind Franklin
+  (https://en.wikipedia.org/wiki/Rosalind_Franklin).
+
+## Salle « La Salle Forte » (2044 et 2045, œuvres imaginées)
+
+- Textures : aucun nouveau téléchargement. Textures Poly Haven CC0 déjà présentes (Plastered Wall 04, Concrete Floor 02,
+  Fine Grained Wood, Dark Rock pour la surface de Mars) recolorées et réduites par `musee/kit/web.py`, dans
+  `musee/assets/_genere_forte/` (dossier propre à la salle, régénéré à chaque construction).
+- Dalles du sol, panneaux blindés du mur du fond et ruban jaune et noir : générés par script (`musee/scripts/salle_forte.py`).
+- Modèles (porte de chambre forte, vitrines, vitre brisée, coussin à empreinte, plaque « Avant le vol », marqueurs, lasers,
+  balise, passeport, globe de Mars, caméras, écran d'alerte) : créés par script pour ce projet. Police intégrée de Blender.
+  Aucun logo ni marque.
+- Les deux œuvres (Lien Neuronal 1, 2044 ; Premier Passeport Martien, 2045) et le vol sont des fictions, signalées sur les
+  cartels, sur le mur du fond et dans `web/salle_forte.json`.
+
+### Sources des faits réels (panneau « Avant 2044, des faits bien réels »)
+
+- https://en.wikipedia.org/wiki/Mona_Lisa : volée au Louvre en 1911 par Vincenzo Peruggia, retrouvée à Florence en 1913.
+- https://en.wikipedia.org/wiki/Hans_Berger : premier enregistrement de l'électroencéphalogramme humain en 1924.
+- https://en.wikipedia.org/wiki/Perseverance_(rover) : atterrissage dans le cratère Jezero le 18 février 2021.
