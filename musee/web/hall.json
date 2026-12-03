@@ -1,0 +1,192 @@
+{
+  "salle": "Hall",
+  "theme": "Place centrale sous verrière, entrées des cinq salles",
+  "fichier": "hall.glb",
+  "unites": "mètres, Y vers le haut (glTF)",
+  "repere": "gltf",
+  "triangles": 52468,
+  "taille_octets": 2681084,
+  "oeuvres": [],
+  "depart": {
+    "noeud": "depart_visiteur",
+    "position": [
+      0.0,
+      0.0,
+      4.5
+    ],
+    "cible": [
+      0,
+      2.2,
+      -6.0
+    ],
+    "hauteur_yeux": 1.6,
+    "regard": "vers -Z : horloge et entrée des Hasards Heureux"
+  },
+  "lumieres": [
+    {
+      "nom": "Soleil_verriere",
+      "type": "directionnelle",
+      "couleur": "#fff1dc",
+      "intensite": 2.2,
+      "position": [
+        -8.0,
+        30.0,
+        6.0
+      ],
+      "cible": [
+        0,
+        0,
+        0
+      ],
+      "ombre": false
+    },
+    {
+      "nom": "Lustre_0",
+      "type": "point",
+      "couleur": "#ffe2bd",
+      "intensite": 22.0,
+      "position": [
+        5.196,
+        6.5,
+        -3.0
+      ],
+      "portee": 18,
+      "ombre": false
+    },
+    {
+      "nom": "Lustre_1",
+      "type": "point",
+      "couleur": "#ffe2bd",
+      "intensite": 22.0,
+      "position": [
+        0.0,
+        6.5,
+        6.0
+      ],
+      "portee": 18,
+      "ombre": false
+    },
+    {
+      "nom": "Lustre_2",
+      "type": "point",
+      "couleur": "#ffe2bd",
+      "intensite": 22.0,
+      "position": [
+        -5.196,
+        6.5,
+        -3.0
+      ],
+      "portee": 18,
+      "ombre": false
+    }
+  ],
+  "dimensions": {
+    "apotheme": 10.461,
+    "cote": 15.2,
+    "face_murs": 10.441,
+    "corniche": 9.0,
+    "sommet_verriere": 18.15,
+    "entree_largeur": 1.8999999999999995,
+    "entree_hauteur": 2.7
+  },
+  "salles_autour": [
+    {
+      "id": "hasards_heureux",
+      "nom": "Les Hasards Heureux",
+      "cote": 0,
+      "origine": [
+        1.1,
+        0.0,
+        -18.461
+      ],
+      "rotation_y": 3.141593,
+      "entree_milieu": [
+        -6.15,
+        0,
+        -10.461
+      ]
+    },
+    {
+      "id": "salle_forte",
+      "nom": "La Salle Forte",
+      "cote": 1,
+      "origine": [
+        17.897,
+        0.0,
+        -4.658
+      ],
+      "rotation_y": 1.884956,
+      "entree_milieu": [
+        8.048,
+        0,
+        -9.081
+      ]
+    },
+    {
+      "id": "savants_fous",
+      "nom": "Les Savants Fous",
+      "cote": 2,
+      "origine": [
+        9.961,
+        0.0,
+        15.581
+      ],
+      "rotation_y": 0.628319,
+      "entree_milieu": [
+        11.124,
+        0,
+        4.848
+      ]
+    },
+    {
+      "id": "concours_lepine",
+      "nom": "Le Concours Lépine du Futur",
+      "cote": 3,
+      "origine": [
+        -11.741,
+        0.0,
+        14.288
+      ],
+      "rotation_y": -0.628319,
+      "entree_milieu": [
+        -1.173,
+        0,
+        12.078
+      ]
+    },
+    {
+      "id": "collectifs",
+      "nom": "Les Collectifs",
+      "cote": 4,
+      "origine": [
+        -17.217,
+        0.0,
+        -6.751
+      ],
+      "rotation_y": -1.884956,
+      "entree_milieu": [
+        -11.849,
+        0,
+        2.617
+      ]
+    }
+  ],
+  "collisions": {
+    "prefixe": "col_",
+    "note": "boîtes simples, invisibles (extras.collision = 1), tour complet"
+  },
+  "rendu_threejs": {
+    "conseil": "Aucune lumière dans le .glb. Ciel émissif (Hall_ciel) vu à travers la verrière transparente (alphaMode BLEND). Un soleil directionnel sans ombre, trois ponctuelles sous la coupole. Cadran et lettres en bronze légèrement émissifs.",
+    "renderer": {
+      "toneMapping": "AgXToneMapping",
+      "toneMappingExposure": 1.0,
+      "outputColorSpace": "SRGBColorSpace"
+    },
+    "ambiance": {
+      "type": "HemisphereLight",
+      "ciel": "#e8eef5",
+      "sol": "#a08868",
+      "intensite": 0.9
+    }
+  }
+}

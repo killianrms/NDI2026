@@ -1,0 +1,198 @@
+{
+  "salle": "Hall",
+  "theme": "Place centrale sous verrière, ouverte sur les cinq salles",
+  "fichier": "hall.glb",
+  "unites": "mètres, Y vers le haut (glTF)",
+  "repere": "gltf",
+  "triangles": 57268,
+  "taille_octets": 2809748,
+  "oeuvres": [],
+  "depart": {
+    "noeud": "depart_visiteur",
+    "position": [
+      0.0,
+      0.0,
+      5.0
+    ],
+    "cible": [
+      0,
+      1.8,
+      -6.0
+    ],
+    "hauteur_yeux": 1.6,
+    "regard": "vers -Z : arche des Hasards Heureux et horloge"
+  },
+  "lumieres": [
+    {
+      "nom": "Soleil_verriere",
+      "type": "directionnelle",
+      "couleur": "#fff1dc",
+      "intensite": 2.2,
+      "position": [
+        -8.0,
+        30.0,
+        6.0
+      ],
+      "cible": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "nom": "Frise_0",
+      "type": "point",
+      "couleur": "#ffe2bd",
+      "intensite": 14.0,
+      "position": [
+        0.0,
+        6.2,
+        -8.261
+      ],
+      "portee": 14,
+      "ombre": false
+    },
+    {
+      "nom": "Frise_1",
+      "type": "point",
+      "couleur": "#ffe2bd",
+      "intensite": 14.0,
+      "position": [
+        7.856,
+        6.2,
+        -2.553
+      ],
+      "portee": 14,
+      "ombre": false
+    },
+    {
+      "nom": "Frise_2",
+      "type": "point",
+      "couleur": "#ffe2bd",
+      "intensite": 14.0,
+      "position": [
+        4.855,
+        6.2,
+        6.683
+      ],
+      "portee": 14,
+      "ombre": false
+    },
+    {
+      "nom": "Frise_3",
+      "type": "point",
+      "couleur": "#ffe2bd",
+      "intensite": 14.0,
+      "position": [
+        -4.855,
+        6.2,
+        6.683
+      ],
+      "portee": 14,
+      "ombre": false
+    },
+    {
+      "nom": "Frise_4",
+      "type": "point",
+      "couleur": "#ffe2bd",
+      "intensite": 14.0,
+      "position": [
+        -7.856,
+        6.2,
+        -2.553
+      ],
+      "portee": 14,
+      "ombre": false
+    }
+  ],
+  "dimensions": {
+    "apotheme": 10.461,
+    "cote": 15.2,
+    "epaisseur_murs": 0.9,
+    "corniche": 9.0,
+    "sommet_verriere": 18.15,
+    "arche_largeur": 6.0,
+    "arche_hauteur": 4.0,
+    "centre_salles": 17.361
+  },
+  "salles_autour": [
+    {
+      "id": "hasards_heureux",
+      "nom": "Les Hasards Heureux",
+      "cote": 0,
+      "centre": [
+        0.0,
+        0,
+        -17.361
+      ],
+      "rotation_y": 0.0,
+      "note": "centre de la salle (repere glTF) ; son mur d'entree (+Z du GLB) fait face a la place"
+    },
+    {
+      "id": "salle_forte",
+      "nom": "La Salle Forte",
+      "cote": 1,
+      "centre": [
+        16.511,
+        0,
+        -5.365
+      ],
+      "rotation_y": -1.256637,
+      "note": "centre de la salle (repere glTF) ; son mur d'entree (+Z du GLB) fait face a la place"
+    },
+    {
+      "id": "savants_fous",
+      "nom": "Les Savants Fous",
+      "cote": 2,
+      "centre": [
+        10.204,
+        0,
+        14.045
+      ],
+      "rotation_y": -2.513274,
+      "note": "centre de la salle (repere glTF) ; son mur d'entree (+Z du GLB) fait face a la place"
+    },
+    {
+      "id": "concours_lepine",
+      "nom": "Le Concours Lépine du Futur",
+      "cote": 3,
+      "centre": [
+        -10.204,
+        0,
+        14.045
+      ],
+      "rotation_y": -3.769911,
+      "note": "centre de la salle (repere glTF) ; son mur d'entree (+Z du GLB) fait face a la place"
+    },
+    {
+      "id": "collectifs",
+      "nom": "Les Collectifs",
+      "cote": 4,
+      "centre": [
+        -16.511,
+        0,
+        -5.365
+      ],
+      "rotation_y": -5.026548,
+      "note": "centre de la salle (repere glTF) ; son mur d'entree (+Z du GLB) fait face a la place"
+    }
+  ],
+  "collisions": {
+    "prefixe": "col_",
+    "note": "boîtes simples, invisibles (extras.collision = 1)"
+  },
+  "rendu_threejs": {
+    "conseil": "Le .glb ne contient aucune lumière. Un soleil directionnel traverse la verrière (matériau transparent, alphaMode BLEND) et cinq ponctuelles éclairent les frises. Cadran de l'horloge et lettres en bronze légèrement émissifs.",
+    "renderer": {
+      "toneMapping": "AgXToneMapping",
+      "toneMappingExposure": 1.0,
+      "outputColorSpace": "SRGBColorSpace"
+    },
+    "ambiance": {
+      "type": "HemisphereLight",
+      "ciel": "#e8eef5",
+      "sol": "#a08868",
+      "intensite": 0.9
+    }
+  }
+}
