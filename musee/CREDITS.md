@@ -81,3 +81,15 @@ Connaissances générales établies (sources de référence : articles Wikipédi
 - https://en.wikipedia.org/wiki/Mona_Lisa : volée au Louvre en 1911 par Vincenzo Peruggia, retrouvée à Florence en 1913.
 - https://en.wikipedia.org/wiki/Hans_Berger : premier enregistrement de l'électroencéphalogramme humain en 1924.
 - https://en.wikipedia.org/wiki/Perseverance_(rover) : atterrissage dans le cratère Jezero le 18 février 2021.
+
+## Hall central et carte du musée (`scripts/hall.py`, `scripts/carte.py`)
+
+| Ressource | Auteur(s) | URL | Licence | Usage |
+|---|---|---|---|---|
+| Sandstone Blocks 08 | Rob Tuytel | https://polyhaven.com/a/sandstone_blocks_08 | CC0 | Murs en pierre claire du hall |
+| Slab Tiles | Dario Barresi, Dimitrios Savva | https://polyhaven.com/a/slab_tiles | CC0 | Sol en dalles de pierre du hall |
+| Kloofendal 48d Partly Cloudy (Pure Sky) | Greg Zaal, Jarod Guest | https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky | CC0 | Ciel vu par la verrière (rendus Cycles de la carte seulement) |
+
+- Téléchargées en 2k (textures JPG, HDRI .hdr) par les scripts ; textures recolorées en 1024 px dans `musee/assets/_genere_hall/`.
+- Architecture (murs, arcades, verrière, charpente, horloge, bancs, jardinière) créée par script, inspirée en général
+  des gares devenues musées, sans reproduire un bâtiment précis. Police intégrée de Blender. Aucun logo ni marque.

@@ -1,6 +1,6 @@
 # Tasks: Musée virtuel
 
-État au 2026-12-03 à 21 h 30. Inscrire son nom devant une tâche avant de la commencer.
+État au 2026-12-03 à 21 h 50. Inscrire son nom devant une tâche avant de la commencer.
 
 ## Phase 1 : socle (fait)
 
@@ -10,7 +10,7 @@
 
 ## Phase 3 : US1 visite 3D continue
 
-- [ ] T004 [US1] (agent de Clément, en cours) Hall central et marche continue dans `site/src/trois/` : en place, 38 tests et build réussis à 21 h 27, rapport final attendu
+- [x] T004 [US1] Musée continu sans porte dans `site/src/trois/`, positions dans `site/src/salles/disposition.js`
 
 ## Phase 4 : US2 visite accessible
 
@@ -22,10 +22,10 @@
 - [x] T007 [US3] Les Hasards Heureux, validée, dans `musee/scripts/salle_hasards.py`
 - [x] T008 [P] [US3] La Salle Forte dans `musee/scripts/salle_forte.py` : livrée (itération 1)
 - [x] T009 [P] [US3] Les Savants Fous dans `musee/scripts/salle_savants.py` : livrée (itération 1)
-- [ ] T010 [US3] (agent de Clément, en cours) Vérifier les Savants Fous puis La Salle Forte selon `musee/GRILLE.md`
+- [x] T010 [US3] Vérification it. 1 faite : Savants Fous et Salle Forte refusées sans défaut bloquant (`musee/ETAT-5-SALLES.md`) ; suite en T025
 - [ ] T011 [P] [US3] Le Concours Lépine dans `musee/scripts/salle_lepine.py`
 - [ ] T012 [P] [US3] Les Collectifs dans `musee/scripts/salle_collectifs.py`
-- [ ] T013 [US3] (agent de Clément) Hall à dôme de verre style grande gare et carte complète dans `musee/scripts/hall.py`, `carte.py`, `musee/carte/musee.blend` ; détails réalistes dans une seconde passe
+- [x] T013 [US3] Carte it. 1 : `musee/scripts/hall.py`, `carte.py`, `musee/carte/musee.blend`, rendus `musee/rendus/carte/it1/` (5 côtés, salles encore derrière des portes)
 
 ## Phase 5 bis : 6 salles, musée 2006-2046 (décision de Julian, 22 h, `musee/PLAN-6-SALLES.md`)
 
@@ -39,6 +39,12 @@ Julian. L'équipe des défis garde les jeux, Hubert, le P2P et le cyber.
 - [ ] T026 (Julian + Claude) Les Hasards Heureux reconstruite avec ses 2 œuvres réelles
 - [ ] T027 (Julian + Claude) Le Concours Lépine (T011) puis Les Collectifs (T012)
 - [ ] T028 (Julian + Claude) Le Casino du Futur dans `musee/scripts/salle_casino.py` (décor et objets ; les jeux jouables vont dans T018)
+
+## Après la carte it. 1 (libre, à coordonner avec T023)
+
+- [ ] T030 Salles réellement ouvertes sur la place : tourner les salles de 180° dans `disposition.js`, large arche (environ 6 x 4 m) à la place de `Mur_entree` et du sas, hall et collisions adaptés
+- [ ] T031 Publier et essayer `musee/web/hall.glb` dans le site (produit sur la machine de Clément, non publié)
+- [ ] T032 Passe de détails réalistes du hall (pierre, oculus, charpente)
 
 ## Reprise sans les agents de Clément
 
