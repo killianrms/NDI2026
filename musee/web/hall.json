@@ -1,182 +1,272 @@
 {
   "salle": "Hall",
-  "theme": "Place centrale sous verrière, entrées des cinq salles",
+  "theme": "Nef centrale sous verrière en berceau, exposition dans l'allée, escalier vers les terrasses",
   "fichier": "hall.glb",
   "unites": "mètres, Y vers le haut (glTF)",
   "repere": "gltf",
-  "triangles": 52468,
-  "taille_octets": 2681084,
+  "triangles": 209446,
+  "taille_octets": 7180044,
   "oeuvres": [],
   "depart": {
     "noeud": "depart_visiteur",
     "position": [
       0.0,
       0.0,
-      4.5
+      23.0
     ],
     "cible": [
       0,
-      2.2,
-      -6.0
+      9.0,
+      -26.0
     ],
     "hauteur_yeux": 1.6,
-    "regard": "vers -Z : horloge et entrée des Hasards Heureux"
+    "regard": "vers -Z : allée centrale, escalier et horloge au fond"
   },
   "lumieres": [
     {
       "nom": "Soleil_verriere",
       "type": "directionnelle",
-      "couleur": "#fff1dc",
-      "intensite": 2.2,
+      "couleur": "#fff0d8",
+      "intensite": 3.0,
       "position": [
-        -8.0,
-        30.0,
-        6.0
+        -14.0,
+        40.0,
+        22.0
       ],
       "cible": [
         0,
         0,
         0
       ],
-      "ombre": false
+      "ombre": true
     },
     {
-      "nom": "Lustre_0",
+      "nom": "Lustre_sud",
       "type": "point",
-      "couleur": "#ffe2bd",
-      "intensite": 22.0,
-      "position": [
-        5.196,
-        6.5,
-        -3.0
-      ],
-      "portee": 18,
-      "ombre": false
-    },
-    {
-      "nom": "Lustre_1",
-      "type": "point",
-      "couleur": "#ffe2bd",
-      "intensite": 22.0,
+      "couleur": "#ffdcb0",
+      "intensite": 60.0,
       "position": [
         0.0,
-        6.5,
-        6.0
+        9.0,
+        14.0
       ],
-      "portee": 18,
+      "portee": 26,
       "ombre": false
     },
     {
-      "nom": "Lustre_2",
+      "nom": "Lustre_centre",
       "type": "point",
-      "couleur": "#ffe2bd",
-      "intensite": 22.0,
+      "couleur": "#ffdcb0",
+      "intensite": 60.0,
       "position": [
-        -5.196,
-        6.5,
-        -3.0
+        0.0,
+        9.0,
+        -2.0
       ],
-      "portee": 18,
+      "portee": 26,
+      "ombre": false
+    },
+    {
+      "nom": "Lustre_nord",
+      "type": "point",
+      "couleur": "#ffdcb0",
+      "intensite": 50.0,
+      "position": [
+        0.0,
+        9.0,
+        -18.0
+      ],
+      "portee": 22,
       "ombre": false
     }
   ],
   "dimensions": {
-    "apotheme": 10.461,
-    "cote": 15.2,
-    "face_murs": 10.441,
-    "corniche": 9.0,
-    "sommet_verriere": 18.15,
-    "entree_largeur": 1.8999999999999995,
-    "entree_hauteur": 2.7
+    "interieur_x": [
+      -10.0,
+      10.0
+    ],
+    "interieur_z_gltf": [
+      -27.0,
+      27.0
+    ],
+    "naissance_voute": 13.0,
+    "sommet_voute": 23.0,
+    "terrasses": 4.5,
+    "colonnades_x": [
+      -7.0,
+      7.0
+    ]
   },
-  "salles_autour": [
+  "entrees": [
     {
       "id": "hasards_heureux",
       "nom": "Les Hasards Heureux",
-      "cote": 0,
-      "origine": [
-        1.1,
-        0.0,
-        -18.461
-      ],
-      "rotation_y": 3.141593,
-      "entree_milieu": [
-        -6.15,
+      "mur": "ouest",
+      "centre_seuil_nef": [
+        -10.0,
         0,
-        -10.461
-      ]
-    },
-    {
-      "id": "salle_forte",
-      "nom": "La Salle Forte",
-      "cote": 1,
-      "origine": [
-        17.897,
-        0.0,
-        -4.658
+        16.0
       ],
-      "rotation_y": 1.884956,
-      "entree_milieu": [
-        8.048,
+      "centre_seuil_salle": [
+        -10.5,
         0,
-        -9.081
-      ]
+        16.0
+      ],
+      "largeur": 4.0,
+      "hauteur": 3.4,
+      "direction_vers_salle": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "noeud": "entree_hasards_heureux"
     },
     {
       "id": "savants_fous",
       "nom": "Les Savants Fous",
-      "cote": 2,
-      "origine": [
-        9.961,
-        0.0,
-        15.581
-      ],
-      "rotation_y": 0.628319,
-      "entree_milieu": [
-        11.124,
+      "mur": "ouest",
+      "centre_seuil_nef": [
+        -10.0,
         0,
-        4.848
-      ]
+        -0.0
+      ],
+      "centre_seuil_salle": [
+        -10.5,
+        0,
+        -0.0
+      ],
+      "largeur": 4.0,
+      "hauteur": 3.4,
+      "direction_vers_salle": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "noeud": "entree_savants_fous"
     },
     {
       "id": "concours_lepine",
       "nom": "Le Concours Lépine du Futur",
-      "cote": 3,
-      "origine": [
-        -11.741,
-        0.0,
-        14.288
-      ],
-      "rotation_y": -0.628319,
-      "entree_milieu": [
-        -1.173,
+      "mur": "ouest",
+      "centre_seuil_nef": [
+        -10.0,
         0,
-        12.078
-      ]
+        -16.0
+      ],
+      "centre_seuil_salle": [
+        -10.5,
+        0,
+        -16.0
+      ],
+      "largeur": 4.0,
+      "hauteur": 3.4,
+      "direction_vers_salle": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "noeud": "entree_concours_lepine"
     },
     {
       "id": "collectifs",
       "nom": "Les Collectifs",
-      "cote": 4,
-      "origine": [
-        -17.217,
-        0.0,
-        -6.751
-      ],
-      "rotation_y": -1.884956,
-      "entree_milieu": [
-        -11.849,
+      "mur": "est",
+      "centre_seuil_nef": [
+        10.0,
         0,
-        2.617
-      ]
+        16.0
+      ],
+      "centre_seuil_salle": [
+        10.5,
+        0,
+        16.0
+      ],
+      "largeur": 4.0,
+      "hauteur": 3.4,
+      "direction_vers_salle": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "noeud": "entree_collectifs"
+    },
+    {
+      "id": "salle_forte",
+      "nom": "La Salle Forte",
+      "mur": "est",
+      "centre_seuil_nef": [
+        10.0,
+        0,
+        -0.0
+      ],
+      "centre_seuil_salle": [
+        10.5,
+        0,
+        -0.0
+      ],
+      "largeur": 4.0,
+      "hauteur": 3.4,
+      "direction_vers_salle": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "noeud": "entree_salle_forte"
+    },
+    {
+      "id": "casino_futur",
+      "nom": "Le Casino du Futur",
+      "mur": "est",
+      "centre_seuil_nef": [
+        10.0,
+        0,
+        -16.0
+      ],
+      "centre_seuil_salle": [
+        10.5,
+        0,
+        -16.0
+      ],
+      "largeur": 4.0,
+      "hauteur": 3.4,
+      "direction_vers_salle": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "noeud": "entree_casino_futur"
     }
   ],
+  "niveaux": {
+    "sol": 0.0,
+    "terrasses": 4.5,
+    "prefixe_sols": "sol_",
+    "marche_max": 0.35,
+    "note": "sol_* : surfaces invisibles ; hauteur des pieds = la plus haute surface sous le visiteur, à 0,35 m au plus au-dessus de ses pieds"
+  },
+  "ascenseur": {
+    "bas": [
+      6.9,
+      0,
+      -23.5
+    ],
+    "haut": [
+      6.9,
+      4.5,
+      -23.5
+    ],
+    "noeuds": [
+      "ascenseur_bas",
+      "ascenseur_haut"
+    ],
+    "note": "alternative à l'escalier : le site téléporte d'un palier à l'autre"
+  },
   "collisions": {
     "prefixe": "col_",
-    "note": "boîtes simples, invisibles (extras.collision = 1), tour complet"
+    "note": "boîtes 3D invisibles (extras.collision = 1) : tester aussi la hauteur (balustrades des terrasses au-dessus des bas-côtés)"
   },
   "rendu_threejs": {
-    "conseil": "Aucune lumière dans le .glb. Ciel émissif (Hall_ciel) vu à travers la verrière transparente (alphaMode BLEND). Un soleil directionnel sans ombre, trois ponctuelles sous la coupole. Cadran et lettres en bronze légèrement émissifs.",
+    "conseil": "Aucune lumière dans le .glb. Ciel émissif (Nef_ciel) vu à travers la verrière (alphaMode BLEND). Soleil avec ombres (carte 2048, caméra d'ombre couvrant 24 x 60 m). Globes des lampadaires et cadran émissifs : un bloom léger les fait briller. Masquer sol_* et col_*.",
     "renderer": {
       "toneMapping": "AgXToneMapping",
       "toneMappingExposure": 1.0,
@@ -184,9 +274,9 @@
     },
     "ambiance": {
       "type": "HemisphereLight",
-      "ciel": "#e8eef5",
-      "sol": "#a08868",
-      "intensite": 0.9
+      "ciel": "#dfe8f2",
+      "sol": "#8a7458",
+      "intensite": 0.7
     }
   }
 }
