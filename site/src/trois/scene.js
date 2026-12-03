@@ -6,9 +6,6 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { enveloppeConvexe } from './collisions.js';
 import { construireSalleRemplacement } from './salle-remplacement.js';
 
-// Un obstacle ne bloque que s'il occupe cette tranche de hauteur (en mètres).
-const MARCHE = 0.25;
-const TETE = 1.75;
 
 // Rendu rapproché des images Blender : courbe AgX, puis plus de contraste et de saturation.
 // Un seul réglage pour tout le monde : changer de courbe recompilerait tous les shaders.
@@ -64,12 +61,18 @@ function empreinte(maille) {
   };
 }
 
-/** Empreintes au sol des maillages `col_*` (rendus invisibles). */
+/**
+ * Empreintes au sol des maillages `col_*` et triangles des maillages `sol_*` (tous rendus invisibles).
+ * Chaque obstacle est un polygone [x, z] portant `bas` et `haut` : il ne bloque que le visiteur
+ * dont le corps occupe cette tranche (voir `obstaclesA` dans deplacement.js).
+ */
 export function collisionsDe(racine) {
   racine.updateMatrixWorld(true);
   const cols = [];
+  const sols = [];
   racine.traverse((objet) => {
     if (/^col_/i.test(objet.name)) cols.push(objet);
+    else if (/^sol_/i.test(objet.name)) sols.push(objet);
   });
   const obstacles = [];
   const caches = new Set();
@@ -78,11 +81,26 @@ export function collisionsDe(racine) {
       if (!enfant.isMesh || caches.has(enfant)) return;
       caches.add(enfant);
       const e = empreinte(enfant);
-      if (e.haut > MARCHE && e.bas < TETE) obstacles.push(e.polygone);
+      obstacles.push(Object.assign(e.polygone, { bas: e.bas, haut: e.haut }));
     });
     col.visible = false;
   }
-  return { obstacles, caches, nombre: cols.length };
+  const triangles = [];
+  const a = new THREE.Vector3();
+  for (const sol of sols) {
+    sol.traverse((enfant) => {
+      if (!enfant.isMesh || caches.has(enfant)) return;
+      caches.add(enfant);
+      const g = enfant.geometry;
+      const pos = g.attributes.position;
+      const index = g.index;
+      const n = index ? index.count : pos.count;
+      const sommet = (i) => a.fromBufferAttribute(pos, index ? index.getX(i) : i).applyMatrix4(enfant.matrixWorld).toArray();
+      for (let i = 0; i + 2 < n; i += 3) triangles.push([sommet(i), sommet(i + 1), sommet(i + 2)]);
+    });
+    sol.visible = false;
+  }
+  return { obstacles, caches, nombre: cols.length, triangles };
 }
 
 function analyser(racine, donnees, parent) {
@@ -90,7 +108,7 @@ function analyser(racine, donnees, parent) {
   const versMonde = (v) => (parent ? parent.localToWorld(v) : v);
   const versSalle = (v) => (parent ? parent.worldToLocal(v) : v);
   racine.updateMatrixWorld(true);
-  const { obstacles, caches, nombre } = collisionsDe(racine);
+  const { obstacles, caches, nombre, triangles } = collisionsDe(racine);
   let departObjet = null;
   const oeuvres = [];
 
@@ -142,6 +160,7 @@ function analyser(racine, donnees, parent) {
     racine,
     oeuvres,
     obstacles,
+    triangles,
     aDesCollisions: nombre > 0,
     cliquables,
     limites,

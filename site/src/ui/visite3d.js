@@ -59,6 +59,19 @@ export function pageVisite3d(salle) {
       el('a', { href: '#/accessible', 'data-accessible': true }, 'Visite accessible'),
       el('a', { href: '#/', 'data-enquete': true }, 'Enquête'),
       menuSalles(),
+      el(
+        'label',
+        { class: 'qualite' },
+        'Qualité ',
+        el(
+          'select',
+          { 'data-qualite': true },
+          el('option', { value: 'auto' }, 'Automatique'),
+          el('option', { value: 'elevee' }, 'Élevée'),
+          el('option', { value: 'moyenne' }, 'Moyenne'),
+          el('option', { value: 'basse' }, 'Basse'),
+        ),
+      ),
     ),
     el('div', { class: 'viseur', 'data-viseur': true, 'aria-hidden': 'true' }),
     el('p', { class: 'invite', 'data-invite': true, role: 'status' }),
@@ -66,7 +79,7 @@ export function pageVisite3d(salle) {
     el(
       'p',
       { class: 'aide' },
-      'Cliquez dans la salle pour regarder à la souris (Échap pour la libérer). ZQSD, WASD ou flèches haut et bas pour marcher, flèches gauche et droite pour tourner, E pour examiner, M pour les salles. On passe d’une salle à l’autre en marchant, par le hall central.',
+      'Cliquez dans la salle pour regarder à la souris (Échap pour la libérer). ZQSD, WASD ou flèches haut et bas pour marcher, Maj pour courir, Espace pour sauter, flèches gauche et droite pour tourner, V pour changer de vue, E pour examiner, M pour les salles. On passe d’une salle à l’autre en marchant, par le hall central.',
     ),
     el(
       'div',
@@ -77,6 +90,13 @@ export function pageVisite3d(salle) {
       touche('KeyA', '◀', 'Pas à gauche', 'g'),
       touche('ArrowDown', '▼', 'Reculer', 'bas'),
       touche('KeyD', '▶', 'Pas à droite', 'd'),
+    ),
+    el(
+      'div',
+      { class: 'actions', role: 'group', 'aria-label': 'Actions' },
+      el('button', { type: 'button', class: 'touche action', 'data-action': 'courir', 'aria-pressed': 'false' }, 'Courir'),
+      el('button', { type: 'button', class: 'touche action', 'data-action': 'sauter' }, 'Sauter'),
+      el('button', { type: 'button', class: 'touche action', 'data-action': 'vue', 'aria-pressed': 'false', 'aria-label': 'Vue subjective' }, 'Vue'),
     ),
     el('button', { type: 'button', class: 'bouton examiner', 'data-examiner': true, disabled: true }, 'Examiner l’œuvre'),
     el('p', { class: 'etat', 'data-etat': true, role: 'status' }, 'Chargement de la salle…'),

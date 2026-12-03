@@ -100,11 +100,19 @@ body.en-3d main { flex: 1; min-height: 0; }
 .touche:active { background: var(--accent); color: #000; }
 .tg { grid-area: tg; } .td { grid-area: td; } .haut { grid-area: haut; }
 .g { grid-area: g; } .d { grid-area: d; } .bas { grid-area: bas; }
+.visite > .actions {
+  display: none; right: 0.5rem; bottom: calc(4rem + env(safe-area-inset-bottom)); gap: 0.35rem;
+}
+.touche.action { height: 3rem; padding: 0 0.7rem; font-size: 0.95rem; }
+.touche.action[aria-pressed='true'] { background: var(--accent); color: #000; }
+.bandeau .qualite { font-size: 0.85rem; white-space: nowrap; }
+.bandeau .qualite select { font: inherit; }
 .visite > .examiner { display: none; right: 0.5rem; bottom: calc(0.5rem + env(safe-area-inset-bottom)); max-width: calc(100% - 12rem); }
 
 @media (pointer: coarse) {
   .visite > .commandes { display: grid; }
   .visite > .examiner { display: block; }
+  .visite > .actions { display: flex; }
   .visite > .aide { display: none; }
 }
 @media (prefers-reduced-motion: no-preference) {

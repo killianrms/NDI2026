@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { PMREMGenerator as PMREMGenerateurGPU } from 'three/webgpu';
 import { chargerDonnees, chargerGlb } from '../salles/chargeur.js';
 import { FICHIERS_HALL } from '../salles/disposition.js';
 import {
@@ -11,6 +12,8 @@ import {
 } from './plan-monde.js';
 import { panneau } from './salle-remplacement.js';
 import { collisionsDe, construireScene, creerLumiere } from './scene.js';
+import { obstaclesA } from './deplacement.js';
+import { creerSols } from './sols.js';
 
 // Retiré des GLB : le bout du sas (la sortie vers le hall) et l'ancien « Salle suivante ».
 const A_RETIRER = /^(col_)?sas_(lisere_)?bout|^suite$/i;
@@ -223,17 +226,20 @@ function lumieresDe(analyse, donnees, groupe) {
 export function creerMonde({ renderer, salles, base }) {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x101014);
-  const generateur = new THREE.PMREMGenerator(renderer);
+  // Environnement de reflets : une pièce éclairée filtrée (PMREM), propre au moteur utilisé.
+  const generateur = renderer.isWebGPURenderer ? new PMREMGenerateurGPU(renderer) : new THREE.PMREMGenerator(renderer);
   const piece = new RoomEnvironment();
   const environnement = generateur.fromScene(piece, 0.04);
   piece.dispose();
   generateur.dispose();
   scene.environment = environnement.texture;
-  scene.environmentIntensity = 0.25;
-  renderer.toneMapping = THREE.CustomToneMapping;
-  // Scène fixe : les ombres ne sont recalculées que lorsque la salle éclairée change.
+  scene.environmentIntensity = 0.32;
+  // Avec WebGPURenderer, la courbe est appliquée par la chaîne d'images (rendu.js).
+  if (!renderer.isWebGPURenderer) renderer.toneMapping = THREE.CustomToneMapping;
+  // Les ombres ne sont recalculées que lorsque la salle éclairée change, sauf ombres « vivantes » (qualité).
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.autoUpdate = false;
+  let ombresVivantes = false;
 
   const hall = construireHall(salles);
   scene.add(hall.coque, hall.enseignes, hall.pupitre);
@@ -260,8 +266,11 @@ export function creerMonde({ renderer, salles, base }) {
     scene.add(l);
     return l;
   });
-  // Soleil de la verrière, éteint tant que hall.json n'en demande pas.
+  // Soleil de la verrière, éteint tant que hall.json n'en demande pas. Ses ombres dépendent de la qualité.
   const soleil = new THREE.DirectionalLight(0xffffff, 0);
+  Object.assign(soleil.shadow.camera, { left: -15, right: 15, top: 15, bottom: -15, near: 1, far: 80 });
+  soleil.shadow.bias = -0.0004;
+  soleil.shadow.normalBias = 0.03;
   scene.add(soleil, soleil.target);
   const projecteurs = Array.from({ length: PROJECTEURS }, (_, i) => {
     const l = new THREE.SpotLight(0xffffff, 0);
@@ -287,9 +296,12 @@ export function creerMonde({ renderer, salles, base }) {
 
   const etats = PLACES.map((place) => ({ place, salle: salles[place.i], promesse: null, charge: null }));
   let fixes = [...obstaclesHall(), obstaclePlan()];
+  let trianglesHall = [];
   let obstacles = [];
+  let sols = creerSols();
   const recenser = () => {
     obstacles = [...fixes, ...etats.flatMap((e) => e.charge?.obstacles ?? [barriere(e.place)])];
+    sols = creerSols([...trianglesHall, ...etats.flatMap((e) => e.charge?.triangles ?? [])]);
   };
   recenser();
 
@@ -300,7 +312,7 @@ export function creerMonde({ renderer, salles, base }) {
   let libere = false;
 
   function ombresDeContact(analyse, place, groupe) {
-    for (const polygone of analyse.obstacles) {
+    for (const polygone of obstaclesA(analyse.obstacles, 0)) {
       const points = polygone.map((p) => versLocal(place, p));
       const xs = points.map((p) => p[0]);
       const zs = points.map((p) => p[1]);
@@ -326,8 +338,8 @@ export function creerMonde({ renderer, salles, base }) {
       console.warn('hall.glb illisible : hall de secours conservé.', erreur);
       return false;
     }
-    const { obstacles: cols, nombre } = collisionsDe(racine);
-    if (nombre && !entreesLibres(cols)) {
+    const { obstacles: cols, nombre, triangles, caches } = collisionsDe(racine);
+    if (nombre && !entreesLibres(obstaclesA(cols, 0))) {
       console.info('hall.glb écarté : ses collisions ferment des entrées de salles (voir README, disposition).');
       return false;
     }
@@ -340,7 +352,11 @@ export function creerMonde({ renderer, salles, base }) {
       if (o.isLight) incluses.push(o);
       if (o.name === 'depart_visiteur') departObjet = o;
       if (o.name === 'plan_hall') planObjet = o;
-      if (o.isMesh) o.receiveShadow = true;
+      if (o.isMesh && !caches.has(o)) {
+        o.receiveShadow = true;
+        // Les vitres laissent passer le soleil de la verrière.
+        o.castShadow = ![o.material].flat().some((m) => m.transparent || m.transmission > 0);
+      }
     });
     const sources = incluses.length ? incluses : donnees.lumieres.map(creerLumiere).filter(Boolean);
     const points = sources.filter((l) => l.isPointLight || l.isSpotLight);
@@ -382,7 +398,9 @@ export function creerMonde({ renderer, salles, base }) {
     hall.coque.removeFromParent();
     // Sans aucun col_*, on garde les murs du hall de secours.
     fixes = [...(nombre ? cols : obstaclesHall()), obstaclePlan(plan)];
+    trianglesHall = triangles;
     recenser();
+    reglerOmbres();
     ambianceHall = donnees.rendu.ambiance ?? AMBIANCE_HALL;
     expositionHall = donnees.rendu.exposition;
     maillesHall = maillesDe(racine, hall.enseignes, hall.pupitre);
@@ -444,6 +462,7 @@ export function creerMonde({ renderer, salles, base }) {
       remplacement: analyse.remplacement,
       cliquables: [...analyse.cliquables, retour],
       obstacles: analyse.aDesCollisions ? analyse.obstacles : [...obstaclesGabarit(place), ...analyse.obstacles],
+      triangles: analyse.triangles,
       depart: analyse.depart,
       visible: true,
     };
@@ -482,7 +501,33 @@ export function creerMonde({ renderer, salles, base }) {
       });
     }
     montee = 0;
+    rafraichirOmbres();
+  }
+
+  function rafraichirOmbres() {
     renderer.shadowMap.needsUpdate = true;
+    for (const l of [...projecteurs, soleil]) l.shadow.needsUpdate = true;
+  }
+
+  let qualite = { ombres: 1024, ombresVivantes: false, soleil: false };
+  /** Taille des cartes d'ombres et mise à jour à chaque image (personnage) selon la qualité. */
+  function reglerOmbres(q = qualite) {
+    qualite = q;
+    ombresVivantes = q.ombresVivantes;
+    renderer.shadowMap.autoUpdate = ombresVivantes;
+    const soleilOmbre = q.ombres >= 1024 && soleil.intensity > 0;
+    if (soleil.castShadow !== soleilOmbre) soleil.castShadow = soleilOmbre;
+    for (const l of [...projecteurs.filter((p) => p.castShadow), soleil]) {
+      const taille = l === soleil ? q.ombres * 2 : q.ombres;
+      if (l.shadow.mapSize.x !== taille) {
+        l.shadow.mapSize.set(taille, taille);
+        l.shadow.map?.dispose();
+        l.shadow.map = null;
+      }
+      l.shadow.radius = 3;
+      l.shadow.autoUpdate = ombresVivantes;
+    }
+    rafraichirOmbres();
   }
 
   const couleur = new THREE.Color();
@@ -534,6 +579,8 @@ export function creerMonde({ renderer, salles, base }) {
     },
     salle: (i) => etats[i].charge,
     obstacles: () => obstacles,
+    sols: () => sols,
+    reglerOmbres,
     /** Ce que le regard peut atteindre : le hall et les salles affichées. */
     cibles: () => [
       ...maillesHall,

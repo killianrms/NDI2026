@@ -1,14 +1,22 @@
-// Visite à la première personne dans le musée continu.
+// Visite du musée continu : personnage à la troisième personne (ou vue subjective, touche V),
+// marche, course, saut, et rendu « cinéma » (rendu.js).
 import * as THREE from 'three';
 import { trouverSalle } from '../salles/registre.js';
 import { deplacer } from './collisions.js';
+import { REGLAGES, avancerCorps, creerCorps, obstaclesA } from './deplacement.js';
 import { creerMonde } from './monde.js';
+import { chargerPersonnage } from './personnage.js';
 import { HALL, PLACES, versLocal } from './plan-monde.js';
+import { QUALITES, creerRendu, mouvementReduit } from './rendu.js';
+import { MARCHE_MAX } from './sols.js';
 
 const HAUTEUR_YEUX = 1.6;
-const VITESSE = 2.6; // m/s
 const ROTATION = 1.9; // rad/s
 const PORTEE = 6; // distance maximale pour examiner une œuvre
+const RECUL = 2.7; // distance de la caméra derrière le personnage
+const EPAULE = 0.6; // décalage latéral de la caméra (par-dessus l'épaule)
+const PIVOT = 1.85; // hauteur du pivot : la caméra passe au-dessus de la tête
+const CLE_VUE = 'musee.vue';
 
 // event.code désigne la position physique : KeyW/A/S/D couvre ZQSD et WASD.
 const TOUCHES = {
@@ -20,6 +28,8 @@ const TOUCHES = {
   KeyD: 'droite',
   ArrowLeft: 'tournerGauche',
   ArrowRight: 'tournerDroite',
+  ShiftLeft: 'course',
+  ShiftRight: 'course',
 };
 
 const SALLES_PLACEES = PLACES.map((place) => trouverSalle(place.id));
@@ -44,30 +54,44 @@ export async function lancerVisite({
   conteneur, depart: idDepart, base, surOeuvre, estSuspendue, surLieu = () => {}, surEvenement = () => {},
   delaiImmobile = () => 25_000,
 }) {
-  const renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  const rendu = await creerRendu();
+  const { renderer } = rendu;
   const monde = creerMonde({ renderer, salles: SALLES_PLACEES, base });
   const { scene } = monde;
+  let personnage = null;
   const liberer = () => {
+    personnage?.liberer();
     monde.liberer();
-    renderer.dispose();
-    renderer.forceContextLoss();
+    rendu.liberer();
   };
   let lieu = indiceDe(idDepart);
   try {
-    await monde.chargerHall();
-    if (lieu !== HALL) await monde.charger(lieu);
+    [personnage] = await Promise.all([
+      chargerPersonnage(`${base}modeles/visiteur.glb`),
+      monde.chargerHall().then(() => (lieu !== HALL ? monde.charger(lieu) : null)),
+    ]);
   } catch (erreur) {
     liberer();
     throw erreur;
   }
+  if (personnage) scene.add(personnage.racine);
 
   const camera = new THREE.PerspectiveCamera(70, 1, 0.05, 200);
   camera.rotation.order = 'YXZ';
-  let x;
-  let z;
+  let fovBase = 70;
   let lacet;
   let tangage;
+  const corps = creerCorps(0, 0);
+  // x et z restent les noms utilisés partout : ils lisent et écrivent le corps.
+  let modeVue = 'premiere';
+  try {
+    if (personnage && localStorage.getItem(CLE_VUE) !== 'premiere') modeVue = 'tierce';
+  } catch {
+    if (personnage) modeVue = 'tierce';
+  }
+  let sautDemande = false;
+  let courseTactile = false;
+  let evenements = { saute: false, atterri: false };
 
   /** Point de départ d'une salle (chargée) ou du hall. */
   function departDe(ou) {
@@ -75,10 +99,15 @@ export async function lancerVisite({
     const { position: [px, pz], cible: [cx, cz] } = monde.salle(ou).depart;
     return { x: px, z: pz, lacet: Math.atan2(px - cx, pz - cz), tangage: -0.1 };
   }
+  function poserCorps(px, pz, py = 0) {
+    Object.assign(corps, creerCorps(px, pz, monde.sols().hauteur(px, pz, py + MARCHE_MAX)));
+    personnage?.orienter(lacet + Math.PI);
+  }
   function installer(ou, pose = departDe(ou)) {
     lieu = ou;
     monde.situer(ou);
-    ({ x, z, lacet, tangage } = pose);
+    ({ lacet, tangage } = pose);
+    poserCorps(pose.x, pose.z, pose.y ?? 0);
   }
   installer(lieu, memoire?.id === idDe(lieu) ? memoire.pose : undefined);
 
@@ -90,7 +119,7 @@ export async function lancerVisite({
     immobileSignale = false;
   };
 
-  const canvas = renderer.domElement;
+  const canvas = rendu.canvas;
   canvas.tabIndex = 0;
   canvas.setAttribute('role', 'application');
   conteneur.prepend(canvas);
@@ -104,7 +133,7 @@ export async function lancerVisite({
     const nom = lieu === HALL ? 'Hall central' : `Salle « ${SALLES_PLACEES[lieu].nom} »`;
     canvas.setAttribute(
       'aria-label',
-      `${nom} en 3D. Se déplacer avec Z, Q, S, D ou les flèches, E pour examiner une œuvre, M pour la liste des salles. La visite accessible propose le même contenu sans 3D.`,
+      `${nom} en 3D. Se déplacer avec Z, Q, S, D ou les flèches, Maj pour courir, Espace pour sauter, V pour changer de vue, E pour examiner une œuvre, M pour la liste des salles. La visite accessible propose le même contenu sans 3D.`,
     );
     const provisoire = lieu !== HALL && monde.salle(lieu)?.remplacement;
     etat.textContent = provisoire ? 'Salle provisoire : formes simples en attendant le modèle définitif.' : '';
@@ -117,13 +146,77 @@ export async function lancerVisite({
   rayon.far = PORTEE;
   const centre = new THREE.Vector2(0, 0);
 
-  function placerCamera() {
-    camera.position.set(x, HAUTEUR_YEUX, z);
+  // Caméra : vue subjective avec balancement discret, ou caméra d'épaule qui évite les murs.
+  const pivot = new THREE.Vector3();
+  let recul = RECUL;
+  let pas = 0; // phase de la foulée
+  let affaissement = 0; // petit fléchissement à la réception d'un saut
+  const enVueTierce = () => modeVue === 'tierce' && personnage;
+
+  /** Distance libre depuis le pivot dans la direction (dx, dz), en restant à 0,2 m des obstacles. */
+  function distanceLibre(px, pz, dx, dz, max, hauteur) {
+    const murs = monde.obstacles().filter((o) => o.bas === undefined || (o.bas < hauteur + 0.3 && o.haut > hauteur - 0.4));
+    const normes = Math.hypot(dx, dz) || 1;
+    let libre = 0;
+    for (let d = 0.1; d <= max + 1e-6; d += 0.1) {
+      const qx = px + (dx / normes) * d;
+      const qz = pz + (dz / normes) * d;
+      const [rx, rz] = deplacer([qx, qz], [0, 0], murs, { rayon: 0.22 });
+      if (Math.hypot(rx - qx, rz - qz) > 1e-4) break;
+      libre = d;
+    }
+    return libre;
+  }
+
+  function placerCamera(dt = 0, forcerSubjectif = false) {
     camera.rotation.set(tangage, lacet, 0);
+    const vitesse = Math.hypot(corps.vx, corps.vz);
+    const doux = !mouvementReduit();
+    affaissement = Math.max(0, affaissement - dt * 0.6);
+    if (!enVueTierce() || forcerSubjectif) {
+      let bob = 0;
+      let lateral = 0;
+      if (doux && corps.auSol && vitesse > 0.2) {
+        pas += dt * (4.2 + vitesse * 1.1);
+        const k = Math.min(1, vitesse / REGLAGES.course) * 0.5 + 0.2;
+        bob = Math.abs(Math.sin(pas)) * 0.045 * k - 0.02 * k;
+        lateral = Math.cos(pas) * 0.018 * k;
+      }
+      camera.position.set(
+        corps.x + Math.cos(lacet) * lateral,
+        corps.y + HAUTEUR_YEUX + bob - (doux ? affaissement : 0),
+        corps.z - Math.sin(lacet) * lateral,
+      );
+      personnage && (personnage.racine.visible = false);
+      return;
+    }
+    // Pivot amorti : le cadre suit le personnage avec un léger retard, comme une caméra portée.
+    const cible = new THREE.Vector3(corps.x, corps.y + PIVOT - (doux ? affaissement * 0.5 : 0), corps.z);
+    if (dt === 0 || pivot.distanceTo(cible) > 3) pivot.copy(cible);
+    else pivot.lerp(cible, 1 - Math.exp(-dt * (doux ? 14 : 40)));
+    const avant = new THREE.Vector3(0, 0, -1).applyEuler(camera.rotation);
+    const droite = new THREE.Vector3(Math.cos(lacet), 0, -Math.sin(lacet));
+    const voulu = RECUL * (vitesse > REGLAGES.marche * 1.2 ? 1.1 : 1);
+    // Point d'épaule, puis recul : chacun limité par les murs.
+    const epaule = distanceLibre(pivot.x, pivot.z, droite.x, droite.z, EPAULE, pivot.y);
+    const ex = pivot.x + droite.x * epaule;
+    const ez = pivot.z + droite.z * epaule;
+    const horiz = Math.hypot(avant.x, avant.z);
+    const hauteurCam = pivot.y - avant.y * voulu;
+    const libre = horiz > 0.05 ? distanceLibre(ex, ez, -avant.x, -avant.z, voulu * horiz, hauteurCam) / horiz : voulu;
+    const possible = Math.max(0.25, Math.min(voulu, libre));
+    // Rapprochement immédiat (jamais dans un mur), éloignement progressif.
+    recul = possible < recul || dt === 0 ? possible : recul + (possible - recul) * Math.min(1, dt * 3);
+    // Faute de recul (mur derrière), la caméra monte un peu : la tête du personnage descend dans le cadre.
+    const grue = Math.min(0.45, Math.max(0, voulu - recul) * 0.35);
+    const hauteur = Math.min(corps.y + 2.6, pivot.y - avant.y * recul + grue);
+    camera.position.set(ex - avant.x * recul, Math.max(corps.y + 0.4, hauteur), ez - avant.z * recul);
+    personnage.racine.visible = recul > 0.9;
   }
 
   function viser(point = centre) {
     camera.updateMatrixWorld();
+    rayon.far = PORTEE + (enVueTierce() ? recul : 0);
     rayon.setFromCamera(point, camera);
     for (const touche of rayon.intersectObjects(monde.cibles(), false)) {
       for (let o = touche.object; o; o = o.parent) {
@@ -163,6 +256,14 @@ export async function lancerVisite({
       if (e.code === 'KeyE') {
         e.preventDefault();
         if (!e.repeat) ouvrir(viser());
+      } else if (e.code === 'KeyV') {
+        e.preventDefault();
+        if (!e.repeat) basculerVue();
+      } else if (e.code === 'Space') {
+        // Sur un bouton ou un lien, Espace garde son rôle d'activation.
+        if (e.target instanceof Element && e.target.closest('button, a, summary, [role=button]')) return;
+        e.preventDefault();
+        if (!e.repeat) sautDemande = true;
       } else if (TOUCHES[e.code]) {
         e.preventDefault();
         actives.add(e.code);
@@ -231,13 +332,44 @@ export async function lancerVisite({
     lacet += (actions.has('tournerGauche') - actions.has('tournerDroite')) * ROTATION * dt;
     const f = actions.has('avant') - actions.has('arriere');
     const s = actions.has('droite') - actions.has('gauche');
-    if (!f && !s) return;
-    const pas = (VITESSE * dt) / Math.hypot(f, s);
-    const deplacement = [
-      (-Math.sin(lacet) * f + Math.cos(lacet) * s) * pas,
-      (-Math.cos(lacet) * f - Math.sin(lacet) * s) * pas,
-    ];
-    [x, z] = deplacer([x, z], deplacement, monde.obstacles());
+    const n = Math.hypot(f, s) || 1;
+    const entree = {
+      dx: (-Math.sin(lacet) * f + Math.cos(lacet) * s) / n,
+      dz: (-Math.cos(lacet) * f - Math.sin(lacet) * s) / n,
+      course: actions.has('course') || courseTactile,
+      saut: sautDemande,
+    };
+    sautDemande = false;
+    // Sous-pas de 1/60 s au plus : la physique reste stable si une image tarde.
+    const tranches = Math.max(1, Math.ceil(dt * 60));
+    const bilan = { saute: false, atterri: false };
+    for (let i = 0; i < tranches; i++) {
+      const e = avancerCorps(corps, entree, dt / tranches, { obstacles: monde.obstacles(), sols: monde.sols() });
+      bilan.saute ||= e.saute;
+      bilan.atterri ||= e.atterri;
+      entree.saut = false;
+    }
+    if (bilan.atterri) affaissement = Math.min(0.12, corps.atterrissage * 0.012);
+    evenements = bilan;
+  }
+
+  function basculerVue() {
+    if (!personnage) {
+      etat.textContent = 'Personnage indisponible : vue subjective seulement.';
+      return;
+    }
+    modeVue = modeVue === 'tierce' ? 'premiere' : 'tierce';
+    try {
+      localStorage.setItem(CLE_VUE, modeVue);
+    } catch {
+      /* stockage indisponible */
+    }
+    recul = 0.3;
+    pivot.set(corps.x, corps.y + PIVOT, corps.z);
+    const bouton = conteneur.querySelector('[data-action="vue"]');
+    bouton?.setAttribute('aria-pressed', String(modeVue === 'premiere'));
+    etat.textContent = modeVue === 'tierce' ? 'Vue à la troisième personne.' : 'Vue subjective.';
+    actif();
   }
 
   // Boutons tactiles : maintenir pour se déplacer.
@@ -259,12 +391,44 @@ export async function lancerVisite({
     bouton.addEventListener(
       'click',
       (e) => {
-        if (e.detail === 0) avancer(new Set([TOUCHES[code]]), 0.2);
+        if (e.detail === 0) {
+          for (let i = 0; i < 12; i++) avancer(new Set([TOUCHES[code]]), 1 / 60);
+          corps.vx = 0;
+          corps.vz = 0;
+        }
       },
       options,
     );
   }
   examiner.addEventListener('click', () => ouvrir(viser()), options);
+  // Boutons d'action : courir (bascule), sauter, changer de vue.
+  for (const bouton of conteneur.querySelectorAll('[data-action]')) {
+    const action = bouton.dataset.action;
+    bouton.addEventListener(
+      'click',
+      () => {
+        actif();
+        if (action === 'sauter') sautDemande = true;
+        else if (action === 'vue') basculerVue();
+        else if (action === 'courir') {
+          courseTactile = !courseTactile;
+          bouton.setAttribute('aria-pressed', String(courseTactile));
+        }
+      },
+      options,
+    );
+    bouton.addEventListener('contextmenu', (e) => e.preventDefault(), options);
+  }
+  conteneur.querySelector('[data-action="vue"]')?.setAttribute('aria-pressed', String(modeVue === 'premiere'));
+
+  // Réglage de qualité : automatique (prudent, abaissé si les images ralentissent) ou imposé.
+  const choixQualite = conteneur.querySelector('[data-qualite]');
+  function afficherQualite(niveau) {
+    if (!choixQualite) return;
+    choixQualite.value = rendu.auto() ? 'auto' : niveau;
+    choixQualite.querySelector('option[value="auto"]').textContent = `Automatique (${QUALITES[niveau].nom.toLowerCase()})`;
+  }
+  choixQualite?.addEventListener('change', () => rendu.regler(choixQualite.value), options);
 
   function revenirAuDepart() {
     installer(lieu);
@@ -311,7 +475,7 @@ export async function lancerVisite({
       return null;
     }
     const salle = monde.salle(lieu);
-    const avant = { x, z, lacet, tangage };
+    const avant = { x: corps.x, z: corps.z, y: corps.y, lacet, tangage };
     const origine = departDe(lieu);
     for (let essai = 0; essai < salle.oeuvres.length; essai++) {
       const { objet, oeuvre } = salle.oeuvres[prochaine++ % salle.oeuvres.length];
@@ -324,15 +488,15 @@ export async function lancerVisite({
             const pz = c.z + Math.cos(angle) * distance;
             const [sx, sz] = versLocal(PLACES[lieu], [px, pz]);
             if (Math.abs(sx) > 5.7 || Math.abs(sz) > 5.7) continue;
-            const [lx, lz] = deplacer([px, pz], [0, 0], monde.obstacles());
+            const [lx, lz] = deplacer([px, pz], [0, 0], obstaclesA(monde.obstacles(), 0));
             if (Math.hypot(lx - px, lz - pz) > 0.01) continue;
-            x = px;
-            z = pz;
             lacet = angle;
-            tangage = Math.atan2(c.y - HAUTEUR_YEUX, distance);
-            placerCamera();
-            monde.suivre([x, z], 0);
+            poserCorps(px, pz, 0);
+            tangage = Math.atan2(c.y - corps.y - HAUTEUR_YEUX, distance);
+            placerCamera(0, true);
+            monde.suivre([corps.x, corps.z], 0);
             if (viser() !== oeuvre) continue;
+            placerCamera();
             actif();
             canvas.focus({ preventScroll: true });
             return oeuvre;
@@ -340,7 +504,8 @@ export async function lancerVisite({
         }
       }
     }
-    ({ x, z, lacet, tangage } = avant);
+    ({ lacet, tangage } = avant);
+    poserCorps(avant.x, avant.z, avant.y);
     placerCamera();
     etat.textContent = 'Je n’ai pas trouvé de point de vue dégagé. Utilisez la visite accessible pour lire les œuvres.';
     return null;
@@ -349,7 +514,7 @@ export async function lancerVisite({
   /** Signale à Hubert un visiteur bloqué contre un obstacle, ou immobile. */
   function observer(actions, dt, avantX, avantZ, instant) {
     const marche = actions.has('avant') !== actions.has('arriere') || actions.has('gauche') !== actions.has('droite');
-    const bloque = marche && Math.hypot(x - avantX, z - avantZ) < VITESSE * dt * 0.2;
+    const bloque = marche && Math.hypot(corps.x - avantX, corps.z - avantZ) < REGLAGES.marche * dt * 0.2;
     blocage = bloque ? blocage + dt : Math.min(0, blocage + dt);
     if (blocage > 1.2) {
       blocage = -8;
@@ -368,28 +533,45 @@ export async function lancerVisite({
     renderer.setSize(l, h);
     camera.aspect = l / h;
     // En portrait, on élargit le champ vertical pour garder la salle visible.
-    camera.fov = l < h ? 85 : 70;
+    fovBase = l < h ? 85 : 70;
+    camera.fov = fovBase;
     camera.updateProjectionMatrix();
   }
   const observateur = new ResizeObserver(redimensionner);
   observateur.observe(conteneur);
   redimensionner();
 
+  rendu.preparer(scene, camera, (niveau) => {
+    monde.reglerOmbres(QUALITES[niveau]);
+    afficherQualite(niveau);
+  });
   let dernier = performance.now();
   let affichee = null;
   examiner.disabled = true;
+  let mise = 3;
   renderer.setAnimationLoop((instant) => {
     const dt = Math.min(0.1, Math.max(0, (instant - dernier) / 1000));
     dernier = instant;
-    if (estSuspendue()) actif();
-    else {
+    evenements = { saute: false, atterri: false };
+    if (estSuspendue()) {
+      actif();
+      avancer(new Set(), dt); // le visiteur s'arrête en douceur
+    } else {
       const actions = new Set([...actives].map((c) => TOUCHES[c]));
-      const [avantX, avantZ] = [x, z];
+      const [avantX, avantZ] = [corps.x, corps.z];
       avancer(actions, dt);
       observer(actions, dt, avantX, avantZ, performance.now());
     }
-    placerCamera();
-    const ici = monde.suivre([x, z], dt);
+    personnage?.animer(corps, evenements, dt, REGLAGES);
+    placerCamera(dt);
+    // Course : champ un peu plus large, comme une caméra qui recule (sauf mouvement réduit).
+    const course = !mouvementReduit() && Math.hypot(corps.vx, corps.vz) > REGLAGES.marche * 1.3;
+    const fov = fovBase + (course ? 5 : 0);
+    if (Math.abs(camera.fov - fov) > 0.01) {
+      camera.fov += (fov - camera.fov) * Math.min(1, dt * 4);
+      camera.updateProjectionMatrix();
+    }
+    const ici = monde.suivre([corps.x, corps.z], dt);
     if (ici !== lieu) {
       lieu = ici;
       decrire();
@@ -402,11 +584,20 @@ export async function lancerVisite({
       invite.textContent = vue ? `E : examiner « ${vue.titre} »` : '';
       examiner.disabled = !vue;
     }
-    renderer.render(scene, camera);
+    // Mise au point : sur le personnage en vue tierce, sur ce qui est visé en vue subjective.
+    let voulue = enVueTierce() ? camera.position.distanceTo(pivot) : 4;
+    if (!enVueTierce()) {
+      const touche = rayon.intersectObjects(monde.cibles(), false)[0];
+      if (touche) voulue = touche.distance;
+    }
+    mise += (voulue - mise) * Math.min(1, dt * 5);
+    rendu.mise.distance.value = mise;
+    rendu.mise.longueur.value = Math.max(8, mise * 3);
+    rendu.rendre(dt, instant / 1000);
   });
 
   placerCamera();
-  monde.suivre([x, z], 1);
+  monde.suivre([corps.x, corps.z], 1);
   decrire();
   canvas.focus({ preventScroll: true });
 
@@ -425,7 +616,8 @@ export async function lancerVisite({
   // État consultable pour le diagnostic.
   conteneur.visite = {
     etat: () => ({
-      x, z, lacet, tangage,
+      x: corps.x, y: corps.y, z: corps.z, lacet, tangage, vue: modeVue, auSol: corps.auSol,
+      vitesse: Math.hypot(corps.vx, corps.vz),
       lieu: idDe(lieu),
       remplacement: lieu === HALL ? false : Boolean(monde.salle(lieu)?.remplacement),
       vise: viser()?.id ?? null,
@@ -435,17 +627,31 @@ export async function lancerVisite({
       salles: SALLES_PLACEES.map((s) => s.id),
       oeuvres: lieu === HALL ? [] : monde.salle(lieu).oeuvres.map((o) => o.oeuvre.id),
       obstacles: monde.obstacles(),
-      shaders: renderer.info.programs.length,
-      appels: renderer.info.render.calls,
+      moteur: rendu.webgpu ? 'WebGPU' : 'WebGL 2',
+      qualite: rendu.niveau(),
+      personnage: Boolean(personnage),
+      sols: monde.sols().nombre,
+      appels: renderer.info.render.drawCalls ?? renderer.info.render.calls,
       triangles: renderer.info.render.triangles,
     }),
     placer: (nx, nz, nl, nt = 0) => {
-      x = nx;
-      z = nz;
       lacet = nl;
       tangage = nt;
+      poserCorps(nx, nz, corps.y);
       placerCamera();
     },
+    /** Diagnostic : simule des touches pendant `ms` millisecondes. */
+    appuyer: (codes, ms = 500) => {
+      for (const c of codes) actives.add(c);
+      return new Promise((ok) => setTimeout(() => {
+        for (const c of codes) actives.delete(c);
+        ok();
+      }, ms));
+    },
+    sauter: () => {
+      sautDemande = true;
+    },
+    vue: basculerVue,
   };
 
   return {
@@ -453,7 +659,7 @@ export async function lancerVisite({
     allerVersOeuvre,
     allerA,
     arreter() {
-      memoire = { id: idDe(lieu), pose: { x, z, lacet, tangage } };
+      memoire = { id: idDe(lieu), pose: { x: corps.x, z: corps.z, y: corps.y, lacet, tangage } };
       arret.abort();
       observateur.disconnect();
       renderer.setAnimationLoop(null);

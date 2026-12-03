@@ -7,7 +7,7 @@ Musée virtuel avec une visite en 3D et une visite accessible sans 3D. Les déco
 ```sh
 npm install
 npm run dev       # copie les salles, prépare les images, démarre le serveur de développement
-npm test          # tests : chrono, chargeur, collisions, plan du musée, enquête, Hubert, visite guidée
+npm test          # tests : chrono, chargeur, collisions, déplacement, plan du musée, enquête, Hubert, visite guidée
 npm run build     # copie les salles, prépare les images, construit dist/
 npm run preview   # sert dist/
 npm run salles    # copie seule : ../musee/web vers public/salles
@@ -22,6 +22,10 @@ La copie n'échoue pas si les fichiers sont absents : le site affiche alors une 
 |---|---|---|
 | Avancer, reculer | Z / S (W / S), flèches haut et bas | boutons ▲ ▼ |
 | Pas de côté | Q / D (A / D) | boutons ◀ ▶ |
+| Courir | Maj (maintenue) | bouton « Courir » (bascule) |
+| Sauter | Espace (sauf sur un bouton ou un lien) | bouton « Sauter » |
+| Vue troisième personne ou subjective | V | bouton « Vue » |
+| Qualité du rendu | menu « Qualité » du bandeau | idem |
 | Tourner | souris (cliquer dans la salle), flèches gauche et droite | glisser le doigt, boutons ⟲ ⟳ |
 | Examiner une œuvre | E (centre de l'écran) ou clic | toucher l'œuvre ou « Examiner l'œuvre » |
 | Fermer la fiche | Échap | bouton « Fermer » |
@@ -94,7 +98,9 @@ src/visite-guidee/            plans, mouvements, préférence d’animation
 scripts/preparer-images.mjs   images de la visite guidée (outils/capture.* pour les captures)
 src/enquete/                  détective de données : calcul et journal
 src/mascotte/                 Hubert : conseils, préférences, panneau, dessin
-src/trois/                    visite 3D, monde continu (plan-monde.js pur, monde.js), collisions, salle provisoire
+src/trois/                    visite 3D, monde continu (plan-monde.js pur, monde.js), collisions, salle provisoire,
+                              déplacement et sols (purs), personnage, rendu (WebGPU, repli WebGL 2)
+public/modeles/               personnage du visiteur (CC0)
 src/ui/                       accueil, visite accessible, fiche, enquête, écran de fin
 tests/                        tests node:test
 ```
@@ -118,6 +124,20 @@ Un hall pentagonal, les cinq salles autour (la salle principale face au départ)
 - **Chargement progressif** : la salle d'arrivée d'abord, les autres ensuite ; l'entrée d'une salle pas encore chargée est bloquée.
 - **Performance** : l'intérieur d'une salle n'est affiché que si l'on y est ou si on peut le voir par son entrée ; le nombre de lumières est constant (une salle éclairée à la fois, 3 projecteurs dont 2 avec ombres et 6 ponctuelles au plus, plus le hall), ce qui évite de recompiler les shaders.
 - **Rendu** : courbe AgX renforcée en contraste et saturation (`scene.js`), ombres de contact sous les meubles.
+
+## Déplacement, personnage et rendu
+
+- **Déplacement** (`src/trois/deplacement.js`, pur et testé) : accélération et freinage progressifs, course, saut avec gravité, vitesse recalée sur le déplacement réel (pas d'élan contre un mur). Balancement de tête discret en vue subjective, léger fléchissement à la réception.
+- **Personnage** (`src/trois/personnage.js`, `public/modeles/visiteur.glb`) : repos, marche, course, saut. Caméra d'épaule amortie, raccourcie (et relevée) devant un mur, jamais dans un obstacle. Sans le fichier, la visite passe en vue subjective.
+- **Moteur** (`src/trois/rendu.js`) : Vulkan n'est pas accessible depuis une page web ; on utilise `WebGPURenderer` (`three/webgpu`), qui passe par WebGPU (lui-même sur Vulkan, Direct3D 12 ou Metal) et se replie seul sur WebGL 2. Forcer le repli : `?rendu=webgl`.
+- **Chaîne d'images** (TSL, identique sur les deux moteurs) : ombres PCF adoucies (projecteurs des salles, soleil de la verrière), occlusion ambiante (GTAO, demi-résolution), reflets d'environnement, bloom léger, profondeur de champ discrète (mise au point sur le personnage ou sur ce qui est visé), courbe AgX et étalonnage (contraste, saturation, ombres froides, hautes lumières chaudes), vignettage, grain de film. L'interface HTML n'est pas concernée.
+- **Qualité** : Élevée (tout), Moyenne (sans occlusion ni profondeur de champ), Basse (densité de pixels 1, ombres figées, sans bloom). Choix automatique prudent (Élevée seulement avec WebGPU, 8 cœurs et 8 Go annoncés), abaissé d'un cran si la moyenne passe sous 30 images/s ; un choix manuel est mémorisé. Forcer : `?qualite=basse|moyenne|elevee`.
+- **Mouvement réduit** (`prefers-reduced-motion`) : grain figé, sans balancement, sans élargissement du champ à la course, caméra sans retard.
+- Diagnostic dans la console : `document.querySelector('.visite').visite.infos()` (moteur, qualité, sols) et `.etat()` (position, vue, vitesse).
+
+### Personnage : source et licence
+
+`public/modeles/visiteur.glb` : « Rogue » du **KayKit Character Pack : Adventurers 1.0** de Kay Lousberg (www.kaylousberg.com), licence **CC0 1.0** (domaine public), dépôt GitHub `KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0`, fichier `Characters/gltf/Rogue.glb`. Allégé pour le site (3,6 Mo vers 0,58 Mo) : seules les animations `Idle`, `Walking_A`, `Running_A`, `Jump_Start`, `Jump_Idle`, `Jump_Land` sont gardées et les accessoires (armes) retirés, sans autre modification.
 
 ## Disposition du musée et hall modélisé
 
@@ -144,6 +164,7 @@ Copiés par `npm run salles`. Si `hall.glb` est présent et lisible, il remplace
 - Ne rien construire dans l'emprise des salles, au-delà du seuil de chaque entrée.
 - Prévoir la face des murs d'entrée 2 cm devant la ligne du seuil. Le site pose l'enseigne (2,5 x 0,83 m, centrée à 3,2 m) 4 cm devant cette ligne et l'encadrement lumineux de l'entrée 3 cm devant : laisser cette place libre.
 - `col_*` : collisions, une boîte par obstacle. Elles doivent fermer tout le tour de la place, jambages compris, sinon le visiteur peut sortir du musée. Sans aucun `col_*`, les murs invisibles du pentagone sont conservés.
+- `sol_*` : sols praticables en hauteur (escaliers, rampes, mezzanine), voir les conventions ci-dessous.
 - `depart_visiteur` : départ dans le hall (regard vers `depart.cible` du JSON, sinon vers le plan).
 - `plan_hall` (facultatif, objet vide) : position et orientation du pupitre du plan (face lisible vers +Z glTF), par défaut en (0 ; 1). Son emprise de 1,8 x 0,7 m est ajoutée aux collisions.
 - Le dôme et le ciel doivent être dans le GLB (matériaux émissifs) : le fond de la scène est sombre.
@@ -153,8 +174,9 @@ Copiés par `npm run salles`. Si `hall.glb` est présent et lisible, il remplace
 
 - `oeuvre_*` : groupe cliquable, de même nom que l'`id` de l'œuvre (ou que son champ `noeud` dans le JSON) ;
 - `depart_visiteur` : position de départ (le regard est tourné vers les œuvres, ou vers `depart.cible` du JSON) ;
-- `col_*` : collisions, rendues invisibles. Utiliser une boîte par obstacle (l'empreinte au sol est convexe : un seul maillage entourant toute la salle ne convient pas). Les volumes de moins de 25 cm de haut ou situés au-dessus de la tête ne bloquent pas ;
-- le sol est supposé à la hauteur 0 (yeux à 1,6 m).
+- `col_*` : collisions, rendues invisibles. Utiliser une boîte par obstacle (l'empreinte au sol est convexe : un seul maillage entourant toute la salle ne convient pas). Une boîte ne bloque que si elle occupe la tranche du corps au-dessus des pieds du visiteur (de +0,25 m à +1,75 m) : une rambarde de mezzanine bloque celui qui est sur la mezzanine, pas celui qui passe dessous ;
+- `sol_*` : sols praticables, rendus invisibles (un maillage simple suffit : dessus des marches, plan incliné d'une rampe, dalle de mezzanine). Seules comptent les faces tournées vers le haut et de pente inférieure à 60°. Le sol par défaut reste le plan y = 0, partout. Le visiteur monte d'une surface à l'autre si l'écart ne dépasse pas **0,35 m** (marche franchissable) ; une surface plus haute, à moins de 1,75 m au-dessus des pieds, l'arrête comme un mur. Il descend une rampe ou un escalier collé au sol (écarts de 0,35 m au plus) ; au-delà il tombe, et aucune chute ne traverse une surface `sol_*`. Prévoir des `col_*` (rambardes) au bord des parties hautes ;
+- yeux à 1,6 m au-dessus du sol courant ; le point de départ peut être sur une surface `sol_*`.
 
 ## Format du JSON
 
