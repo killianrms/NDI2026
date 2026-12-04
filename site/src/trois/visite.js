@@ -8,7 +8,9 @@ import { cadrerOeuvre, tourner as tournerAutour } from './cadrage.js';
 import { deplacer } from './collisions.js';
 import { REGLAGES, avancerCorps, creerCorps, obstaclesA } from './deplacement.js';
 import { creerMonde } from './monde.js';
-import { chargerPersonnage } from './personnage.js';
+import { chargerPersonnage, estStatue } from './personnage.js';
+import { creerAmbiance } from './ambiance.js';
+import { creerEveil, doitEveiller, marquerVu } from './eveil.js';
 import { HALL, PLACES, dansSalle, versLocal } from './plan-monde.js';
 import { QUALITES, creerRendu, mouvementReduit } from './rendu.js';
 import { MARCHE_MAX } from './sols.js';
@@ -42,6 +44,33 @@ const indiceDe = (id) => {
 };
 const idDe = (lieu) => (lieu === HALL ? HALL : SALLES_PLACEES[lieu].id);
 
+/**
+ * Les ombres du musée sont figées (rendu.js) : le personnage n'y projette plus rien, sinon son
+ * ombre resterait là où il était au dernier calcul. Il reçoit à la place une tache douce au sol.
+ */
+function creerOmbreContact(racine) {
+  racine.traverse((o) => {
+    if (o.isMesh) o.castShadow = false;
+  });
+  const toile = document.createElement('canvas');
+  toile.width = toile.height = 64;
+  const c = toile.getContext('2d');
+  const degrade = c.createRadialGradient(32, 32, 0, 32, 32, 32);
+  degrade.addColorStop(0, 'rgba(255,255,255,1)');
+  degrade.addColorStop(0.45, 'rgba(255,255,255,0.6)');
+  degrade.addColorStop(1, 'rgba(255,255,255,0)');
+  c.fillStyle = degrade;
+  c.fillRect(0, 0, 64, 64);
+  const tache = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.95, 0.95),
+    new THREE.MeshBasicMaterial({ color: 0x000000, alphaMap: new THREE.CanvasTexture(toile), transparent: true, depthWrite: false }),
+  );
+  tache.rotation.x = -Math.PI / 2;
+  tache.name = 'ombre_visiteur';
+  tache.renderOrder = 1;
+  return tache;
+}
+
 // Dernière position, pour reprendre sa place après un détour (enquête, fiche accessible).
 let memoire = null;
 
@@ -59,7 +88,7 @@ export async function lancerVisite({
 }) {
   const rendu = await creerRendu();
   const { renderer } = rendu;
-  const monde = creerMonde({ renderer, salles: SALLES_PLACEES, base });
+  const monde = creerMonde({ renderer, salles: SALLES_PLACEES, base, prechauffer: (objet) => rendu.prechauffer(objet) });
   const { scene } = monde;
   let personnage = null;
   const liberer = () => {
@@ -78,6 +107,8 @@ export async function lancerVisite({
     throw erreur;
   }
   if (personnage) scene.add(personnage.racine);
+  const ombrePersonnage = personnage ? creerOmbreContact(personnage.racine) : null;
+  if (ombrePersonnage) scene.add(ombrePersonnage);
 
   const camera = new THREE.PerspectiveCamera(70, 1, 0.05, 260);
   camera.rotation.order = 'YXZ';
@@ -644,6 +675,35 @@ export async function lancerVisite({
     monde.reglerOmbres(QUALITES[niveau]);
     afficherQualite(niveau);
   });
+  // Ambiance jour ou nuit (ambiance.js) et éveil de la statue (eveil.js) : une fois par session, par le hall.
+  const ambiance = creerAmbiance(rendu);
+  let eveil = null;
+  let stockage = null;
+  try {
+    stockage = sessionStorage;
+  } catch {
+    /* stockage indisponible */
+  }
+  const urlPersonnage = `${base}modeles/visiteur.glb`;
+  if (personnage && doitEveiller({ depart: idDepart, memoire, statue: estStatue(urlPersonnage), recherche: location.search, stockage })) {
+    marquerVu(stockage);
+    eveil = creerEveil({
+      scene, camera, personnage, conteneur, ambiance, reduit: mouvementReduit(),
+      arrivee: { x: corps.x, y: corps.y, z: corps.z, orientation: lacet + Math.PI },
+      poseJeu: () => {
+        placerCamera(0);
+        personnage.racine.visible = true;
+        return { position: camera.position.clone(), quaternion: camera.quaternion.clone() };
+      },
+      surFin: () => {
+        eveil = null;
+        placerCamera(0);
+        actif();
+        canvas.focus({ preventScroll: true });
+      },
+    });
+  } else ambiance.definirAmbiance(1);
+
   let dernier = performance.now();
   let affichee = null;
   examiner.disabled = true;
@@ -651,6 +711,16 @@ export async function lancerVisite({
   renderer.setAnimationLoop((instant) => {
     const dt = Math.min(0.1, Math.max(0, (instant - dernier) / 1000));
     dernier = instant;
+    if (eveil) {
+      // Séquence d'ouverture : la statue et la caméra sont pilotées par eveil.js.
+      eveil.animer(dt);
+      const ombre = scene.getObjectByName('ombre_visiteur');
+      if (ombre) ombre.visible = false;
+      monde.suivre([corps.x, corps.z], dt);
+      rendu.mise.distance.value = personnage.racine.position.distanceTo(camera.position);
+      rendu.rendre(dt, instant / 1000);
+      return;
+    }
     evenements = { saute: false, atterri: false };
     if (estSuspendue()) {
       actif();
@@ -664,6 +734,14 @@ export async function lancerVisite({
       observer(actions, dt, avantX, avantZ, performance.now());
     }
     personnage?.animer(corps, evenements, dt, REGLAGES);
+    if (ombrePersonnage) {
+      // Ombre de contact sous les pieds, plus pâle et plus large pendant un saut.
+      const hauteur = Math.max(0, corps.y - corps.niveau);
+      ombrePersonnage.position.set(corps.x, corps.niveau + 0.012, corps.z);
+      ombrePersonnage.scale.setScalar(1 + hauteur * 0.4);
+      ombrePersonnage.material.opacity = 0.55 * Math.max(0, 1 - hauteur / 1.5);
+      ombrePersonnage.visible = personnage.racine.visible && !plan;
+    }
     if (plan) {
       if (personnage) personnage.racine.visible = false;
       animerPlan(dt);
@@ -767,6 +845,12 @@ export async function lancerVisite({
       sautDemande = true;
     },
     vue: basculerVue,
+    /** Ambiance : 0 = jour, 1 = nuit (ambiance.js). */
+    definirAmbiance: ambiance.definirAmbiance,
+    nuit: ambiance.nuit,
+    eveil: () => eveil?.temps() ?? null,
+    passerEveil: () => eveil?.passer(),
+    figerEveil: (oui) => eveil?.figer(oui),
   };
 
   return {
@@ -775,6 +859,7 @@ export async function lancerVisite({
     allerVersOeuvre,
     allerA,
     arreter() {
+      eveil?.passer();
       memoire = { id: idDe(lieu), pose: { x: corps.x, z: corps.z, y: corps.y, lacet, tangage } };
       arret.abort();
       observateur.disconnect();

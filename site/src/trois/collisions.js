@@ -18,6 +18,23 @@ export function enveloppeConvexe(points) {
   return [...moitie(tries), ...moitie(tries.reverse())];
 }
 
+// Boîte [minX, minZ, maxX, maxZ] de chaque polygone, calculée une fois (les polygones ne changent pas).
+const boites = new WeakMap();
+function boiteDe(polygone) {
+  let b = boites.get(polygone);
+  if (!b) {
+    b = [Infinity, Infinity, -Infinity, -Infinity];
+    for (const [x, z] of polygone) {
+      b[0] = Math.min(b[0], x);
+      b[1] = Math.min(b[1], z);
+      b[2] = Math.max(b[2], x);
+      b[3] = Math.max(b[3], z);
+    }
+    boites.set(polygone, b);
+  }
+  return b;
+}
+
 /** Repousse le point hors du polygone (anti-horaire) élargi du rayon. */
 function repousser([x, z], polygone, rayon) {
   let dedans = polygone.length >= 3;
@@ -63,7 +80,12 @@ export function deplacer(depart, deplacement, obstacles, { rayon = 0.3, limites 
     x += deplacement[0] / pas;
     z += deplacement[1] / pas;
     for (let passe = 0; passe < 2; passe++) {
-      for (const obstacle of obstacles) [x, z] = repousser([x, z], obstacle, rayon);
+      for (const obstacle of obstacles) {
+        // Polygone convexe : hors de sa boîte élargie du rayon, le point n'est pas touché.
+        const b = boiteDe(obstacle);
+        if (x < b[0] - rayon || x > b[2] + rayon || z < b[1] - rayon || z > b[3] + rayon) continue;
+        [x, z] = repousser([x, z], obstacle, rayon);
+      }
     }
     if (limites) {
       x = Math.min(limites.maxX - rayon, Math.max(limites.minX + rayon, x));

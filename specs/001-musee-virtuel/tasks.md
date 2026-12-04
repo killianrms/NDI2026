@@ -68,8 +68,9 @@ l'écran poker affiche « IA contre 4 ». Scripts, `.blend`, `.glb` et `.json` r
   verrière percée. Prévoir de vraies ouvertures (fenêtres, verrière) et des luminaires modélisés : le site
   ajoute la nuit, le clair de lune et des rayons à travers ces ouvertures. Livrer salle par salle
 
-Lots du Claude de Clément (2 h) : T044 superposition de textures du mur côté hall et saccades ; T045 personnage
-statue (buste de César au corps sculpté) et animation d'éveil ; T046 nuit, clair de lune, rayons lumineux, grain.
+Lots du Claude de Clément : T044 superposition de textures du mur côté hall et saccades (fait) ; T045 personnage
+statue (buste de César au corps sculpté) et animation d'éveil (fait, modèle à améliorer, T047) ; T046 nuit, clair de lune, rayons, brume, grain ; T048 montage
+de caméra en visite libre.
 
 ## Après la carte it. 1
 

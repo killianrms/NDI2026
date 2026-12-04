@@ -1,7 +1,7 @@
 // Moteur de rendu de la visite : WebGPU quand le navigateur le permet, WebGL 2 sinon
 // (repli automatique de WebGPURenderer), et chaîne d'images « cinéma » en TSL, commune aux deux.
 import { animationsReduites } from '../visite-guidee/preference.js';
-import { NoToneMapping, PCFShadowMap, RenderPipeline, WebGPURenderer } from 'three/webgpu';
+import { NoToneMapping, PCFShadowMap, RenderPipeline, Vector3, WebGPURenderer } from 'three/webgpu';
 import {
   agxToneMapping, clamp, float, length, luminance, max, mix, mrt, normalView,
   output, pass, pow, rand, screenSize, screenUV, smoothstep, sRGBTransferOETF, uniform, vec2, vec3, vec4,
@@ -10,10 +10,15 @@ import { ao } from 'three/addons/tsl/display/GTAONode.js';
 import { bloom } from 'three/addons/tsl/display/BloomNode.js';
 import { dof } from 'three/addons/tsl/display/DepthOfFieldNode.js';
 
-/** Réglages par niveau. `ratio` plafonne la densité de pixels. */
+/**
+ * Réglages par niveau. `ratio` plafonne la densité de pixels. Les ombres sont figées à tous les
+ * niveaux (`ombresVivantes: false`) : les recalculer à chaque image redessinait tout le musée deux
+ * ou trois fois de plus (près de 2 500 appels de dessin, 30 ms par image). Le personnage a une
+ * ombre de contact à la place (visite.js).
+ */
 export const QUALITES = {
-  elevee: { nom: 'Élevée', ratio: 1.5, ombres: 2048, ombresVivantes: true, ao: true, dof: true, bloom: true },
-  moyenne: { nom: 'Moyenne', ratio: 1.25, ombres: 1024, ombresVivantes: true, ao: false, dof: false, bloom: true },
+  elevee: { nom: 'Élevée', ratio: 1.5, ombres: 2048, ombresVivantes: false, ao: true, dof: true, bloom: true },
+  moyenne: { nom: 'Moyenne', ratio: 1.25, ombres: 1024, ombresVivantes: false, ao: false, dof: false, bloom: true },
   basse: { nom: 'Basse', ratio: 1, ombres: 512, ombresVivantes: false, ao: false, dof: false, bloom: false },
 };
 const ORDRE = ['basse', 'moyenne', 'elevee'];
@@ -60,6 +65,8 @@ export async function creerRendu({ forcerWebGL = new URLSearchParams(location.se
 
   // Paramètres animés depuis la visite.
   const exposition = uniform(1);
+  // Ambiance (jour ou nuit, ambiance.js) : facteur d'exposition et teinte appliquée avant la courbe.
+  const ambiance = { exposition: 1, teinte: uniform(new Vector3(1, 1, 1)) };
   const instant = uniform(0);
   const grain = uniform(mouvementReduit() ? 0.022 : 0.035);
   const mise = { distance: uniform(3), longueur: uniform(6), bokeh: uniform(0.7) };
@@ -87,7 +94,7 @@ export async function creerRendu({ forcerWebGL = new URLSearchParams(location.se
       couleur = vec4(couleur.rgb.mul(mix(float(1), occlusion.getTextureNode().r, 0.85)), 1);
     }
     if (q.dof) couleur = dof(couleur, passe.getViewZNode(), mise.distance, mise.longueur, mise.bokeh);
-    let lumiere = couleur.rgb;
+    let lumiere = couleur.rgb.mul(ambiance.teinte);
     if (q.bloom) lumiere = lumiere.add(bloom(couleur, 0.12, 0.3, 1).rgb);
 
     // Courbe AgX, puis l'étalonnage des images Blender : contraste, saturation, ombres froides, hautes lumières chaudes.
@@ -133,6 +140,7 @@ export async function creerRendu({ forcerWebGL = new URLSearchParams(location.se
     renderer,
     webgpu,
     exposition,
+    ambiance,
     mise,
     canvas: renderer.domElement,
     qualite: () => QUALITES[niveau],
@@ -159,8 +167,26 @@ export async function creerRendu({ forcerWebGL = new URLSearchParams(location.se
       construire();
       surQualite(niveau);
     },
+    /**
+     * Envoie au GPU les textures d'un objet pas encore ajouté à la scène, une par image : envoyées
+     * toutes ensemble à sa première apparition, elles figeaient l'image 200 à 800 ms.
+     * (`compileAsync` n'est pas utilisé : vers la cible de la passe, il produit des erreurs de
+     * validation WebGPU avec three r187, et vers l'écran il ne prépare pas les bons pipelines.)
+     */
+    async prechauffer(objet) {
+      const textures = new Set();
+      objet.traverse((o) => {
+        for (const m of [o.material].flat()) {
+          if (m) for (const v of Object.values(m)) if (v?.isTexture) textures.add(v);
+        }
+      });
+      for (const texture of textures) {
+        renderer.initTexture(texture);
+        await new Promise((ok) => requestAnimationFrame(() => ok()));
+      }
+    },
     rendre(dt, secondes) {
-      exposition.value = renderer.toneMappingExposure;
+      exposition.value = renderer.toneMappingExposure * ambiance.exposition;
       if (!mouvementReduit()) instant.value = secondes % 100;
       pipeline.render();
       surveiller(dt);

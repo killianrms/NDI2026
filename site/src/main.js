@@ -136,7 +136,8 @@ function poser(page, titre) {
 const salleOuverte = (id) => (trouverSalle(id)?.ouverte ? trouverSalle(id) : null);
 
 /** Lieu demandé par l'adresse : une salle, le hall, ou à défaut la salle principale. */
-const salleDemandee = (id) => (id === 'hall' ? null : salleOuverte(id) ?? salleParDefaut());
+// `#/3d` sans salle entre par le hall, où la statue s'éveille (trois/eveil.js).
+const salleDemandee = (id) => (!id || id === 'hall' ? null : salleOuverte(id) ?? salleParDefaut());
 
 const titrer = (titre) => {
   document.title = titre ? `${titre} · ${NOM}` : NOM;

@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { PMREMGenerator as PMREMGenerateurGPU } from 'three/webgpu';
 import { chargerDonnees, chargerGlb } from '../salles/chargeur.js';
 import { DISPOSITION, FICHIERS_HALL, hallCompatible } from '../salles/disposition.js';
@@ -25,6 +26,91 @@ const PONCTUELLES = 6;
 const PORTEE_SALLE = 12;
 const AMBIANCE_HALL = { ciel: 0xdfe6ff, sol: 0x4a3b30, intensite: 0.75 };
 const AMBIANCE_PROVISOIRE = { ciel: 0xdfe6ff, sol: 0x4a3b30, intensite: 0.6 };
+
+// Les murs longs de la nef (x de ±10 à ±10,5) et le mur d'entrée des salles (z local de 10 à
+// 10,3) se recouvrent : leurs faces en x = ±10,5 sont confondues et scintillent vues de la salle.
+// La face côté salle du mur de la nef recule donc de 2 cm, cachée derrière le mur de la salle.
+const RETRAIT = 0.02;
+const FACE_EXTERIEURE = NEF.demiLargeur + NEF.mur;
+
+/**
+ * Recule de RETRAIT, vers la nef, les sommets posés sur la face extérieure (x = ±10,5) des
+ * maillages contenus dans l'épaisseur des murs longs (murs, dessus des entrées, seuils).
+ */
+function reculerFacesSalles(racine, exclus = new Set()) {
+  racine.updateMatrixWorld(true);
+  const boite = new THREE.Box3();
+  const p = new THREE.Vector3();
+  racine.traverse((o) => {
+    if (!o.isMesh || exclus.has(o)) return;
+    boite.setFromObject(o);
+    const dansMur = (bas, haut) => bas >= NEF.demiLargeur - 0.01 && haut <= FACE_EXTERIEURE + 0.01;
+    if (!dansMur(boite.min.x, boite.max.x) && !dansMur(-boite.max.x, -boite.min.x)) return;
+    const geometrie = o.geometry.clone();
+    const position = geometrie.attributes.position;
+    const inverse = o.matrixWorld.clone().invert();
+    let touches = 0;
+    for (let i = 0; i < position.count; i++) {
+      p.fromBufferAttribute(position, i).applyMatrix4(o.matrixWorld);
+      if (Math.abs(Math.abs(p.x) - FACE_EXTERIEURE) > 0.002) continue;
+      p.x = Math.sign(p.x) * (FACE_EXTERIEURE - RETRAIT);
+      p.applyMatrix4(inverse);
+      position.setXYZ(i, p.x, p.y, p.z);
+      touches++;
+    }
+    if (!touches) return geometrie.dispose();
+    geometrie.computeBoundingBox();
+    geometrie.computeBoundingSphere();
+    o.geometry = geometrie;
+  });
+}
+
+/**
+ * Fusionne par matériau les maillages opaques et fixes d'un modèle (le hall : 1 700 maillages
+ * pour 22 matériaux). Chaque appel de dessin coûte du temps processeur, dans le rendu comme dans
+ * chaque carte d'ombre : quelques dizaines de maillages fusionnés remplacent ces 1 700 appels.
+ * Les maillages d'origine sortent de la scène mais gardent leur position dans le monde : ils
+ * servent encore à viser (lancer de rayons), bien plus vite que les grands maillages fusionnés.
+ * @returns {THREE.Mesh[]} les maillages d'origine retirés
+ */
+function fusionnerParMateriau(racine, exclus, garder = () => false) {
+  racine.updateMatrixWorld(true);
+  const lots = new Map();
+  racine.traverse((o) => {
+    if (!o.isMesh || o.isSkinnedMesh || o.isInstancedMesh || o.children.length || exclus.has(o) || garder(o)) return;
+    if (!o.visible || o.parent && !o.parent.visible) return;
+    const m = o.material;
+    if (Array.isArray(m) || m.transparent || m.transmission > 0 || o.matrixWorld.determinant() < 0) return;
+    const g = o.geometry;
+    if (Object.keys(g.morphAttributes ?? {}).length) return;
+    const attributs = Object.keys(g.attributes).sort().map((n) => `${n}:${g.attributes[n].itemSize}:${g.attributes[n].normalized}`);
+    const cle = [m.uuid, o.castShadow, o.receiveShadow, Boolean(g.index), ...attributs].join('|');
+    if (!lots.has(cle)) lots.set(cle, []);
+    lots.get(cle).push(o);
+  });
+  const originaux = [];
+  for (const mailles of lots.values()) {
+    if (mailles.length < 2) continue;
+    const copies = mailles.map((o) => o.geometry.clone().applyMatrix4(o.matrixWorld));
+    const geometrie = mergeGeometries(copies, false);
+    for (const c of copies) c.dispose();
+    if (!geometrie) continue;
+    const fusion = new THREE.Mesh(geometrie, mailles[0].material);
+    fusion.name = `fusion_${mailles[0].material.name || 'materiau'}`;
+    fusion.castShadow = mailles[0].castShadow;
+    fusion.receiveShadow = mailles[0].receiveShadow;
+    fusion.userData.fusion = true;
+    racine.add(fusion);
+    for (const o of mailles) {
+      // Position du monde reportée dans la matrice locale : l'objet reste en place hors de la scène.
+      o.matrixWorld.decompose(o.position, o.quaternion, o.scale);
+      o.removeFromParent();
+      o.updateMatrixWorld(true);
+      originaux.push(o);
+    }
+  }
+  return originaux;
+}
 
 const MUR_HALL = '#d9cfbf';
 const ACCENT = '#ffd166';
@@ -115,7 +201,9 @@ function construireHall(salles) {
   for (const boite of obstaclesHall()) {
     const xs = boite.map((p) => p[0]);
     const zs = boite.map((p) => p[1]);
-    const [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
+    let [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
+    // Mur long : sa face côté salles recule (voir RETRAIT).
+    if (x1 - x0 <= e + 1e-6) [x0, x1] = x0 < 0 ? [x0 + RETRAIT, x1] : [x0, x1 - RETRAIT];
     hall.add(bloc(x1 - x0, HAUTEUR_HALL, z1 - z0, mur, (x0 + x1) / 2, HAUTEUR_HALL / 2, (z0 + z1) / 2));
   }
   const largeur = GABARIT.entree.largeur;
@@ -123,10 +211,11 @@ function construireHall(salles) {
     const cote = new THREE.Group();
     cote.position.set(place.origine[0], 0, place.origine[1]);
     cote.rotation.y = place.angle;
-    const milieu = (FACE_SALLE + FACE_NEF) / 2;
+    const milieu = (FACE_SALLE + RETRAIT + FACE_NEF) / 2;
     cote.add(
-      bloc(largeur, HAUTEUR_HALL - h, e, mur, 0, (HAUTEUR_HALL + h) / 2, milieu),
-      bloc(largeur, 0.1, e, sol, 0, -0.05, milieu), // seuil
+      bloc(largeur, HAUTEUR_HALL - h, e - RETRAIT, mur, 0, (HAUTEUR_HALL + h) / 2, milieu),
+      // Seuil, 4 mm au-dessus des sols de la nef et de la salle pour ne pas se confondre avec eux.
+      bloc(largeur, 0.1, e, sol, 0, -0.046, (FACE_SALLE + FACE_NEF) / 2),
     );
     hall.add(cote);
     const salle = salles[place.i];
@@ -231,7 +320,12 @@ export function jeter(racine) {
   });
 }
 
-export function creerMonde({ renderer, salles, base }) {
+/**
+ * @param {object} options
+ * @param {(objet: THREE.Object3D) => Promise<void>} [options.prechauffer] envoie au GPU les textures
+ *   d'une salle avant son ajout à la scène (rendu.js)
+ */
+export function creerMonde({ renderer, salles, base, prechauffer = async () => {} }) {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x101014);
   // Environnement de reflets : une pièce éclairée filtrée (PMREM), propre au moteur utilisé.
@@ -261,6 +355,7 @@ export function creerMonde({ renderer, salles, base }) {
     return mailles;
   };
   let maillesHall = maillesDe(hall.coque, hall.enseignes, hall.pupitre);
+  const horsScene = []; // maillages remplacés par leur fusion, gardés pour viser
   let ambianceHall = AMBIANCE_HALL;
   let expositionHall = 1;
   let departHall = DEPART_HALL;
@@ -363,6 +458,7 @@ export function creerMonde({ renderer, salles, base }) {
       console.info('hall.glb écarté : ses collisions ferment des entrées de salles (voir README, disposition).');
       return false;
     }
+    reculerFacesSalles(racine, caches);
     scene.add(racine);
 
     const incluses = [];
@@ -430,7 +526,10 @@ export function creerMonde({ renderer, salles, base }) {
     reglerOmbres();
     ambianceHall = donnees.rendu.ambiance ?? AMBIANCE_HALL;
     expositionHall = donnees.rendu.exposition;
-    maillesHall = maillesDe(racine, hall.enseignes, hall.pupitre);
+    const originaux = fusionnerParMateriau(racine, caches, (o) => /^Nef_ciel/i.test(cielDe(o)));
+    horsScene.push(...originaux);
+    // Le regard et le cadrage visent les maillages d'origine (petits, donc rapides à tester).
+    maillesHall = [...originaux, ...maillesDe(racine, hall.enseignes, hall.pupitre).filter((o) => !o.userData.fusion)];
     return true;
   }
 
@@ -438,10 +537,10 @@ export function creerMonde({ renderer, salles, base }) {
     const { place, salle } = etat;
     const [donnees, glb] = await Promise.all([chargerDonnees(salle, { base }), chargerGlb(salle, { base })]);
     if (libere) return null;
+    // La salle est montée hors de la scène, ses textures envoyées au GPU, puis seulement ajoutée.
     const groupe = new THREE.Group();
     groupe.position.set(place.origine[0], 0, place.origine[1]);
     groupe.rotation.y = place.angle;
-    scene.add(groupe);
     groupe.updateMatrixWorld(true);
     const analyse = await construireScene(donnees, glb, {
       parent: groupe,
@@ -455,7 +554,6 @@ export function creerMonde({ renderer, salles, base }) {
     });
     // Le monde a pu être libéré pendant la construction : on jette la salle au lieu de l'installer.
     if (libere) {
-      groupe.removeFromParent();
       jeter(groupe);
       return null;
     }
@@ -479,12 +577,26 @@ export function creerMonde({ renderer, salles, base }) {
       maille.receiveShadow = true;
       boite.setFromObject(maille).applyMatrix4(inverse);
       const murEntree = boite.min.z >= FACE_SALLE - 0.05;
-      if (!murEntree) interieur.push(maille);
+      // Murs, sol et plafond (12 m et plus) restent aussi affichés : ombres figées, ils doivent
+      // toujours figurer dans la carte d'ombre du soleil, sinon il éclairerait l'intérieur des salles.
+      const taille = boite.getSize(new THREE.Vector3());
+      const enveloppe = Math.max(taille.x, taille.z) >= 12 && !maille.userData.oeuvre;
+      if (!murEntree && !enveloppe) interieur.push(maille);
     }
     ombresDeContact(analyse, place, groupe);
     groupe.traverse((o) => {
       if (o.isMesh && o.material === contact) interieur.push(o);
     });
+    try {
+      await prechauffer(groupe);
+    } catch (erreur) {
+      console.warn('Préchauffage de la salle impossible : textures envoyées au premier affichage.', erreur);
+    }
+    if (libere) {
+      jeter(groupe);
+      return null;
+    }
+    scene.add(groupe);
 
     etat.charge = {
       donnees,
@@ -502,6 +614,7 @@ export function creerMonde({ renderer, salles, base }) {
     };
     recenser();
     if (eclairee === place.i) eclairee = null; // ses lumières viennent d'arriver
+    rafraichirOmbres(); // une seule image : la salle entre dans les ombres figées
     return etat.charge;
   }
 
@@ -535,12 +648,12 @@ export function creerMonde({ renderer, salles, base }) {
       });
     }
     montee = 0;
-    rafraichirOmbres();
+    rafraichirOmbres(false); // le soleil n'a pas bougé : sa grande carte reste telle quelle
   }
 
-  function rafraichirOmbres() {
+  function rafraichirOmbres(avecSoleil = true) {
     renderer.shadowMap.needsUpdate = true;
-    for (const l of [...projecteurs, soleil]) l.shadow.needsUpdate = true;
+    for (const l of avecSoleil ? [...projecteurs, soleil] : projecteurs) l.shadow.needsUpdate = true;
   }
 
   let qualite = { ombres: 1024, ombresVivantes: false, soleil: false };
@@ -641,6 +754,7 @@ export function creerMonde({ renderer, salles, base }) {
       libere = true;
       if (!hall.coque.parent) scene.add(hall.coque); // à libérer aussi
       jeter(scene);
+      for (const o of horsScene) o.geometry?.dispose();
       environnement.dispose();
     },
   };

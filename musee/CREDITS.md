@@ -100,3 +100,12 @@ Connaissances générales établies (sources de référence : articles Wikipédi
   d'un musée des beaux-arts de Montpellier. Aucun nom de musée dans la scène. Police intégrée de Blender.
 - Itération 3 (2026-12-03) : croisée sous coupole vitrée (pendentifs, tambour, dôme, lanterne), fenêtres hautes et baies,
   cartouche de l'inscription : géométrie propre créée par script. Seule ressource ajoutée : un HDRI de vue extérieure, aujourd'hui Park Bench ci-dessus.
+
+## Personnage principal : la statue (`site/public/modeles/statue.glb`)
+
+- Base : visiteur `Male_Adult_08` de la bibliothèque **Microsoft Rocketbox** (dépôt GitHub `microsoft/Microsoft-Rocketbox`),
+  licence **MIT** (pas du CC0) : la mention de droits et le texte `site/public/modeles/LICENCE-Rocketbox.txt` accompagnent
+  le fichier. Squelette, animations (`repos`, `marche`, `course`, `envol`, `air`, `reception`) et allures repris de
+  `visiteur-2.glb`.
+- Transformation par `musee/scripts/personnage_statue.py` (Blender) : marbre veiné généré par le script, profil accentué,
+  tunique, jupe plissée à ourlet doré, pan de toge en écharpe, couronne de lauriers dorée. Aucun téléchargement.

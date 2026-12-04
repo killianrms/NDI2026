@@ -1,4 +1,6 @@
-// Personnage du visiteur (Microsoft Rocketbox, licence MIT, voir README) : chargement, animations et orientation.
+// Personnage du visiteur : par défaut la statue romaine en marbre (statue.glb, générée par
+// musee/scripts/personnage_statue.py), sinon un des deux humains Microsoft Rocketbox (licence MIT, voir README).
+// Chargement, animations et orientation.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
@@ -7,10 +9,19 @@ const FONDU = 0.22; // s entre deux animations
 // Noms des animations dans les GLB, qui sont aussi les états joués.
 export const CLIPS = ['repos', 'marche', 'course', 'envol', 'air', 'reception'];
 
-/** Tenue au choix dans l'adresse : `?visiteur=2` charge le second personnage. */
+/**
+ * Personnage au choix dans l'adresse, à partir de l'URL du visiteur humain (`…/visiteur.glb`) :
+ * statue par défaut, `?visiteur=1` pour la visiteuse, `?visiteur=2` pour le visiteur.
+ */
 export function urlTenue(url, recherche = globalThis.location?.search ?? '') {
-  return new URLSearchParams(recherche).get('visiteur') === '2' ? url.replace(/\.glb$/, '-2.glb') : url;
+  const choix = new URLSearchParams(recherche).get('visiteur');
+  if (choix === '2') return url.replace(/\.glb$/, '-2.glb');
+  if (choix === '1') return url;
+  return url.replace(/visiteur\.glb$/, 'statue.glb');
 }
+
+/** Vrai quand le personnage chargé est la statue (séquence d'éveil possible). */
+export const estStatue = (url, recherche) => /statue\.glb$/.test(urlTenue(url, recherche));
 
 /** Charge le personnage ; renvoie null si le fichier manque (la visite passe alors en première personne). */
 export async function chargerPersonnage(url) {
@@ -103,6 +114,13 @@ export async function chargerPersonnage(url) {
       mixer.update(dt);
     },
     orientation: () => orientation,
+    /** Os du squelette par son nom Blender (`Bip01 Head`) ; null s'il manque. */
+    os: (nom) => modele.getObjectByName(nom.replace(/ /g, '_')) ?? modele.getObjectByName(nom),
+    /** Joue une animation hors de la marche pilotée (séquence d'éveil) ; vitesse 0 : pose figée. */
+    jouerSeul(cle, dt, vitesse = 1) {
+      jouer(cle, vitesse);
+      mixer.update(dt);
+    },
     orienter(angle) {
       orientation = angle;
     },

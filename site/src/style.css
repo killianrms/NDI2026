@@ -413,3 +413,26 @@ main > div:not(.visite, .cine) { animation: entrer 0.55s var(--courbe) both; }
 /* La classe suit le réglage du système ou le bouton « Réduire les animations ». */
 html.calme *, html.calme *::before, html.calme *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 html.calme .entree:hover, html.calme .vitrine:hover, html.calme .vitrine:hover img { transform: none; }
+
+/* Éveil de la statue (trois/eveil.js) : bandes noires, titre, bouton « Passer », fondu */
+.visite.en-eveil > :not(canvas, .eveil) { visibility: hidden; }
+.visite > .eveil { inset: 0; z-index: 3; pointer-events: none; }
+.eveil-bande { position: absolute; left: 0; right: 0; height: 0; background: #000; transition: height 0.9s ease; }
+.eveil-bande.haut { top: 0; }
+.eveil-bande.bas { bottom: 0; }
+.eveil.ouvert .eveil-bande { height: clamp(2.5rem, 11dvh, 6rem); }
+.eveil-titre {
+  position: absolute; left: 0; right: 0; bottom: clamp(3rem, 14dvh, 7.5rem); margin: 0; text-align: center;
+  font-size: clamp(1.1rem, 3vw, 1.7rem); letter-spacing: 0.25em; text-transform: uppercase; color: #f2ead8;
+  text-shadow: 0 2px 8px #000; opacity: 0; transition: opacity 1.2s ease;
+}
+.eveil.nuit .eveil-titre { opacity: 0.9; }
+.eveil-passer {
+  position: absolute; right: 1rem; bottom: 1rem; pointer-events: auto;
+  background: rgba(0, 0, 0, 0.55); color: #fff; border: 1px solid rgba(255, 255, 255, 0.4); border-radius: var(--rayon);
+  padding: 0.45rem 0.9rem; font: inherit; cursor: pointer;
+}
+.eveil-passer kbd { font-size: 0.75em; opacity: 0.75; margin-left: 0.4rem; }
+.eveil.fondu { background: #000; animation: eveil-fondu 1.4s ease forwards; }
+@keyframes eveil-fondu { to { background: transparent; } }
+body:has(.visite.en-eveil) .hubert { display: none; }

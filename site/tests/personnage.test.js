@@ -1,14 +1,21 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { CLIPS, urlTenue } from '../src/trois/personnage.js';
+import { CLIPS, estStatue, urlTenue } from '../src/trois/personnage.js';
 
-test('tenue choisie dans l’adresse', () => {
-  assert.equal(urlTenue('/modeles/visiteur.glb', ''), '/modeles/visiteur.glb');
+test('tenue choisie dans l’adresse : statue par défaut', () => {
+  assert.equal(urlTenue('/modeles/visiteur.glb', ''), '/modeles/statue.glb');
+  assert.equal(urlTenue('/modeles/visiteur.glb', '?visiteur=1'), '/modeles/visiteur.glb');
   assert.equal(urlTenue('/modeles/visiteur.glb', '?visiteur=2'), '/modeles/visiteur-2.glb');
+  assert.ok(estStatue('/modeles/visiteur.glb', ''));
+  assert.ok(!estStatue('/modeles/visiteur.glb', '?visiteur=1'));
 });
 
-for (const nom of ['visiteur', 'visiteur-2']) {
+test('statue.glb : moins de 6 Mo', () => {
+  assert.ok(readFileSync(new URL('../public/modeles/statue.glb', import.meta.url)).length < 6 * 1024 * 1024);
+});
+
+for (const nom of ['statue', 'visiteur', 'visiteur-2']) {
   test(`${nom}.glb : poids, animations et textures`, () => {
     const glb = readFileSync(new URL(`../public/modeles/${nom}.glb`, import.meta.url));
     assert.ok(glb.length < 8 * 1024 * 1024);

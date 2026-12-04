@@ -48,7 +48,7 @@ Ils ne sont pas dans le dépôt : ne pas supposer qu'un collègue les a.
 | `/boucle <sujet>` | boucle construction puis vérification indépendante (`max=`, `seuil=`) |
 | `/musee-boucle` | ancienne version, limitée au musée |
 | agents `tache-simple`, `tache-standard`, `tache-complexe` | répartition des tâches entre Haiku, Sonnet et Opus |
-| mod `barre-usage` (0.4.0) | barre sous la saisie : session, coût, limite de 5 h, semaine, agents en cours |
+| mod `barre-usage` (0.5.0) | barre sous la saisie : session, coût, limite de 5 h, semaine ; par agent : modèle, tokens, durée, dernière action, alerte de silence |
 
 Sans `/boucle`, la méthode reste applicable à la main : un agent construit, un autre agent qui n'a pas vu
 ses explications juge selon `musee/GRILLE.md` (8/10 partout, aucun défaut bloquant, 3 itérations).

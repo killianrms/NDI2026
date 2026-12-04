@@ -1,0 +1,376 @@
+// Éveil de la statue : séquence d'ouverture de la visite (environ 17 s).
+// De jour, la statue est sur son socle dans la nef ; la nuit tombe ; elle tremble de plus en plus,
+// bouge la tête, les doigts, les épaules, baisse le bras, lève la jambe, perd de la poussière et des
+// éclats de pierre, se libère, descend de son socle, et le visiteur prend la main.
+// Caméra cinématique et bandes noires ; Échap ou « Passer » abrège ; mouvement réduit : simple fondu.
+// Jouée une fois par session, seulement en arrivant par le hall.
+import * as THREE from 'three';
+
+export const DUREE = 17.5; // s
+export const HAUTEUR_SOCLE = 0.7; // m
+const RECUL_SOCLE = 1.3; // distance entre le socle et le point de départ du visiteur
+const CLE = 'musee.eveil';
+
+const lisse = (a, b, t) => {
+  const x = Math.min(1, Math.max(0, (t - a) / (b - a)));
+  return x * x * (3 - 2 * x);
+};
+const impulsion = (a, b, t) => (t <= a || t >= b ? 0 : Math.sin((Math.PI * (t - a)) / (b - a)));
+
+/**
+ * Faut-il jouer l'éveil ? Seulement pour la statue, en arrivant par le hall, sans position mémorisée,
+ * et une fois par session. `?eveil=1` force la séquence, `?eveil=0` la retire.
+ */
+export function doitEveiller({ depart, memoire = null, statue = true, recherche = '', stockage = null }) {
+  const force = new URLSearchParams(recherche).get('eveil');
+  if (!statue || force === '0') return false;
+  if (force === '1') return true;
+  if (depart !== 'hall' || memoire) return false;
+  try {
+    return stockage?.getItem(CLE) !== 'vu';
+  } catch {
+    return true;
+  }
+}
+
+export function marquerVu(stockage) {
+  try {
+    stockage?.setItem(CLE, 'vu');
+  } catch {
+    /* stockage indisponible */
+  }
+}
+
+/** Valeurs de la séquence à l'instant t (secondes) : toutes entre 0 et 1. Fonction pure, testée. */
+export function phases(t) {
+  let tremble = 0;
+  if (t > 6.5 && t < 12.6) tremble = ((t - 6.5) / 6.1) ** 1.6;
+  else if (t >= 12.6) tremble = Math.max(0, 1 - (t - 12.6) / 0.9);
+  return {
+    nuit: lisse(2.5, 7, t),
+    tremble,
+    statue: 1 - lisse(10.8, 12.4, t), // pose sculptée figée, puis pose libre
+    tete: impulsion(7.6, 9.4, t),
+    doigts: impulsion(8.8, 10.4, t),
+    epaules: impulsion(9.6, 11.2, t),
+    jambe: impulsion(12, 12.9, t),
+    descente: lisse(13.3, 15.6, t),
+    socle: lisse(15.4, 17, t), // le socle s'enfonce dans le sol
+    jeu: lisse(15.6, DUREE, t), // la caméra rejoint celle du jeu
+    bandes: t < DUREE - 0.6,
+  };
+}
+
+// Clés de caméra : instant, angle autour de la statue (0 = de face, en degrés), distance, hauteur et
+// point visé au-dessus des pieds de la statue.
+const CLES = [
+  [0, 30, 6.8, 1.9, 1.35],
+  [6, 18, 4.6, 1.75, 1.55],
+  [8.2, 8, 2.1, 1.65, 1.6],
+  [12.2, -14, 2.3, 1.45, 1.45],
+  [15.6, -80, 3.8, 1.5, 1.1],
+  [DUREE, -80, 3.8, 1.5, 1.1],
+];
+
+function cle(t) {
+  let i = 0;
+  while (i < CLES.length - 2 && t > CLES[i + 1][0]) i++;
+  const [a, b] = [CLES[i], CLES[i + 1]];
+  const k = lisse(a[0], b[0], t);
+  return a.slice(1).map((v, j) => v + (b[j + 1] - v) * k);
+}
+
+/** Tourne un os autour d'un axe du monde (indépendant des axes propres au squelette). */
+const qa = new THREE.Quaternion();
+const qb = new THREE.Quaternion();
+const qc = new THREE.Quaternion();
+function tournerMonde(os, axe, angle) {
+  if (!os || !angle) return;
+  os.getWorldQuaternion(qa);
+  os.parent.getWorldQuaternion(qb);
+  qc.setFromAxisAngle(axe, angle);
+  os.quaternion.copy(qb.invert().multiply(qc.multiply(qa)));
+  os.updateMatrixWorld(true);
+}
+
+/** Petits éclats (pierre) ou grains (poussière) en instances, avec gravité et rebond. */
+function creerParticules(scene, nombre, materiau, { taille, gravite, rebond, vie }) {
+  const maille = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), materiau, nombre);
+  maille.frustumCulled = false;
+  maille.castShadow = false;
+  maille.name = 'eveil_particules';
+  const p = Array.from({ length: nombre }, () => ({ vie: 0, pos: new THREE.Vector3(), vit: new THREE.Vector3(), r: 0, rot: 0 }));
+  const m = new THREE.Matrix4();
+  const q = new THREE.Quaternion();
+  const e = new THREE.Vector3();
+  const axe = new THREE.Vector3(1, 0.4, 0.2).normalize();
+  let suivante = 0;
+  for (let i = 0; i < nombre; i++) maille.setMatrixAt(i, m.makeScale(0, 0, 0));
+  scene.add(maille);
+  return {
+    emettre(point, elan = 0.6) {
+      const a = p[suivante++ % nombre];
+      a.vie = vie * (0.6 + Math.random() * 0.6);
+      a.pos.copy(point);
+      a.vit.set((Math.random() - 0.5) * elan, Math.random() * elan * 0.6, (Math.random() - 0.5) * elan);
+      a.r = taille[0] + Math.random() * (taille[1] - taille[0]);
+      a.rot = Math.random() * 6;
+    },
+    animer(dt, solA) {
+      for (let i = 0; i < nombre; i++) {
+        const a = p[i];
+        if (a.vie <= 0) continue;
+        a.vie -= dt;
+        a.vit.y -= gravite * dt;
+        a.pos.addScaledVector(a.vit, dt);
+        const sol = solA(a.pos);
+        if (a.pos.y < sol + a.r) {
+          a.pos.y = sol + a.r;
+          a.vit.y = Math.abs(a.vit.y) * rebond;
+          a.vit.x *= 0.5;
+          a.vit.z *= 0.5;
+        } else a.rot += dt * 4;
+        const s = a.vie > 0 ? a.r * Math.min(1, a.vie * 2) : 0;
+        maille.setMatrixAt(i, m.compose(a.pos, q.setFromAxisAngle(axe, a.rot), e.set(s, s * 0.8, s)));
+      }
+      maille.instanceMatrix.needsUpdate = true;
+    },
+    liberer() {
+      scene.remove(maille);
+      maille.geometry.dispose();
+      maille.dispose?.();
+    },
+  };
+}
+
+/**
+ * @param {object} o
+ * @param {THREE.Scene} o.scene
+ * @param {THREE.PerspectiveCamera} o.camera
+ * @param {object} o.personnage objet renvoyé par chargerPersonnage (statue)
+ * @param {HTMLElement} o.conteneur
+ * @param {{ x: number, y: number, z: number, orientation: number }} o.arrivee point où la statue rend la main
+ * @param {{ definirAmbiance: (nuit: number) => void }} o.ambiance
+ * @param {() => { position: THREE.Vector3, quaternion: THREE.Quaternion }} o.poseJeu pose de la caméra du jeu
+ * @param {boolean} [o.reduit] mouvement réduit : simple fondu au noir
+ * @param {() => void} [o.surFin]
+ */
+export function creerEveil({ scene, camera, personnage, conteneur, arrivee, ambiance, poseJeu, reduit = false, surFin = () => {} }) {
+  const o = arrivee.orientation;
+  const avant = new THREE.Vector3(Math.sin(o), 0, Math.cos(o));
+  const droite = new THREE.Vector3(-Math.cos(o), 0, Math.sin(o));
+  const haut = new THREE.Vector3(0, 1, 0);
+  const base = arrivee.y;
+  const centre = new THREE.Vector3(arrivee.x, base, arrivee.z).addScaledVector(avant, -RECUL_SOCLE);
+
+  // Socle : dé de marbre gris, plinthe et corniche.
+  const socle = new THREE.Group();
+  socle.name = 'eveil_socle';
+  const pierre = new THREE.MeshStandardMaterial({ color: 0xcfc8bb, roughness: 0.55 });
+  for (const [l, h, y] of [[1.2, 0.12, 0.06], [0.95, HAUTEUR_SOCLE - 0.22, HAUTEUR_SOCLE / 2], [1.1, 0.1, HAUTEUR_SOCLE - 0.05]]) {
+    const bloc = new THREE.Mesh(new THREE.BoxGeometry(l, h, l), pierre);
+    bloc.position.y = y;
+    bloc.castShadow = false; // ombres figées (rendu.js) : une ombre resterait après la disparition du socle
+    bloc.receiveShadow = true;
+    socle.add(bloc);
+  }
+  socle.position.copy(centre);
+  socle.rotation.y = o;
+  scene.add(socle);
+
+  const eclats = creerParticules(scene, 90, new THREE.MeshStandardMaterial({ color: 0xe6e0d4, roughness: 0.6 }), {
+    taille: [0.012, 0.03], gravite: 9.8, rebond: 0.3, vie: 4,
+  });
+  const poussiere = creerParticules(
+    scene, 220,
+    new THREE.MeshBasicMaterial({ color: 0xc9c1b2, transparent: true, opacity: 0.45, depthWrite: false }),
+    { taille: [0.004, 0.011], gravite: 0.35, rebond: 0, vie: 3.5 },
+  );
+  const solA = (p) => {
+    const dx = Math.abs(p.x - centre.x);
+    const dz = Math.abs(p.z - centre.z);
+    const enfonce = HAUTEUR_SOCLE * phases(t).socle;
+    return dx < 0.55 && dz < 0.55 ? base + HAUTEUR_SOCLE - enfonce : base;
+  };
+
+  // Interface : bandes noires, bouton « Passer », fondu.
+  const calque = document.createElement('div');
+  calque.className = 'eveil';
+  calque.innerHTML = `<div class="eveil-bande haut"></div><div class="eveil-bande bas"></div>
+    <p class="eveil-titre" aria-hidden="true">Minuit au musée</p>
+    <button type="button" class="eveil-passer">Passer <kbd>Échap</kbd></button>`;
+  conteneur.append(calque);
+  conteneur.classList.add('en-eveil');
+  const etat = conteneur.querySelector('[data-etat]');
+  if (etat) etat.textContent = 'Introduction : la nuit tombe et la statue du musée s’éveille. Échap pour passer.';
+  requestAnimationFrame(() => calque.classList.add('ouvert'));
+
+  const os = (n) => personnage.os(`Bip01 ${n}`);
+  const OS = {
+    tete: os('Head'), cou: os('Neck'), buste: os('Spine2'), bassin: os('Pelvis'),
+    bras: [os('R UpperArm'), os('L UpperArm')], avantBras: [os('R Forearm'), os('L Forearm')],
+    clavicules: [os('R Clavicle'), os('L Clavicle')], cuisse: os('L Thigh'), mollet: os('L Calf'),
+    doigts: ['R', 'L'].flatMap((c) => [1, 2, 3, 4].flatMap((d) => [os(`${c} Finger${d}`), os(`${c} Finger${d}1`)])),
+  };
+  const points = [OS.tete, OS.buste, OS.bassin, ...OS.bras, ...OS.avantBras, OS.cuisse, OS.mollet].filter(Boolean);
+  const tmp = new THREE.Vector3();
+
+  /** Pose sculptée (bras droit levé, comme l'Auguste de Prima Porta) et mouvements de l'éveil. */
+  function poser(ph, temps) {
+    const r = personnage.racine;
+    r.updateMatrixWorld(true);
+    const s = ph.statue;
+    tournerMonde(OS.bras[0], droite, 1.75 * s);
+    tournerMonde(OS.bras[0], avant, 0.25 * s);
+    tournerMonde(OS.avantBras[0], droite, 0.3 * s);
+    tournerMonde(OS.avantBras[1], droite, 1.1 * s);
+    tournerMonde(OS.tete, haut, -0.25 * s + ph.tete * 0.45 * Math.sin(temps * 7));
+    tournerMonde(OS.tete, droite, -0.08 * s + ph.tete * 0.12);
+    tournerMonde(OS.buste, haut, 0.06 * s);
+    for (const [i, c] of OS.clavicules.entries()) tournerMonde(c, avant, (i ? -1 : 1) * ph.epaules * 0.25 * Math.sin(temps * 5 + i));
+    for (const d of OS.doigts) tournerMonde(d, droite, ph.doigts * (0.7 + 0.5 * Math.sin(temps * 9)));
+    tournerMonde(OS.cuisse, droite, ph.jambe * 0.6);
+    tournerMonde(OS.mollet, droite, -ph.jambe * 0.9);
+    // Tremblement : petites secousses du tronc et de la tête.
+    const k = ph.tremble * (reduit ? 0 : 1);
+    if (k) {
+      tournerMonde(OS.buste, avant, k * 0.05 * Math.sin(temps * 41));
+      tournerMonde(OS.tete, droite, k * 0.06 * Math.sin(temps * 37 + 1));
+    }
+  }
+
+  let t = 0;
+  let fige = false;
+  let fini = false;
+  let reserve = { eclats: 0, poussiere: 0 };
+  let eclatement = false;
+  const depart = new THREE.Vector3();
+  const regard = new THREE.Vector3();
+  const pose = new THREE.PerspectiveCamera(); // lookAt d'une caméra : regard selon -Z
+
+  function placerStatue(ph) {
+    const r = personnage.racine;
+    const pas = ph.descente;
+    r.position.copy(centre).addScaledVector(avant, RECUL_SOCLE * pas);
+    // Reste sur le socle jusqu'au bord, puis descend la marche.
+    r.position.y = base + HAUTEUR_SOCLE * (1 - lisse(0.3, 0.7, pas));
+    personnage.orienter(o);
+    r.rotation.y = o;
+    if (ph.tremble && !reduit) {
+      r.position.x += (Math.random() - 0.5) * 0.012 * ph.tremble;
+      r.position.z += (Math.random() - 0.5) * 0.012 * ph.tremble;
+    }
+    r.visible = true;
+  }
+
+  function cameraEn(ph, dt) {
+    const [angle, dist, h, vise] = cle(t);
+    const a = o + THREE.MathUtils.degToRad(angle);
+    const r = personnage.racine.position;
+    depart.set(r.x + Math.sin(a) * dist, r.y + h, r.z + Math.cos(a) * dist);
+    regard.set(r.x, r.y + vise, r.z);
+    if (ph.tremble && !reduit) {
+      const k = ph.tremble * 0.018;
+      depart.x += (Math.random() - 0.5) * k;
+      depart.y += (Math.random() - 0.5) * k;
+    }
+    pose.position.copy(depart);
+    pose.lookAt(regard);
+    if (ph.jeu > 0) {
+      const jeu = poseJeu();
+      pose.position.lerp(jeu.position, ph.jeu);
+      pose.quaternion.slerp(jeu.quaternion, ph.jeu);
+    }
+    camera.position.copy(pose.position);
+    camera.quaternion.copy(pose.quaternion);
+    void dt;
+  }
+
+  function finir() {
+    if (fini) return;
+    fini = true;
+    ambiance.definirAmbiance(1);
+    socle.removeFromParent();
+    for (const m of socle.children) m.geometry.dispose();
+    pierre.dispose();
+    eclats.liberer();
+    poussiere.liberer();
+    conteneur.classList.remove('en-eveil');
+    calque.remove();
+    window.removeEventListener('keydown', clavier, true);
+    if (etat) etat.textContent = 'Vous êtes la statue. Z, Q, S, D ou les flèches pour marcher.';
+    surFin();
+  }
+  function clavier(e) {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      finir();
+    }
+  }
+  window.addEventListener('keydown', clavier, true);
+  calque.querySelector('.eveil-passer').addEventListener('click', finir);
+
+  if (reduit) {
+    // Mouvement réduit : la statue est déjà descendue ; fondu depuis le noir, la nuit tombée.
+    calque.classList.add('fondu');
+    ambiance.definirAmbiance(1);
+    setTimeout(finir, 1400);
+  } else ambiance.definirAmbiance(0);
+
+  return {
+    actif: () => !fini,
+    passer: finir,
+    temps: () => t,
+    /** Diagnostic (captures) : fige ou relance le temps de la séquence. */
+    figer(oui) {
+      fige = Boolean(oui);
+    },
+    /** Une image : statue, particules, ambiance et caméra. */
+    animer(dt) {
+      if (fini) return;
+      if (reduit) {
+        t = DUREE;
+        personnage.jouerSeul('repos', dt);
+        personnage.racine.position.set(arrivee.x, base, arrivee.z);
+        cameraEn(phases(DUREE), dt);
+        return;
+      }
+      if (fige) dt = 0;
+      t += dt;
+      const ph = phases(t);
+      ambiance.definirAmbiance(ph.nuit);
+      calque.classList.toggle('ouvert', ph.bandes);
+      calque.classList.toggle('nuit', ph.nuit > 0.5 && t < 7.5);
+      placerStatue(ph);
+      if (ph.descente > 0 && ph.descente < 1) personnage.jouerSeul('marche', dt, 0.8);
+      else personnage.jouerSeul('repos', dt, ph.statue > 0.98 ? 0 : 1);
+      poser(ph, t);
+
+      // Poussière et éclats, de plus en plus nombreux ; gerbe au moment où elle se libère.
+      reserve.eclats += dt * ph.tremble * 22;
+      reserve.poussiere += dt * (ph.tremble * 70 + (ph.socle > 0 && ph.socle < 1 ? 60 : 0));
+      if (!eclatement && t > 12.4) {
+        eclatement = true;
+        reserve.eclats += 35;
+        reserve.poussiere += 80;
+      }
+      while (reserve.eclats >= 1 && points.length) {
+        reserve.eclats--;
+        points[Math.floor(Math.random() * points.length)].getWorldPosition(tmp);
+        eclats.emettre(tmp.add(new THREE.Vector3((Math.random() - 0.5) * 0.2, (Math.random() - 0.5) * 0.15, (Math.random() - 0.5) * 0.2)), 0.9);
+      }
+      while (reserve.poussiere >= 1 && points.length) {
+        reserve.poussiere--;
+        if (ph.socle > 0) tmp.copy(centre).add(new THREE.Vector3((Math.random() - 0.5) * 1.3, 0.05, (Math.random() - 0.5) * 1.3));
+        else points[Math.floor(Math.random() * points.length)].getWorldPosition(tmp);
+        poussiere.emettre(tmp.add(new THREE.Vector3((Math.random() - 0.5) * 0.25, (Math.random() - 0.5) * 0.2, (Math.random() - 0.5) * 0.25)), 0.25);
+      }
+      eclats.animer(dt, solA);
+      poussiere.animer(dt, solA);
+      socle.position.y = base - HAUTEUR_SOCLE * ph.socle;
+      cameraEn(ph, dt);
+      if (t >= DUREE) finir();
+    },
+  };
+}
