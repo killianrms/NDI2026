@@ -107,5 +107,6 @@ Connaissances générales établies (sources de référence : articles Wikipédi
   licence **MIT** (pas du CC0) : la mention de droits et le texte `site/public/modeles/LICENCE-Rocketbox.txt` accompagnent
   le fichier. Squelette, animations (`repos`, `marche`, `course`, `envol`, `air`, `reception`) et allures repris de
   `visiteur-2.glb`.
-- Transformation par `musee/scripts/personnage_statue.py` (Blender) : marbre veiné généré par le script, profil accentué,
-  tunique, jupe plissée à ourlet doré, pan de toge en écharpe, couronne de lauriers dorée. Aucun téléchargement.
+- Transformation par `musee/scripts/personnage_statue.py` (Blender) : seules la tête et les mains Rocketbox sont gardées
+  (traits accentués) ; corps nu musclé, cheveux bouclés, toge drapée, sandales, couronne de lauriers et fibule dorées créés
+  par le script ; marbre veiné procédural et occlusion cuits dans une texture. Aucun téléchargement.
