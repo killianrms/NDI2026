@@ -446,6 +446,8 @@ body.hubert-ouvert .hubert-bouton::after {
 }
 body.hubert-ouvert:is(.en-3d, .en-cine) .hubert-bouton::after { bottom: auto; top: 100%; margin: 0.1rem 0 0; rotate: 180deg; }
 body.hubert-ouvert .hubert { gap: 0.85rem; }
+/* Sur la bulle de papier, la liste doit rester lisible (le fond sombre général la masquait). */
+.hubert-panneau select { background: #fff; color: var(--encre-papier); max-width: 100%; }
 .hubert-bouton {
   position: relative; width: 4rem; height: 4rem; padding: 0.2rem; display: grid; place-items: center;
   background: var(--surface); border: 1px solid var(--accent); border-radius: 50%; box-shadow: var(--ombre);
