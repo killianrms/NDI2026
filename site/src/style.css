@@ -436,3 +436,98 @@ html.calme .entree:hover, html.calme .vitrine:hover, html.calme .vitrine:hover i
 .eveil.fondu { background: #000; animation: eveil-fondu 1.4s ease forwards; }
 @keyframes eveil-fondu { to { background: transparent; } }
 body:has(.visite.en-eveil) .hubert { display: none; }
+
+/* Accueil : un panneau d'orientation de musée. Pierre de nef, encre, et la couleur de chaque salle
+   comme repère (comme les lignes d'un plan). Une seule famille, grotesque de signalétique. */
+body:has(.accueil) {
+  --pierre: #e1e4e1;
+  --pierre-2: #d3d8d6;
+  --encre-plan: #1a2130;
+  --ardoise: #566070;
+  --filet-plan: #aeb5b6;
+  --signal: 'Gill Sans', 'Gill Sans MT', Seravek, Calibri, 'Trebuchet MS', 'DejaVu Sans', sans-serif;
+  background: var(--pierre);
+  color: var(--encre-plan);
+  color-scheme: light;
+}
+body:has(.accueil) .entete { background: var(--pierre); border-bottom-color: var(--filet-plan); }
+body:has(.accueil) .enseigne, body:has(.accueil) .entete nav a { color: var(--encre-plan); font-family: var(--signal); }
+body:has(.accueil) .enseigne svg { color: var(--encre-plan); }
+body:has(.accueil) .enseigne em { color: var(--ardoise); font-style: normal; }
+body:has(.accueil) .entete nav a:hover { border-bottom-color: var(--encre-plan); }
+body:has(.accueil) .bouton-entete { background: transparent; color: var(--encre-plan); border-color: var(--filet-plan); }
+body:has(.accueil) .bouton-entete:hover { border-color: var(--encre-plan); }
+body:has(.accueil) .chrono { background: var(--encre-plan); color: var(--pierre); border-bottom: 0; }
+body:has(.accueil) .chrono span { color: #ffffff; }
+body:has(.accueil) :focus-visible { outline-color: var(--encre-plan); }
+
+.accueil { font-family: var(--signal); }
+.hall {
+  max-width: 72rem; margin: 0 auto; padding: clamp(1.5rem, 5vh, 3.5rem) clamp(1rem, 4vw, 2.5rem) 2rem;
+  display: grid; gap: 2rem 3.5rem; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); align-items: center;
+}
+@media (max-width: 52rem) { .hall { grid-template-columns: 1fr; } }
+@media (min-width: 75rem) { body.hubert-ouvert .hall { padding-right: 21rem; } }
+.hall h1 {
+  font-family: var(--signal); font-weight: 700; font-size: clamp(2.3rem, 4.6vw, 4.1rem); line-height: 1;
+  letter-spacing: -0.02em; margin: 0; max-width: 12.5ch; color: var(--encre-plan);
+}
+.hall-periode {
+  margin: 1.1rem 0 0; font-size: clamp(1.1rem, 2.4vw, 1.45rem); font-weight: 600; color: var(--ardoise);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.hall-chapeau { margin: 1rem 0 0; max-width: 34rem; font-size: 1.15rem; line-height: 1.5; color: var(--encre-plan); }
+.hall-choix { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.9rem; }
+.hall-bouton {
+  display: inline-flex; align-items: center; min-height: 3.1rem; padding: 0 1.4rem; font-size: 1.08rem; font-weight: 600;
+  color: var(--pierre); background: var(--encre-plan); border: 2px solid var(--encre-plan); border-radius: 0.2rem; text-decoration: none;
+}
+.hall-bouton:hover { color: #ffffff; background: #2b3548; border-color: #2b3548; }
+.hall-bouton.secondaire { color: var(--encre-plan); background: transparent; }
+.hall-bouton.secondaire:hover { color: var(--encre-plan); background: var(--pierre-2); border-color: var(--encre-plan); }
+.hall-aide { margin: 1rem 0 0; max-width: 34rem; font-size: 0.95rem; color: var(--ardoise); }
+
+.hall-plan { margin: 0; }
+.hall-plan figcaption { margin-top: 0.6rem; font-size: 0.95rem; color: var(--ardoise); text-align: center; }
+.plan-nef { display: block; width: 100%; max-width: 26rem; margin: 0 auto; height: auto; }
+.plan-nef-corps { fill: #f2f4f2; stroke: var(--encre-plan); stroke-width: 2; }
+.plan-horloge { fill: none; stroke: var(--encre-plan); stroke-width: 1.5; }
+.plan-aiguille { stroke: var(--encre-plan); stroke-width: 1.8; stroke-linecap: round; }
+.plan-marche { stroke: var(--filet-plan); stroke-width: 1.2; }
+.plan-entree { stroke: var(--pierre); stroke-width: 4; }
+.plan-legende { font-family: var(--signal); font-size: 13px; fill: var(--ardoise); }
+.plan-salle rect { fill: var(--couleur-salle); stroke: var(--encre-plan); stroke-width: 1.5; transition: filter 0.2s; }
+.plan-porte { stroke: #f2f4f2; stroke-width: 5; }
+.plan-numero { font-family: var(--signal); font-size: 22px; font-weight: 700; fill: #ffffff; }
+.plan-nom { font-family: var(--signal); font-size: 14px; font-weight: 600; fill: #ffffff; }
+.plan-salle:hover rect, .plan-salle:focus-visible rect { filter: brightness(1.18); stroke-width: 3; }
+.plan-salle:focus-visible { outline: none; }
+.plan-salle:focus-visible rect { stroke: var(--encre-plan); stroke-width: 4; }
+
+.repertoire { max-width: 72rem; margin: 0 auto; padding: 1rem clamp(1rem, 4vw, 2.5rem) 5rem; }
+.repertoire h2 { font-family: var(--signal); font-weight: 700; font-size: clamp(1.4rem, 3vw, 1.9rem); margin: 0 0 0.6rem; color: var(--encre-plan); }
+.repertoire-liste { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--encre-plan); }
+.repertoire-liste li { border-bottom: 1px solid var(--filet-plan); }
+.repertoire-salle {
+  display: grid; grid-template-columns: 3rem minmax(0, 1fr) 9rem; grid-template-areas: 'num nom vue' 'num theme vue';
+  gap: 0.1rem 1.1rem; align-items: center; padding: 0.85rem 0; color: var(--encre-plan); text-decoration: none;
+}
+.repertoire-salle:hover { color: var(--encre-plan); background: var(--pierre-2); }
+.repertoire-numero {
+  grid-area: num; display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 0.2rem;
+  background: var(--couleur-salle); color: #ffffff; font-weight: 700; font-size: 1.2rem;
+}
+.repertoire-nom { grid-area: nom; font-size: 1.3rem; font-weight: 600; line-height: 1.2; align-self: end; }
+.repertoire-theme { grid-area: theme; color: var(--ardoise); align-self: start; }
+.repertoire-vignette {
+  grid-area: vue; position: relative; width: 9rem; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 0.15rem;
+  background: var(--couleur-salle);
+}
+.repertoire-vignette img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+@media (max-width: 34rem) {
+  .repertoire-salle { grid-template-columns: 2.8rem minmax(0, 1fr); grid-template-areas: 'num nom' 'num theme'; }
+  .repertoire-vignette { display: none; }
+}
+.accueil .reglage { color: var(--encre-plan); }
+.accueil .reglage input { accent-color: var(--encre-plan); }
+html.calme .plan-salle rect { transition: none; }

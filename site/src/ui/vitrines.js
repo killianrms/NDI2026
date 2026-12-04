@@ -23,3 +23,30 @@ export function vitrines(salles, base) {
   });
   return el('ol', { class: 'vitrines' }, ...cartes.map((c) => c.noeud));
 }
+
+/**
+ * Répertoire de l'accueil : une ligne par salle, dans l'ordre du plan (numéros de salle), avec la
+ * couleur de la salle comme repère, sa vue d'ensemble quand elle existe, son nom et son thème.
+ */
+export function repertoire(salles, base, ordre) {
+  const rang = new Map(ordre.map((id, i) => [id, i + 1]));
+  const triees = [...salles].sort((a, b) => (rang.get(a.id) ?? 99) - (rang.get(b.id) ?? 99));
+  const lignes = triees.map((salle) => {
+    const vignette = el('span', { class: 'repertoire-vignette', 'aria-hidden': 'true' });
+    const lien = el('a', { class: 'repertoire-salle', href: `#/visite/${salle.id}` },
+      el('span', { class: 'repertoire-numero' }, String(rang.get(salle.id) ?? '')),
+      el('span', { class: 'repertoire-nom' }, salle.nom),
+      el('span', { class: 'repertoire-theme' }, salle.theme),
+      vignette,
+    );
+    lien.style.setProperty('--couleur-salle', salle.palette?.mur ?? '#555');
+    return { salle, vignette, noeud: el('li', {}, lien) };
+  });
+  chargerManifeste(base).then((manifeste) => {
+    for (const { salle, vignette } of lignes) {
+      const source = manifeste?.salles?.[salle.id]?.ensemble?.sources?.[0];
+      if (source) vignette.append(el('img', { src: `${base}${source.src}`, alt: '', loading: 'lazy', decoding: 'async' }));
+    }
+  });
+  return el('ol', { class: 'repertoire-liste' }, ...lignes.map((l) => l.noeud));
+}
