@@ -171,13 +171,17 @@ class Metaballes:
         e.rotation = X.rotation_difference(d.normalized())
 
 
-def corps_sculpte(os_):
-    """Corps nu héroïque, du cou aux chevilles et aux poignets (la tête et les mains restent d'origine)."""
+def corps_sculpte(os_, cou):
+    """Corps nu héroïque, du cou aux chevilles et aux poignets (la tête et les mains restent d'origine).
+    cou = (cx, cy, rx, ry, z) : section du cou du buste juste au-dessus de sa coupe ; le cou du corps y arrive
+    à peine plus large (il cache la coupe) puis rentre dans le buste, sans bourrelet."""
     m = Metaballes('Corps', 0.009)
     # Tronc.
-    m.ell(Vector((0, -0.01, 1.47)), 0.072, 0.06, 0.11)  # cou
-    m.ell(Vector((0.004, -0.016, 1.55)), 0.076, 0.064, 0.034)  # col qui enveloppe la coupe du buste
-    m.ell(Vector((0, 0.035, 1.5)), 0.055, 0.035, 0.06)  # nuque
+    ccx, ccy, crx, cry, cz = cou
+    # Cou : s'arrête 2 cm au-dessus de la section mesurée (aucune marche visible hors du cou du buste).
+    m.ell(Vector((ccx, ccy, cz - 0.05)), (crx - 0.001) / 0.70, (cry - 0.001) / 0.70, 0.07)  # cou
+    m.ell(Vector((0, -0.005, 1.44)), 0.07, 0.058, 0.07)  # base du cou
+    m.ell(Vector((0, 0.035, 1.47)), 0.055, 0.035, 0.05)  # nuque
     m.ell(Vector((0, 0.02, 1.30)), 0.135, 0.092, 0.16)  # cage thoracique
     m.ell(Vector((0, 0.02, 1.39)), 0.16, 0.075, 0.07)  # haut du torse
     m.ell(Vector((0, -0.005, 1.12)), 0.118, 0.08, 0.12)  # ventre
@@ -195,13 +199,22 @@ def corps_sculpte(os_):
         S, E, W = os_[f'Bip01 {"L" if s > 0 else "R"} UpperArm'], os_[f'Bip01 {"L" if s > 0 else "R"} Forearm'], \
             os_[f'Bip01 {"L" if s > 0 else "R"} Hand']
         axe = (E - S).normalized()
-        m.ell(S + axe * 0.02 + Vector((s * 0.008, 0, 0)), 0.07, 0.058, 0.05, X.rotation_difference(axe))  # deltoïde
-        m.membre(S, E, 0.043)
-        m.membre(S.lerp(E, 0.3), S.lerp(E, 0.78), 0.036, decal=Vector((0, -0.02, 0)))  # biceps
-        m.membre(S.lerp(E, 0.12), S.lerp(E, 0.68), 0.034, decal=Vector((s * 0.008, 0.02, 0)))  # triceps
-        m.membre(E, E.lerp(W, 0.5), 0.042)
-        m.membre(E.lerp(W, 0.15), E.lerp(W, 0.45), 0.036, decal=Vector((s * 0.008, -0.01, 0)))  # brachio-radial
-        m.membre(E.lerp(W, 0.45), W.lerp(E, 0.05), 0.029)
+        rot_bras = X.rotation_difference(axe)
+        m.ell(S + axe * 0.02 + Vector((s * 0.008, 0, 0)), 0.07, 0.058, 0.05, rot_bras)  # deltoïde
+        # Bras galbé : humérus fin, biceps bombé devant (plus haut vers le coude), triceps derrière, coude
+        # resserré ; avant-bras épais près du coude (fléchisseurs, brachio-radial) puis poignet plat et fin.
+        m.membre(S, E, 0.033)
+        lg = (E - S).length
+        m.ell(S.lerp(E, 0.56) + Vector((0, -0.017, 0)), lg * 0.27, 0.034, 0.036, rot_bras)  # biceps
+        m.ell(S.lerp(E, 0.36) + Vector((s * 0.004, 0.019, 0)), lg * 0.3, 0.036, 0.037, rot_bras)  # triceps
+        m.bille(E + Vector((0, 0.006, 0)), 0.03)  # coude
+        axe_ab = (W - E).normalized()
+        rot_ab = X.rotation_difference(axe_ab)
+        la = (W - E).length
+        m.membre(E, W.lerp(E, 0.04), 0.024)
+        m.ell(E.lerp(W, 0.27) + Vector((s * 0.006, -0.008, 0)), la * 0.3, 0.039, 0.035, rot_ab)  # fléchisseurs
+        m.ell(E.lerp(W, 0.2) + Vector((s * 0.014, -0.012, 0)), la * 0.24, 0.026, 0.028, rot_ab)  # brachio-radial
+        m.ell(E.lerp(W, 0.82), la * 0.2, 0.027, 0.02, rot_ab)  # poignet aplati
         # Jambes.
         cote = 'L' if s > 0 else 'R'
         H, K, A = os_[f'Bip01 {cote} Thigh'], os_[f'Bip01 {cote} Calf'], os_[f'Bip01 {cote} Foot']
@@ -287,7 +300,7 @@ def tete_buste():
     b.matrix_world = Matrix.Identity(4)
     # Sommet du crâne du buste à 0,515 m, menton à 0,27 m ; tête Rocketbox : 1,81 m et 1,565 m.
     b.data.transform(Matrix.Translation((0.004, 0.004, 1.295)))
-    coupe = 1.295 + 0.238
+    coupe = 1.295 + 0.25  # plus bas, le cou du buste s'évase déjà vers les épaules
     bm = bmesh.new()
     bm.from_mesh(b.data)
     bmesh.ops.delete(bm, geom=[f for f in bm.faces if min(v.co.z for v in f.verts) < coupe], context='FACES')
@@ -366,22 +379,27 @@ def toge(corps_pts, os_):
             p.flip()
     donner_poids(jupe, groupes)
 
-    # Bourrelet de la ceinture (tissu roulé), plus haut à gauche.
+    # Ceinture de tissu (umbo) : bande plate et haute, plaquée sur la taille, plus haute à gauche, creusée de
+    # plis obliques serrés comme une étoffe tordue (et non un boudin rond).
     bm = bmesh.new()
-    n, k = 64, 10
+    n, k = 128, 12
     lignes, groupes = [], []
     for i in range(n):
         a = 2 * math.pi * i / n
-        z = z0 + 0.025 * math.cos(a) + 0.008
-        c = Vector((cx + (rx0 + 0.026) * math.cos(a), cy + (ry0 + 0.026) * math.sin(a), z))
+        z = z0 + 0.025 * math.cos(a) + 0.006
+        c = Vector((cx + (rx0 + 0.0165) * math.cos(a), cy + (ry0 + 0.0165) * math.sin(a), z))
         rad = Vector((math.cos(a), math.sin(a), 0))
-        tube = 0.026 + 0.007 * math.sin(5 * a)
-        ligne = []
+        haut = 0.019 + 0.004 * math.sin(3 * a + 0.5)
+        for_ = []
         for b in range(k):
-            g = 2 * math.pi * b / k + a * 3  # torsion du tissu roulé
-            ligne.append(bm.verts.new(c + rad * math.cos(g) * tube + Z * math.sin(g) * tube))
+            g = 2 * math.pi * b / k
+            # Plis obliques : le relief tourne avec la hauteur (étoffe tordue), creux étroits, bosses larges.
+            pli = 0.6 + 0.4 * abs(math.sin(11 * a + 2.2 * math.sin(g))) ** 0.6
+            ep = 0.0115 * pli
+            for_.append(bm.verts.new(c + rad * (math.cos(g) * ep) + Z * math.sin(g) * haut))
             groupes.append({'Bip01 Pelvis': 0.7, 'Bip01 Spine': 0.3})
-        lignes.append(ligne)
+        lignes.append(for_)
+    ligne = None
     for i in range(n):
         for b in range(k):
             bm.faces.new((lignes[i][b], lignes[(i + 1) % n][b], lignes[(i + 1) % n][(b + 1) % k], lignes[i][(b + 1) % k]))
@@ -426,7 +444,10 @@ def pan(bvh_corps, transfert):
             l2, n2, _, _ = bvh_corps.find_nearest(q0)
             if (l2 - q0).length > 0.02 or n2.dot(nor) < 0.5:  # pas de saut vers le bras : on reste sur la ligne
                 l2, n2 = q0, nor
-            pli = 0.02 * (0.5 + 0.5 * math.cos(u * 3 * math.pi + t * 5)) ** 1.5 + 0.01 * u * u
+            # Plis souples qui ondulent et tournent le long du pan (ils partent de la fibule en éventail).
+            phase = u * 4.2 * math.pi + t * 11 + 1.6 * math.sin(t * 7 + u * 2)
+            creux = (0.5 + 0.5 * math.cos(phase)) ** 1.8
+            pli = (0.016 + 0.014 * abs(math.sin(math.pi * t * 1.5))) * creux + 0.004 * math.sin(phase * 0.5 + 1) + 0.013 * u * u
             q = l2 + n2 * (0.012 + pli)
             ligne.append(q)
             g = transfert(q, sans_visage)
@@ -438,7 +459,7 @@ def pan(bvh_corps, transfert):
             groupes.append(g)
         grille.append(ligne)
     # Lissage de la grille (bords nets, sans dents là où l'accroche au corps saute).
-    for _ in range(4):
+    for _ in range(2):
         grille = [[(grille[i][j] * 2 + grille[max(0, i - 1)][j] + grille[min(L - 1, i + 1)][j]
                     + grille[i][max(0, j - 1)] + grille[i][min(W - 1, j + 1)]) / 6 if 0 < j < W - 1 else
                    (grille[i][j] * 2 + grille[max(0, i - 1)][j] + grille[min(L - 1, i + 1)][j]) / 4
@@ -745,15 +766,19 @@ def construire():
     corps.name = 'statue'
     tete_pts = [(mw @ v.co, (mw.to_3x3() @ v.normal).normalized()) for v in corps.data.vertices]
 
-    # 3. Corps sculpté, poids transférés.
-    nu = corps_sculpte(os_)
+    # 3. Tête du buste, puis corps sculpté (cou ajusté à la section du cou du buste), poids transférés.
+    buste, boucles_pts = tete_buste()
+    zc = 1.295 + 0.25 + 0.008
+    sec = [q for q in boucles_pts if abs(q.z - zc) < 0.004]
+    xs, ys = [q.x for q in sec], [q.y for q in sec]
+    cou = ((max(xs) + min(xs)) / 2, (max(ys) + min(ys)) / 2, (max(xs) - min(xs)) / 2, (max(ys) - min(ys)) / 2, zc)
+    print('COU DU BUSTE', [round(v, 4) for v in cou])
+    nu = corps_sculpte(os_, cou)
     nu_pts = [nu.matrix_world @ v.co for v in nu.data.vertices]
     donner_poids(nu, [transfert(q, sans_visage) for q in nu_pts])
     nu.data.calc_loop_triangles()
     bvh_nu = BVHTree.FromPolygons(nu_pts, [tuple(t.vertices) for t in nu.data.loop_triangles])
 
-    # 4. Cheveux bouclés.
-    buste, boucles_pts = tete_buste()
 
     # 5. Toge et sandales.
     jupe, roule, _ = toge(nu_pts, os_)
@@ -866,6 +891,8 @@ def rendre(arm, dossier):
         'dos': ('repos', 2, milieu - av * 3.6 - X * 1.6 + Z * 0.4, milieu, 50),
         'visage': ('repos', 2, tete + av * 0.75 + X * 0.35 + Z * 0.12, tete + Z * 0.08, 60),
         'profil': ('repos', 2, tete + X * -0.85 + Z * 0.08, tete + Z * 0.08, 60),
+        'torse': ('repos', 2, Vector((0, 0, 1.22)) + av * 1.5 + X * 0.8 + Z * 0.05, Vector((0, 0, 1.2)), 50),
+        'marche_pres': ('marche', 8, Vector((0, 0, 1.1)) + av * 1.6 + X * 1.2, Vector((0, 0, 1.05)), 40),
         'marche': ('marche', 8, milieu + av * 3.2 + X * 2.6 + Z * 0.3, milieu, 50),
         'course': ('course', 6, milieu + av * 0.5 + X * 4.0 + Z * 0.3, milieu, 50),
     }

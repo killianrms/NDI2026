@@ -358,43 +358,94 @@ body.en-plan .hubert { display: none; }
 .plan-commandes { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; }
 .plan-complet { margin-top: 0.5rem; }
 .plan-complet summary { min-height: 2.75rem; padding-top: 0.55rem; color: var(--accent); }
-/* Dialogue d'Hubert, par-dessus le plan. */
+/* Dialogue d'Hubert, à la manière d'un jeu de rôle : bulle accrochée au hibou, choix en bas. */
 .plan-dialogue {
-  width: min(38rem, calc(100% - 1rem)); max-height: min(88dvh, 42rem); overflow: auto; padding: 1.1rem 1.25rem;
-  background: var(--surface); color: var(--texte); border: 1px solid var(--filet); border-top: 3px solid var(--accent); border-radius: var(--rayon); box-shadow: var(--ombre);
+  position: fixed; inset: var(--haut) 0 0; width: 100%; height: auto; max-width: none; max-height: none;
+  margin: 0; padding: 0; border: 0; overflow: hidden; background: transparent; color: var(--texte);
 }
-.plan-dialogue::backdrop { background: rgba(0, 0, 0, 0.55); }
-.plan-interlocuteur { display: flex; align-items: center; gap: 1rem; margin-bottom: 0.9rem; }
-.plan-interlocuteur svg { width: 5.5rem; height: 5.5rem; flex: none; }
-.plan-interlocuteur h2 { margin: 0; color: var(--accent); }
-.plan-interlocuteur p { margin: 0.1rem 0 0; }
-.plan-role { color: var(--doux); font-size: 0.85rem; }
-.plan-replique { margin: 0 0 0.75rem; min-height: 4.2em; padding: 0.75rem 0.9rem; background: var(--surface-2); border-radius: var(--rayon); font-family: var(--titre); font-size: 1.15rem; white-space: pre-line; }
-.plan-compteur { color: var(--doux); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
-.plan-choix, .plan-liens { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
-.plan-liens { padding-top: 0.75rem; border-top: 1px solid var(--filet); }
-.plan-pied { display: flex; justify-content: flex-end; margin-top: 0.75rem; }
-.plan-question { font: inherit; font-size: 0.9rem; min-height: 2.75rem; padding: 0 0.8rem; color: var(--texte); background: var(--surface-2); border: 1px solid var(--filet); border-radius: 99rem; }
-.plan-question:hover, .plan-choix.en-avant .plan-question { border-color: var(--accent); }
+.plan-dialogue::backdrop { background: rgb(0 0 0 / 0.18); }
+.plan.en-causerie > .plan-boite, .plan.en-causerie > .plan-cible { visibility: hidden; }
+.plan-bulle-cadre {
+  position: absolute; display: flex; flex-direction: column; transform-origin: 50% 50%;
+  background: var(--papier); color: var(--encre-papier); border: 3px solid var(--accent); border-radius: 1.3rem; box-shadow: var(--ombre);
+}
+/* Pointe vers le hibou : un carré tourné à cheval sur le bord. */
+.plan-bulle-cadre[data-cote]::before {
+  content: ''; position: absolute; width: 18px; height: 18px; rotate: 45deg; background: var(--papier); border: 0 solid var(--accent);
+}
+.plan-bulle-cadre[data-cote='droite']::before { left: -12px; top: calc(var(--pointe) - 12px); border-width: 0 0 3px 3px; }
+.plan-bulle-cadre[data-cote='gauche']::before { right: -12px; top: calc(var(--pointe) - 12px); border-width: 3px 3px 0 0; }
+.plan-bulle-cadre[data-cote='haut']::before { bottom: -12px; left: calc(var(--pointe) - 12px); border-width: 0 3px 3px 0; }
+.plan-bulle-cadre[data-cote='bas']::before { top: -12px; left: calc(var(--pointe) - 12px); border-width: 3px 0 0 3px; }
+.plan-bulle-cadre.en-attente { visibility: hidden; }
+.plan-portrait { display: none; position: absolute; right: 0.5rem; top: -2.2rem; width: 3.5rem; height: 3.5rem; background: var(--surface); border: 2px solid var(--accent); border-radius: 50%; }
+.plan-portrait svg { width: 100%; height: 100%; }
+.plan-bulle-cadre.sans-hibou .plan-portrait { display: block; }
+.plan-nom-bulle { position: absolute; left: 1.1rem; top: -0.95rem; z-index: 1; margin: 0; padding: 0.05rem 0.8rem; font-size: 1rem; background: var(--accent); color: var(--encre); border-radius: 99rem; }
+.plan-bulle {
+  display: block; width: 100%; min-height: 0; overflow: auto; padding: 1rem 1.1rem 0.6rem;
+  font: inherit; text-align: left; color: inherit; background: transparent; border: 0; border-radius: 1.1rem; cursor: pointer;
+}
+.plan-bulle:focus-visible { outline: 3px solid var(--accent-clair); outline-offset: 5px; }
+.plan-replique { display: block; font-family: var(--titre); font-size: 1.15rem; line-height: 1.45; white-space: pre-line; overflow-wrap: anywhere; }
+.plan-reste { visibility: hidden; }
+.plan-bulle-pied { display: flex; justify-content: space-between; align-items: center; min-height: 1.4rem; font-size: 0.8rem; }
+.plan-compteur { font-variant-numeric: tabular-nums; opacity: 0.75; }
+.plan-suite-indice { display: inline-flex; align-items: center; gap: 0.45rem; margin-left: auto; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+.plan-suite-indice .fleche { animation: inviter 0.8s ease-in-out infinite alternate; }
+@keyframes inviter { to { translate: 0.25rem 0; } }
+.plan-menu {
+  position: absolute; left: 50%; translate: -50% 0; bottom: calc(0.75rem + env(safe-area-inset-bottom));
+  width: min(52rem, calc(100% - 1rem)); display: flex; flex-direction: column; gap: 0.5rem; pointer-events: none;
+}
+.plan-menu > * { pointer-events: auto; }
+.plan-joueur {
+  position: absolute; right: 0; bottom: calc(100% + 0.8rem); max-width: min(24rem, 85%); margin: 0; padding: 0.55rem 1rem;
+  background: var(--accent); color: var(--encre); border-radius: 1.2rem 1.2rem 0.2rem 1.2rem; box-shadow: var(--ombre); font-family: var(--titre); font-size: 1.05rem;
+}
+.plan-joueur::before { content: 'Vous'; display: block; font-family: var(--texte-police); font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+.plan-choix {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.35rem; overflow: auto; padding: 0.55rem;
+  background: var(--voile); border: 1px solid var(--filet); border-top: 3px solid var(--accent); border-radius: var(--rayon); box-shadow: var(--ombre);
+}
+.plan-question { display: flex; align-items: center; gap: 0.65rem; font: inherit; font-size: 0.95rem; line-height: 1.3; text-align: left; min-height: 2.75rem; padding: 0.35rem 0.7rem; color: var(--texte); background: var(--surface-2); border: 1px solid transparent; border-radius: var(--rayon); }
+.plan-question:hover, .plan-question:focus-visible { border-color: var(--accent); background: var(--surface); }
+.plan-question:focus-visible { outline: 3px solid var(--accent-clair); outline-offset: -3px; }
+.plan-question.est-jeu, .plan-question.action { color: var(--accent-clair); }
+.plan-numero-choix { flex: none; width: 1.5rem; height: 1.5rem; display: grid; place-items: center; border: 1px solid var(--accent); border-radius: 0.25rem; color: var(--accent-clair); font-size: 0.8rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.plan-choix.en-avant { border-top-color: var(--accent-clair); }
 @media (max-width: 40rem) {
   .plan-boite { padding: 0.6rem 0.8rem; }
-  .plan-dialogue { padding: 0.8rem; }
-  .plan-interlocuteur svg { width: 3.75rem; height: 3.75rem; }
-  .plan-replique { font-size: 1.05rem; }
+  .plan-choix { grid-template-columns: minmax(0, 1fr); }
+  .plan-question { font-size: 0.9rem; }
+  .plan-bulle { padding: 0.9rem 0.8rem 0.45rem; }
+  .plan-replique { font-size: 1rem; }
 }
 
 /* Hubert, le hibou-guide */
 .hubert { position: fixed; right: 0.5rem; bottom: 0.5rem; z-index: 4; display: flex; flex-direction: column; align-items: flex-end; gap: 0.35rem; pointer-events: none; }
 .hubert > * { pointer-events: auto; }
 .hubert-panneau {
-  width: min(18rem, calc(100vw - 1rem)); max-height: min(60dvh, 28rem); overflow: auto;
-  background: var(--surface); border: 1px solid var(--accent); border-radius: var(--rayon); box-shadow: var(--ombre); padding: 0.75rem 0.9rem; font-size: 0.93rem;
+  width: min(18rem, calc(100vw - 1rem)); max-height: min(60dvh, 28rem); overflow: auto; padding: 0.75rem 0.9rem; font-size: 0.93rem;
+  /* Même bulle de papier que pendant l'examen d'une œuvre. */
+  --texte: var(--encre-papier); --doux: #4a514b; --bord: #6c8077;
+  background: var(--papier); color: var(--texte); border: 3px solid var(--accent); border-radius: 1.3rem; box-shadow: var(--ombre);
 }
 .hubert-panneau p { margin: 0 0 0.6rem; }
-.hubert-nom { font-family: var(--titre); font-size: 1.05rem; color: var(--accent); }
+.hubert-nom { font-family: var(--titre); font-size: 1.05rem; font-weight: 700; }
+.hubert-texte { font-family: var(--titre); font-size: 1.05rem; }
 .hubert-panneau .bouton { padding: 0.35rem 0.7rem; font-size: 0.88rem; }
+.hubert-panneau .bouton.secondaire:hover { color: var(--encre-papier); background: transparent; }
+.hubert-panneau summary { color: var(--encre-papier); }
 .hubert details { margin: 0.6rem 0; }
 .hubert .reglage { margin: 0.6rem 0; }
+/* Pointe de la bulle, vers le portrait (au-dessus ou au-dessous selon la page). */
+body.hubert-ouvert .hubert-bouton::after {
+  content: ''; position: absolute; left: 50%; bottom: 100%; translate: -50% 0; width: 1.1rem; height: 0.7rem;
+  background: var(--accent); clip-path: polygon(0 0, 100% 0, 50% 100%); margin-bottom: 0.1rem;
+}
+body.hubert-ouvert:is(.en-3d, .en-cine) .hubert-bouton::after { bottom: auto; top: 100%; margin: 0.1rem 0 0; rotate: 180deg; }
+body.hubert-ouvert .hubert { gap: 0.85rem; }
 .hubert-bouton {
   position: relative; width: 4rem; height: 4rem; padding: 0.2rem; display: grid; place-items: center;
   background: var(--surface); border: 1px solid var(--accent); border-radius: 50%; box-shadow: var(--ombre);
@@ -441,7 +492,9 @@ main > div:not(.visite, .cine) { animation: entrer 0.55s var(--courbe) both; }
 .plan-bande.haut { animation: bande-haute 0.55s var(--courbe) both; }
 .plan-bande.bas { animation: bande-basse 0.55s var(--courbe) both; }
 .plan-boite { animation: fondu 0.4s 0.45s both; }
-.plan-dialogue[open] { animation: entrer 0.3s var(--courbe); }
+.plan-bulle-cadre.surgit, .plan-joueur.surgit { animation: surgir 0.28s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+@keyframes surgir { from { opacity: 0; scale: 0.75; } }
+.plan-menu .plan-choix { animation: entrer 0.3s var(--courbe); }
 @keyframes bande-haute { from { transform: translateY(-100%); } }
 @keyframes bande-basse { from { transform: translateY(100%); } }
 .hubert .yeux { transform-origin: 32px 28px; animation: cligner 6s infinite; }

@@ -392,43 +392,110 @@ def couronne(bm, bvh):
         hit = bvh.ray_cast(centre + dirn * 0.3, -dirn)
         p = hit[0] if hit[0] else centre + dirn * 0.1
         pts.append(p + dirn * 0.0075)
-    tube(bm, pts, [0.0028] * len(pts), n=8)
-    for i in range(2, n - 1, 3):
+    pts = [p - (p - centre).normalized() * 0.0035 for p in pts]
+    tube(bm, pts, [0.0014] * len(pts), n=6)  # tige fine, cachée sous les feuilles
+    rng = random.Random(11)
+    for i in range(1, n - 1):
         p = pts[i]
         t = (pts[i + 1] - pts[i - 1]).normalized()
         dehors = (p - centre)
         dehors.z = 0
         dehors.normalize()
         sens = 1 if i < n / 2 else -1  # feuilles orientées vers le front des deux côtés
+        bout = min(i, n - i) / (n / 2)  # feuilles plus petites vers les extrémités (nœud à l'arrière)
         for haut in (-1, 1):
-            ax = (t * sens + Z * haut * 0.6).normalized()
-            nrm = (dehors - ax * dehors.dot(ax)).normalized()
-            cote = nrm.cross(ax)
-            axes = Matrix((ax, cote, nrm)).transposed()
-            ellipsoide(bm, p + ax * 0.011 + dehors * 0.001, axes, 0.012, 0.0055, 0.0018, u=12, v=6)
+            if rng.random() < 0.08:
+                continue  # quelques manques : brin irrégulier
+            ouv = haut * rng.uniform(0.45, 0.95)
+            ax = (t * sens + Z * ouv).normalized()
+            nrm = (dehors - ax * dehors.dot(ax) + Z * rng.uniform(-0.15, 0.25)).normalized()
+            longueur = (0.019 + 0.008 * bout) * rng.uniform(0.85, 1.12)
+            feuille_laurier(bm, p + dehors * 0.0006, ax, nrm, longueur, longueur * rng.uniform(0.27, 0.33),
+                            courbe=rng.uniform(0.08, 0.2), torsion=rng.uniform(-0.25, 0.25))
+
+
+def feuille_laurier(bm, base, ax, nrm, longueur, largeur, courbe=0.12, torsion=0.0, nu=3, nv=7):
+    """Feuille lancéolée (pointue aux deux bouts, plus large au premier tiers), pliée le long de la nervure,
+    recourbée vers l'extérieur ; deux faces (recto et verso) pour être lisible des deux côtés."""
+    cote = nrm.cross(ax).normalized()
+    nrm = ax.cross(cote).normalized()
+    pts = []
+    for j in range(nv):
+        v = j / (nv - 1)
+        w = largeur * (math.sin(math.pi * v ** 0.8) ** 0.9) + 1e-4
+        ligne = []
+        for i in range(nu):
+            u = -1 + 2 * i / (nu - 1)
+            tw = torsion * v
+            e = cote * math.cos(tw) + nrm * math.sin(tw)
+            n2 = nrm * math.cos(tw) - cote * math.sin(tw)
+            h = -0.22 * w * abs(u) + courbe * longueur * v * v  # pli en V de la nervure, bout relevé
+            ligne.append(base + ax * longueur * v + e * w * u + n2 * h)
+        pts.append(ligne)
+    ep = nrm * 0.0007
+    recto = [[bm.verts.new(q + ep) for q in l] for l in pts]
+    verso = [[bm.verts.new(q - ep) for q in l] for l in pts]
+    for j in range(nv - 1):
+        for i in range(nu - 1):
+            bm.faces.new((recto[j][i], recto[j + 1][i], recto[j + 1][i + 1], recto[j][i + 1]))
+            bm.faces.new((verso[j][i], verso[j][i + 1], verso[j + 1][i + 1], verso[j + 1][i]))
+
+
+def globe(bm, centre, axe, rayon, cols, n=64):
+    """Sphère dont le pôle regarde dans l'axe du regard : les anneaux suivent exactement les bords de la pupille
+    et de l'iris (cercles nets de près). cols : liste (angle polaire en degrés, couleur), du centre vers l'arrière."""
+    axes = Z.rotation_difference(axe).to_matrix()
+    pole = bm.verts.new(centre + axes @ Vector((0, 0, rayon)))
+    couleurs = {pole: cols[0][1]}
+    anneaux = []
+    for theta, col in cols[1:]:
+        t = math.radians(theta)
+        ann = [bm.verts.new(centre + axes @ (Vector((math.cos(2 * math.pi * k / n) * math.sin(t),
+                                                     math.sin(2 * math.pi * k / n) * math.sin(t), math.cos(t))) * rayon))
+               for k in range(n)]
+        for v in ann:
+            couleurs[v] = col
+        anneaux.append(ann)
+    fond = bm.verts.new(centre + axes @ Vector((0, 0, -rayon)))
+    couleurs[fond] = cols[-1][1]
+    for k in range(n):
+        bm.faces.new((pole, anneaux[0][k], anneaux[0][(k + 1) % n]))
+        bm.faces.new((fond, anneaux[-1][(k + 1) % n], anneaux[-1][k]))
+    for a1, a2 in zip(anneaux, anneaux[1:]):
+        for k in range(n):
+            bm.faces.new((a1[k], a2[k], a2[(k + 1) % n], a1[(k + 1) % n]))
+    return couleurs
 
 
 def yeux():
     bm = bmesh.new()
+    pupille = (0.015, 0.01, 0.008, 1)
+    cols = [(0, pupille)] + [(th, pupille) for th in (3, 6, 9, 12, 15, 18, 21)] + [(23.2, pupille), (24.8, (1.0, 0.7, 0.16, 1)),
+            (27, (1.0, 0.68, 0.15, 1))]
+    for th in range(32, 62, 5):  # iris ambre, plus clair au centre, puis plus sombre au bord
+        k = min(1.0, max(0.0, (math.cos(math.radians(th)) - 0.55) / 0.35))
+        cols.append((th, (0.75 + 0.25 * k, 0.33 + 0.33 * k, 0.05 + 0.1 * k, 1)))
+    for th in range(66, 180, 8):
+        cols.append((th, (0.75, 0.33, 0.05, 1)))
+    couleurs = {}
     for s in (-1, 1):
         c = Vector((s * OEIL[0], OEIL[1], OEIL[2]))
-        bmesh.ops.create_uvsphere(bm, u_segments=48, v_segments=32, radius=0.0185, matrix=Matrix.Translation(c))
+        couleurs.update(globe(bm, c, Vector((s * 0.12, -1, 0)).normalized(), 0.0185, cols))
+    bm.verts.index_update()
+    ordre = [(v.index, col) for v, col in couleurs.items()]
     obj = objet_bmesh('hubert_yeux', bm)
-    # Couleurs de sommets : iris ambre, pupille sombre au centre du regard.
     attr = obj.data.color_attributes.new('Col', 'FLOAT_COLOR', 'POINT')
+    for i, col in ordre:
+        attr.data[i].color = col
+    # Reflet doux et rond (dégradé, sans seuil anguleux) en haut de la pupille.
     for v in obj.data.vertices:
         s = 1 if v.co.x > 0 else -1
         d = (v.co - Vector((s * OEIL[0], OEIL[1], OEIL[2]))).normalized()
-        avant = d.dot(Vector((s * 0.12, -1, 0)).normalized())
-        reflet = d.dot(Vector((-s * 0.35, -0.75, 0.55)).normalized())
-        if reflet > 0.985:
-            col = (1.0, 0.97, 0.9, 1)  # reflet
-        elif avant > 0.9:
-            col = (0.015, 0.01, 0.008, 1)  # pupille
-        else:
-            k = min(1.0, max(0.0, (avant - 0.55) / 0.35))
-            col = (0.75 + 0.25 * k, 0.33 + 0.33 * k, 0.05 + 0.1 * k, 1)  # iris ambre, plus clair au centre
-        attr.data[v.index].color = col
+        reflet = d.dot(Vector((-s * 0.08, -1, 0.25)).normalized())
+        k = min(1.0, max(0.0, (reflet - 0.9875) / 0.008))
+        if k > 0:
+            c0 = attr.data[v.index].color
+            attr.data[v.index].color = tuple(c0[i] * (1 - k) + (1.0, 0.97, 0.9, 1)[i] * k for i in range(4))
     mat = bpy.data.materials.new('oeil')
     mat.use_nodes = True
     nt = mat.node_tree
@@ -703,6 +770,24 @@ def logo(chemin):
     cam.data.lens = 85
     scene.render.filepath = chemin
     bpy.ops.render.render(write_still=True)
+    # Bas du buste fondu en transparence (plus de coupe nette au bord de l'image).
+    im = bpy.data.images.load(chemin)
+    w, h = im.size
+    px = list(im.pixels)
+    debut = 0.34  # fondu sur le tiers bas (rangée 0 = bas de l'image)
+    for y in range(h):
+        f = y / (h - 1) / debut
+        if f >= 1:
+            continue
+        a = f * f * (3 - 2 * f)
+        for x in range(w):
+            i = (y * w + x) * 4
+            px[i:i + 4] = [px[i] * a, px[i + 1] * a, px[i + 2] * a, px[i + 3] * a] if False else \
+                [px[i], px[i + 1], px[i + 2], px[i + 3] * a]
+    im.pixels = px
+    im.filepath_raw = chemin
+    im.file_format = 'PNG'
+    im.save()
     print('LOGO', chemin, os.path.getsize(chemin))
 
 

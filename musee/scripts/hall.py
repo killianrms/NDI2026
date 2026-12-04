@@ -294,6 +294,46 @@ def enveloppe(m):
         bx(f"Nef_bandeau_{s}", x0, -DY, ZV - 0.9, x1, DY, ZV - 0.6, m["lisse"], 0.02)
         y0, y1 = sorted((s * DY, s * (DY - 0.55)))
         bx(f"Nef_corniche_bout_{s}", -DX, y0, ZV - 0.45, DX, y1, ZV, m["lisse"], 0.03)
+    corniche_ornee(m)
+
+
+def corniche_ornee(m):
+    """Larmier a cimaise sur modillons a enroulement, rang de denticules sous la corniche (maillages partages)."""
+    # profil du larmier : (saillie depuis le mur, z)
+    prof = [(0.0, ZV - 0.05), (0.95, ZV - 0.05), (0.98, ZV - 0.02), (0.98, ZV + 0.08), (0.94, ZV + 0.10),
+            (0.93, ZV + 0.14), (0.90, ZV + 0.19), (0.85, ZV + 0.23), (0.80, ZV + 0.26), (0.79, ZV + 0.32), (0.0, ZV + 0.32)]
+    for s in (-1, 1):
+        prisme(f"Nef_larmier_{s}", [(s * (DX - d), z) for d, z in prof], "y", -DY, DY, m["lisse"])
+        prisme(f"Nef_larmier_bout_{s}", [(s * (DY - d), z) for d, z in prof], "x", -DX, DX, m["lisse"])
+    # modillon : console en S, saillie +X locale, largeur 0,16, dessus a z = 0
+    bm = bmesh.new()
+    pts = [(0.0, 0.0), (0.40, 0.0), (0.42, -0.02), (0.42, -0.06), (0.39, -0.10), (0.34, -0.115), (0.29, -0.105),
+           (0.24, -0.11), (0.19, -0.135), (0.14, -0.18), (0.09, -0.225), (0.04, -0.25), (0.0, -0.255)]
+    plaque_bm(bm, list(reversed(pts)), -0.08, 0.08)
+    # feuille d'acanthe sous l'enroulement (lame plus etroite, legerement en saillie)
+    plaque_bm(bm, list(reversed([(0.05, -0.12), (0.30, -0.10), (0.36, -0.125), (0.30, -0.15), (0.20, -0.17),
+                                 (0.12, -0.21), (0.06, -0.245)])), -0.05, 0.05)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+    mod = W.maillage_partage("Modillon", bm, m["lisse"])
+    K.uv_metres(mod)      # memes attributs que les autres maillages : fusion par materiau cote site
+    # denticules : six dents par metre (sans face arriere)
+    bm = bmesh.new()
+    for i in range(6):
+        y = -0.5 + (i + 0.5) / 6
+        bmesh.ops.create_cube(bm, size=1.0, matrix=Matrix.Translation((0.21, y, -0.075)) @ Matrix.Diagonal((0.42, 0.1, 0.15, 1)))
+    den = W.maillage_partage("Denticules", bm, m["lisse"])
+    K.uv_metres(den)
+    for s in (-1, 1):
+        rot_long = 0.0 if s < 0 else math.pi           # +X local vers l'interieur
+        rot_bout = -s * math.pi / 2
+        for k in range(54):
+            y = -DY + 0.5 + k
+            W.instance(f"Modillon_{s}_{k}", mod, (s * (DX - 0.55), y, ZV - 0.05), (0, 0, rot_long), col=ARCH)
+            W.instance(f"Denticules_{s}_{k}", den, (s * DX, y, ZV - 0.45), (0, 0, rot_long), col=ARCH)
+        for k in range(20):
+            x = -DX + 0.5 + k
+            W.instance(f"Modillon_bout_{s}_{k}", mod, (x, s * (DY - 0.55), ZV - 0.05), (0, 0, rot_bout), col=ARCH)
+            W.instance(f"Denticules_bout_{s}_{k}", den, (x, s * DY, ZV - 0.45), (0, 0, rot_bout), col=ARCH)
 
 
 def murs_hauts(m):
@@ -467,6 +507,45 @@ def spirale(c, ex, ez, r0, r1, tours, a0=math.pi / 2, n=22):
         rr = r0 + (r1 - r0) * t
         pts.append(c + rr * (math.cos(a) * ex + math.sin(a) * ez))
     return pts
+
+
+def plaque_bm(bm, pts, e0, e1, plan="xz"):
+    """Ajoute a bm un polygone plan (pts en (u, v)) extrude en epaisseur de e0 a e1.
+    plan 'xz' : u = x, v = z, epaisseur en y ; plan 'dz' : u = x (profondeur), v = z, epaisseur en y aussi."""
+    A = [bm.verts.new((u, e0, v)) for u, v in pts]
+    B = [bm.verts.new((u, e1, v)) for u, v in pts]
+    try:
+        bm.faces.new(A)
+        bm.faces.new(list(reversed(B)))
+    except ValueError:
+        pass
+    n = len(pts)
+    for k in range(n):
+        try:
+            bm.faces.new((A[k], A[(k + 1) % n], B[(k + 1) % n], B[k]))
+        except ValueError:
+            pass
+
+
+def balayage_bm(bm, pts, profil, cote=Vector((1, 0, 0)), fermer=True):
+    """Profil plan (u le long de `cote`, v vers le haut local) balaye le long d'une polyligne."""
+    pts = [Vector(p) for p in pts]
+    anneaux = []
+    for i, p in enumerate(pts):
+        t = (pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)]).normalized()
+        haut = cote.cross(t).normalized()
+        anneaux.append([bm.verts.new(p + u * cote + v * haut) for u, v in profil])
+    k = len(profil)
+    for i in range(len(pts) - 1):
+        for j in range(k):
+            j2 = (j + 1) % k
+            bm.faces.new((anneaux[i][j], anneaux[i][j2], anneaux[i + 1][j2], anneaux[i + 1][j]))
+    if fermer:
+        for ring in (anneaux[0], list(reversed(anneaux[-1]))):
+            try:
+                bm.faces.new(list(reversed(ring)))
+            except ValueError:
+                pass
 
 
 def colonne_mesh(m):
@@ -822,9 +901,49 @@ def horloge(m):
     c = Vector((0.0, DY - 0.1, 17.4))
     R = 2.7
     K.cylindre("Horloge_cadran", c, c - Vector((0, 0.08, 0)), R, m["cadran"], n=72, col=ARCH)
-    for k, (rr, ep) in enumerate(((R + 0.12, 0.14), (R + 0.42, 0.08), (R - 0.55, 0.03))):
-        tube(f"Horloge_cerclage_{k}", [(c.x + rr * math.cos(2 * math.pi * i / 72), c.y - 0.12, c.z + rr * math.sin(2 * math.pi * i / 72))
-                                       for i in range(72)], ep, m["or"], 2, cyclique=True)
+    face = Matrix.Translation(c - Vector((0, 0.08, 0))) @ Matrix.Rotation(math.pi / 2, 4, "X")   # z local -> -Y
+
+    def objet(nom, bm, mat):
+        bmesh.ops.transform(bm, matrix=face, verts=bm.verts)
+        return finir(nom, bm, mat, ARCH, lisse=35)
+    # lunette mouluree : listel, tore, gorge, tore, doucine
+    bm = bmesh.new()
+    revolution(bm, [(R - 0.03, 0.0), (R - 0.03, 0.05), (R + 0.02, 0.11), (R + 0.08, 0.15), (R + 0.14, 0.13), (R + 0.17, 0.09),
+                    (R + 0.21, 0.08), (R + 0.25, 0.12), (R + 0.31, 0.16), (R + 0.38, 0.14), (R + 0.42, 0.09),
+                    (R + 0.47, 0.07), (R + 0.52, 0.04), (R + 0.56, 0.0)], 96)
+    objet("Horloge_lunette", bm, m["or"])
+    # cadre sculpte : couronne de feuilles de laurier (48 lobes), perles, cartouche et volutes
+    bm = bmesh.new()
+    revolution(bm, [(R + 0.55, 0.0, 0.0), (R + 0.6, 0.07, 0.04), (R + 0.7, 0.11, 0.06), (R + 0.8, 0.08, 0.05),
+                    (R + 0.86, 0.02, 0.02), (R + 0.86, 0.0, 0.0)], 192, lobes=48, durete=1.6)
+    revolution(bm, [(R + 0.9, 0.0, 0.0), (R + 0.9, 0.03, 0.025), (R + 0.95, 0.055, 0.035), (R + 1.0, 0.03, 0.025),
+                    (R + 1.0, 0.0, 0.0)], 144, lobes=72, durete=3.0)
+    ez, ex = Vector((0, 1, 0)), Vector((1, 0, 0))      # repere du plan du cadran avant la rotation
+    for s in (-1, 1):
+        exs = ex * s
+        # grandes consoles a enroulement sous le cadran et volutes d'epaule au-dessus
+        base = Vector((0, 0, 0.05))
+        tube_bm(bm, [base + exs * 0.4 - ez * (R + 0.9), base + exs * 1.2 - ez * (R + 0.6), base + exs * 2.1 - ez * (R - 0.3),
+                     base + exs * 2.6 - ez * 1.2], lambda t: 0.09 - 0.04 * t, 8)
+        tube_bm(bm, spirale(base + exs * 0.55 - ez * (R + 0.55), -exs, ez, 0.32, 0.06, 1.25, a0=-math.pi / 2, n=18),
+                lambda t: 0.08 - 0.05 * t, 8)
+        tube_bm(bm, [base + exs * 2.6 + ez * 1.2, base + exs * 2.1 + ez * (R - 0.3), base + exs * 1.3 + ez * (R + 0.65),
+                     base + exs * 0.5 + ez * (R + 0.95)], lambda t: 0.04 + 0.04 * t, 8)
+        tube_bm(bm, spirale(base + exs * 0.62 + ez * (R + 1.15), -exs, ez, 0.22, 0.04, 1.3, a0=math.pi / 2, n=16),
+                lambda t: 0.06 - 0.04 * t, 8)
+        tube_bm(bm, spirale(base + exs * 3.0, exs, ez, 0.3, 0.05, 1.2, a0=math.pi, n=16), lambda t: 0.07 - 0.04 * t, 8)
+    # cartouche sommital (coquille a godrons) et pendentif bas
+    revolution(bm, [(0.0, 0.0), (0.55, 0.0, 0.0), (0.5, 0.12, 0.08), (0.3, 0.22, 0.06), (0.0, 0.26)], 40,
+               centre=(0, R + 1.25, 0.0), lobes=10, durete=1.2)
+    revolution(bm, [(0.0, 0.0), (0.32, 0.0), (0.3, 0.1), (0.18, 0.18), (0.0, 0.2)], 24, centre=(0, -(R + 1.15), 0.0))
+    objet("Horloge_cadre", bm, m["or"])
+    # cercle des minutes (filets noirs)
+    for k, rr in enumerate((R - 0.08, R - 0.52, R - 0.72)):
+        tube(f"Horloge_filet_{k}", [(c.x + rr * math.cos(2 * math.pi * i / 72), c.y - 0.095, c.z + rr * math.sin(2 * math.pi * i / 72))
+                                    for i in range(72)], 0.012, m["aiguille"], 0, cyclique=True)
+    tube("Horloge_cerclage_2", [(c.x + (R - 0.55) * math.cos(2 * math.pi * i / 72), c.y - 0.12,
+                                 c.z + (R - 0.55) * math.sin(2 * math.pi * i / 72)) for i in range(72)], 0.03, m["or"], 2,
+         cyclique=True)
     chiffres = ["XII", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI"]
     for h in range(12):
         a = 2 * math.pi * h / 12
@@ -836,11 +955,36 @@ def horloge(m):
         d = R - 0.62
         ob = K.boite(f"Horloge_minute_{h}", (0.03 if h % 5 else 0.07, 0.02, 0.12), (0, 0, 0), m["aiguille"], col=ARCH)
         ob.matrix_world = Matrix.Translation((c.x + d * math.sin(a), c.y - 0.1, c.z + d * math.cos(a))) @ Matrix.Rotation(a, 4, "Y")
+    def cercle(cx, cz, r, n=20):
+        return [(cx + r * math.cos(2 * math.pi * i / n), cz + r * math.sin(2 * math.pi * i / n)) for i in range(n)]
+
+    def anneau_plat(bm, cz, r0, r1, n=24):
+        """Anneau plat (Breguet) dans le plan xz, epaisseur en y."""
+        A = cercle(0.0, cz, r1, n)
+        B = cercle(0.0, cz, r0, n)
+        for i in range(n):
+            j = (i + 1) % n
+            plaque_bm(bm, [A[i], A[j], B[j], B[i]], -0.015, 0.015)
+
     for nom, angle, lg, larg in (("heures", math.radians((8 + 1 / 60) * 30), 1.5, 0.16),
                                  ("minutes", math.radians(6), 2.25, 0.1)):
-        ob = K.boite(f"Horloge_{nom}", (larg, 0.03, lg), (0, 0, 0), m["aiguille"], col=ARCH)
-        ob.matrix_world = (Matrix.Translation(c - Vector((0, 0.16, 0))) @ Matrix.Rotation(angle, 4, "Y")
-                           @ Matrix.Translation((0, 0, lg / 2 - 0.3)))
+        # aiguille ouvragee : contrepoids en anneau, tige effilee, pomme Breguet evidee, fer de lance
+        bm = bmesh.new()
+        e = larg / 2
+        tete = lg - 0.3
+        pc = tete * 0.62                      # centre de la pomme
+        rp = 0.11 if nom == "heures" else 0.085
+        plaque_bm(bm, [(-e * 0.6, -0.12), (e * 0.6, -0.12), (e * 0.45, pc - rp * 0.9), (-e * 0.45, pc - rp * 0.9)],
+                  -0.015, 0.015)
+        anneau_plat(bm, pc, rp * 0.62, rp)
+        plaque_bm(bm, [(-e * 0.4, pc + rp * 0.9), (e * 0.4, pc + rp * 0.9), (e * 0.22, tete - 0.2), (-e * 0.22, tete - 0.2)],
+                  -0.015, 0.015)
+        plaque_bm(bm, [(0.0, tete - 0.27), (e * 1.3, tete - 0.14), (0.0, tete), (-e * 1.3, tete - 0.14)], -0.015, 0.015)
+        anneau_plat(bm, -0.22, 0.05, 0.1, 20)
+        plaque_bm(bm, cercle(0.0, 0.0, 0.08, 16), -0.02, 0.02)
+        bmesh.ops.transform(bm, matrix=Matrix.Translation(c - Vector((0, 0.16, 0))) @ Matrix.Rotation(angle, 4, "Y"),
+                            verts=bm.verts)
+        finir(f"Horloge_{nom}", bm, m["aiguille"], ARCH)
     K.cylindre("Horloge_axe", c - Vector((0, 0.08, 0)), c - Vector((0, 0.22, 0)), 0.12, m["or"], n=16, col=ARCH)
     # couronne et volutes dorees sous le cadran
     K.cylindre("Horloge_console", (0, DY - 0.15, 14.0), (0, DY - 0.6, 14.0), 0.5, m["or"], r2=0.2, n=24, col=ARCH)
@@ -898,6 +1042,25 @@ def murs_de_bout(m):
 
 # ---------------------------------------------------------------- escalier et ascenseur
 
+def pilastre_depart_mesh(m):
+    """Pilastre de depart : socle a plinthe et tore, de a tables saillantes et cadres, corniche a doucine (0,8 x 0,8 x 1,1)."""
+    if "pilastre" in LAMPADAIRES:
+        return LAMPADAIRES["pilastre"]
+    bm = bmesh.new()
+    for z0, z1, c in ((0.0, 0.1, 0.9), (0.1, 0.14, 0.86), (0.14, 0.18, 0.82), (0.18, 0.86, 0.74), (0.86, 0.9, 0.8),
+                      (0.9, 0.95, 0.86), (0.95, 1.02, 0.9), (1.02, 1.06, 0.84), (1.06, 1.1, 0.78)):
+        bmesh.ops.create_cube(bm, size=1.0, matrix=Matrix.Translation((0, 0, (z0 + z1) / 2)) @ Matrix.Diagonal((c, c, z1 - z0, 1)))
+    for k in range(4):
+        rz = Matrix.Rotation(k * math.pi / 2, 4, "Z")
+        # table saillante et cadre a quatre baguettes
+        bmesh.ops.create_cube(bm, size=1.0, matrix=rz @ Matrix.Translation((0.375, 0, 0.52)) @ Matrix.Diagonal((0.03, 0.44, 0.5, 1)))
+        for dy, dz, ly, lz in ((0, 0.235, 0.56, 0.04), (0, 0.805, 0.56, 0.04), (-0.26, 0.52, 0.04, 0.53), (0.26, 0.52, 0.04, 0.53)):
+            bmesh.ops.create_cube(bm, size=1.0, matrix=rz @ Matrix.Translation((0.38, dy, dz)) @ Matrix.Diagonal((0.04, ly, lz, 1)))
+    LAMPADAIRES["pilastre"] = W.maillage_partage("Pilastre_depart", bm, m["lisse"])
+    K.uv_metres(LAMPADAIRES["pilastre"])
+    return LAMPADAIRES["pilastre"]
+
+
 def escalier(m):
     for k in range(1, 13):
         bx(f"Marche_v1_{k:02d}", -LE, Y0 + (k - 1) * GIRON, 0, LE, Y0 + k * GIRON, k * HM, m["lisse"], 0.012)
@@ -924,13 +1087,22 @@ def escalier(m):
         x0, x1 = sorted((s * LE, s * (LE + 0.35)))
         prisme(f"Limon_{s}", [(Y0 - 0.5, 0.0), (TF + 0.4, 0.0), (TF + 0.4, ZT + 1.0)] + list(reversed(haut)), "x", x0, x1,
                m["lisse"])
-        tube(f"Main_courante_{s}", [(s * (LE + 0.175), y, z + 0.05) for y, z in haut] + [(s * (LE + 0.175), TF + 0.4, ZT + 1.05)],
-             0.05, m["bronze"], 2)
+        chemin = [(s * (LE + 0.175), y, z) for y, z in haut] + [(s * (LE + 0.175), TF + 0.4, ZT + 1.0)]
+        # chaperon de pierre moulure (doucine et tore) puis main courante de bronze en champignon
+        bm = bmesh.new()
+        balayage_bm(bm, chemin, [(-0.215, -0.02), (0.215, -0.02), (0.215, 0.02), (0.2, 0.035), (0.205, 0.06),
+                                 (0.17, 0.085), (0.12, 0.1), (-0.12, 0.1), (-0.17, 0.085), (-0.205, 0.06),
+                                 (-0.2, 0.035), (-0.215, 0.02)])
+        finir(f"Limon_chaperon_{s}", bm, m["lisse"], ARCH, lisse=40)
+        bm = bmesh.new()
+        balayage_bm(bm, chemin, [(-0.03, 0.1), (0.03, 0.1), (0.035, 0.12), (0.065, 0.135), (0.07, 0.16), (0.055, 0.185),
+                                 (0.0, 0.2), (-0.055, 0.185), (-0.07, 0.16), (-0.065, 0.135), (-0.035, 0.12)])
+        finir(f"Main_courante_{s}", bm, m["bronze"], ARCH, lisse=50)
         for (ya, za), (yb, zb) in zip(haut, haut[1:]):
             W.collision(f"col_limon_{s}_{ya:.1f}", (s * (LE + 0.175), (ya + yb) / 2, (max(za, zb)) / 2 + 0.1),
                         (0.4, yb - ya, max(za, zb) + 0.2))
         # piedestal de depart et lampadaire
-        bx(f"Escalier_de_{s}", s * (LE + 0.175) - 0.4, Y0 - 1.1, 0, s * (LE + 0.175) + 0.4, Y0 - 0.3, 1.1, m["lisse"], 0.03)
+        W.instance(f"Escalier_pilastre_{s}", pilastre_depart_mesh(m), (s * (LE + 0.175), Y0 - 0.7, 0.0), col=ARCH)
         lampadaire(f"Lampadaire_escalier_{s}", (s * (LE + 0.175), Y0 - 0.7, 1.1), m, 3.2)
         W.collision(f"col_escalier_de_{s}", (s * (LE + 0.175), Y0 - 0.7, 1.5), (0.8, 0.8, 3.0))
     W.collision("col_escalier_dessous", (0, TF + 0.2, ZS / 2), (2 * LE + 0.7, 0.4, ZS))
@@ -1123,20 +1295,24 @@ def sphere_armillaire(m):
            m["sombre"], n=64, col=EXPO, angle_vif=30)
     # pied balustre mouluré, cannele, quatre consoles a volutes
     bm = bmesh.new()
-    revolution(bm, [(0.0, 0.3), (0.58, 0.3), (0.58, 0.36), (0.55, 0.38), (0.56, 0.42), (0.48, 0.47), (0.36, 0.56),
-                    (0.30, 0.62), (0.32, 0.66), (0.26, 0.70), (0.19, 0.80), (0.17, 0.95)], 40)
-    revolution(bm, [(0.17, 0.95, 0.0), (0.168, 1.0, -0.02), (0.13, 1.9, -0.016), (0.13, 1.95, 0.0)], 64, lobes=16,
+    # pied massif : socle large en doucine, fut cannele epais, vase ; huit consoles pleines (plus d'effet trepied)
+    revolution(bm, [(0.0, 0.3), (0.8, 0.3), (0.8, 0.38), (0.76, 0.41), (0.78, 0.46), (0.68, 0.52), (0.54, 0.6),
+                    (0.45, 0.66), (0.47, 0.7), (0.39, 0.75), (0.30, 0.85), (0.27, 0.95)], 48)
+    revolution(bm, [(0.27, 0.95, 0.0), (0.265, 1.0, -0.025), (0.21, 1.9, -0.02), (0.21, 1.95, 0.0)], 64, lobes=16,
                durete=0.6)
-    revolution(bm, [(0.13, 1.95), (0.16, 1.97), (0.16, 2.0), (0.14, 2.02), (0.18, 2.08), (0.24, 2.15), (0.25, 2.19),
-                    (0.2, 2.22), (0.09, 2.3), (0.0, 2.32)], 40)
+    revolution(bm, [(0.21, 1.95), (0.25, 1.97), (0.25, 2.0), (0.22, 2.02), (0.27, 2.08), (0.34, 2.15), (0.35, 2.19),
+                    (0.28, 2.22), (0.14, 2.3), (0.0, 2.32)], 48)
     ez = Vector((0, 0, 1))
-    for k in range(4):
-        a = math.pi / 4 + k * math.pi / 2
+    for k in range(8):
+        a = math.pi / 4 + k * math.pi / 4
         d = Vector((math.cos(a), math.sin(a), 0))
-        tube_bm(bm, [d * 0.17 + ez * 1.05, d * 0.3 + ez * 0.85, d * 0.4 + ez * 0.62, d * 0.47 + ez * 0.5],
-                lambda t: 0.035 + 0.02 * t, 8)
-        tube_bm(bm, spirale(d * 0.43 + ez * 0.53, d, ez, 0.07, 0.015, 1.3, a0=0.0, n=16), 0.026, 8)
-        tube_bm(bm, spirale(d * 0.22 + ez * 1.11, -d, ez, 0.05, 0.012, 1.2, a0=math.pi, n=12), 0.02, 6)
+        gros = k % 2 == 0
+        f = 1.0 if gros else 0.7
+        tube_bm(bm, [d * 0.25 + ez * 1.15, d * 0.38 + ez * 0.92, d * (0.5 + 0.06 * f) + ez * 0.66,
+                     d * (0.58 + 0.1 * f) + ez * 0.5], lambda t, f=f: (0.06 + 0.035 * t) * f, 8)
+        tube_bm(bm, spirale(d * (0.55 + 0.1 * f) + ez * 0.53, d, ez, 0.09 * f, 0.02, 1.3, a0=0.0, n=16), 0.04 * f, 8)
+        if gros:
+            tube_bm(bm, spirale(d * 0.32 + ez * 1.2, -d, ez, 0.07, 0.015, 1.2, a0=math.pi, n=12), 0.03, 6)
     W.instance("Armillaire_pied", W.maillage_partage("Armillaire_pied", bm, m["bronze"]), (0, 0, 0), col=EXPO)
     c = Vector((0, 0, 3.8))
     R = 1.35
@@ -1163,7 +1339,7 @@ def sphere_armillaire(m):
     W.tour("Armillaire_soleil", [(0.0, -0.22)] + [(0.22 * math.sin(math.pi * i / 12), -0.22 * math.cos(math.pi * i / 12))
                                                   for i in range(1, 12)] + [(0.0, 0.22)], m["or"], n=24,
            pos=tuple(c), col=EXPO)
-    tube("Armillaire_support", [(0, 0, 2.3), (0, 0, c.z - R - 0.06)], 0.05, m["bronze"], 2, col=EXPO)
+    tube("Armillaire_support", [(0, 0, 2.25), (0, 0, c.z - R - 0.06)], 0.1, m["bronze"], 2, col=EXPO)
     W.collision("col_armillaire", (0, 0, 1.2), (3.6, 3.6, 2.4))
     K.texte("Armillaire_titre", "La Sphère des Réussites", 0.09, (0, -1.96, 0.22), m["or"], relief=0.005)
 
@@ -1237,6 +1413,43 @@ def boussoles(nom, x, y, z, m):
         ob.rotation_euler.z = 0.7 * k
 
 
+def banc_meshes(m, L=2.2):
+    """Banc de square a joues de fonte ouvragees (pieds en crosse, accotoirs a volute) et lattes de bois.
+    Meme repere que K.banc : assise a 0,46 m, l'assis regarde vers -Y local, dossier vers +Y."""
+    if "banc" in LAMPADAIRES:
+        return LAMPADAIRES["banc"]
+    bm = bmesh.new()
+    for i in range(4):
+        bmesh.ops.create_cube(bm, size=1.0, matrix=Matrix.Translation((0, -0.19 + i * 0.125, 0.455))
+                              @ Matrix.Diagonal((L, 0.105, 0.04, 1)))
+    for i in range(3):
+        bmesh.ops.create_cube(bm, size=1.0, matrix=Matrix.Translation((0, 0.255 + i * 0.035, 0.6 + i * 0.13))
+                              @ Matrix.Rotation(math.radians(-15), 4, "X") @ Matrix.Diagonal((L, 0.03, 0.1, 1)))
+    bois = W.maillage_partage("Banc_bois", bm, m["bois"])
+    K.uv_metres(bois)
+    bm = bmesh.new()
+    ey, ez = Vector((0, 1, 0)), Vector((0, 0, 1))
+    for x in (-L / 2 + 0.16, 0.0, L / 2 - 0.16):
+        o = Vector((x, 0, 0))
+        mince = x == 0.0
+        r = 0.018 if mince else 0.026
+        # pied avant en crosse, traverse d'assise, pied arriere qui monte en montant de dossier
+        tube_bm(bm, [o - ey * 0.27 + ez * 0.05, o - ey * 0.22 + ez * 0.2, o - ey * 0.2 + ez * 0.43, o + ey * 0.2 + ez * 0.43],
+                r, 6)
+        tube_bm(bm, spirale(o - ey * 0.23 + ez * 0.06, -ey, ez, 0.06, 0.012, 1.1, a0=math.pi / 2, n=12), r * 0.8, 6)
+        tube_bm(bm, [o + ey * 0.27 + ez * 0.0, o + ey * 0.22 + ez * 0.2, o + ey * 0.21 + ez * 0.43, o + ey * 0.27 + ez * 0.66,
+                     o + ey * 0.31 + ez * 0.9], r, 6)
+        tube_bm(bm, spirale(o + ey * 0.0 + ez * 0.3, ey, ez, 0.1, 0.02, 1.2, a0=0.0, n=14), r * 0.6, 5)
+        if not mince:
+            # accotoir a volute
+            tube_bm(bm, [o + ey * 0.25 + ez * 0.62, o + ey * 0.05 + ez * 0.68, o - ey * 0.15 + ez * 0.66],
+                    0.022, 6)
+            tube_bm(bm, spirale(o - ey * 0.2 + ez * 0.6, -ey, ez, 0.06, 0.01, 1.2, a0=math.pi / 2, n=12), 0.02, 6)
+            tube_bm(bm, [o - ey * 0.19 + ez * 0.54, o - ey * 0.2 + ez * 0.43], 0.018, 6)
+    LAMPADAIRES["banc"] = (bois, W.maillage_partage("Banc_fonte", bm, m["bronze"]))
+    return LAMPADAIRES["banc"]
+
+
 def exposition(m):
     sphere_armillaire(m)
     xs = 2.7
@@ -1259,7 +1472,9 @@ def exposition(m):
         if k == 6:
             continue
         z = ZT if y > TF else 0.0
-        K.banc(f"Banc_{k}", (x, y, z), a, mb, longueur=2.2)
+        bois, fonte = banc_meshes(m)
+        W.instance(f"Banc_{k}_bois", bois, (x, y, z), (0, 0, a), col=MOB)
+        W.instance(f"Banc_{k}_fonte", fonte, (x, y, z), (0, 0, a), col=MOB)
         c = W.collision(f"col_banc_{k}", (x, y, z + 0.45), (2.3, 0.7, 0.9))
         c.rotation_euler = (0, 0, a)
     for s in (-1, 1):
