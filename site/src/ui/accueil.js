@@ -1,6 +1,5 @@
 import { ENTREES, ORDRE_SALLES } from '../salles/disposition.js';
 import { SALLES } from '../salles/registre.js';
-import { reglageChrono } from './accessible.js';
 import { el } from './dom.js';
 import { repertoire } from './vitrines.js';
 
@@ -111,7 +110,6 @@ export function pageAccueil(chrono, base) {
           el('span', {}, ' : retrouver une œuvre volée en déjouant trois failles, d’aujourd’hui et de 2044.')),
         el('li', {}, el('a', { href: '#/jeux/casino' }, 'Machines du Casino du Futur'),
           el('span', {}, ' : quatre jeux à jetons fictifs, dont un blackjack quantique conseillé par une IA.'))),
-      reglageChrono(chrono),
     ),
   );
 }

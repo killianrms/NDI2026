@@ -6,7 +6,6 @@ import { chargerDonnees } from '../salles/chargeur.js';
 import { MENTION_FICTION, MENTION_REEL, SALLES, mentionDe } from '../salles/registre.js';
 import { construirePlans } from '../visite-guidee/plans.js';
 import { animationsReduites, appliquerAnimations } from '../visite-guidee/preference.js';
-import { reglageChrono } from './accessible.js';
 import { boutonAnimations, el, fleche } from './dom.js';
 import { encartEnquete } from './enquete.js';
 import { chargerManifeste } from './manifeste.js';
@@ -118,7 +117,6 @@ export async function pageCinematique({ depart, chrono, base, webgl, surSalle = 
     ),
     el('div', { class: 'cine-reglages' },
       webgl ? el('label', { class: 'reglage' }, case3d, el('span', {}, 'Images fixes à la place de la 3D')) : null,
-      reglageChrono(chrono),
     ),
   );
   const ouvrirSommaire = () => {

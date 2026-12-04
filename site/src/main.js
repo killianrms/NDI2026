@@ -125,6 +125,8 @@ const chrono = creerChrono({
   annonces: document.querySelector('[data-annonces]'),
   surFin: () => afficher(),
   surBattement: surveillerChrono,
+  // Le chrono jusqu'à 8 h 01 est retiré de la visite : toujours désactivé, barre masquée.
+  recherche: '?chrono=off',
 });
 
 function poser(page, titre) {
