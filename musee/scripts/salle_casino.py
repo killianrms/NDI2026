@@ -273,7 +273,7 @@ CFG = {
                  "ciel": ((10, 8, 30), (120, 50, 110), (12, 10, 20), (22, 16, 40)), "graine": 21, "etoiles": 500,
                  "relief_haut": 0.45, "force": 1.4},
     "imaginees": [
-        {"id": "oeuvre_bandit_manchot_solaire", "court": "bandit_solaire", "annee": 2028,
+        {"id": "oeuvre_bandit_manchot_solaire", "court": "bandit_solaire", "ecart_cartel": 0.95, "annee": 2028,
          "titre": "Le Bandit Manchot Solaire", "pos": (-3.3, -2.4), "hauteur": 1.45, "socle": (1.3, 1.1, 0.2),
          "construire": bandit,
          "cartel": ("Cette machine à sous tourne grâce au soleil : plus il fait beau, plus les rouleaux vont vite. "
@@ -281,7 +281,7 @@ CFG = {
          "alt": ("Sur un socle laqué, une machine à sous rouge et or surmontée d'un panneau solaire bleu incliné. "
                  "Sa fenêtre montre trois rouleaux blancs marqués d'un soleil jaune ; un levier chromé à boule rouge "
                  "est sur le côté, et l'écran jaune indique « Chances de gain : 1 sur 64 ».")},
-        {"id": "oeuvre_poker_transparent", "court": "poker_transparent", "annee": 2031,
+        {"id": "oeuvre_poker_transparent", "court": "poker_transparent", "ecart_cartel": 0.95, "annee": 2031,
          "titre": "Le Poker Transparent", "pos": (3.3, -2.4), "hauteur": 1.4, "socle": (1.6, 1.6, 0.12),
          "construire": poker,
          "cartel": ("À cette table, une intelligence artificielle annonce à chaque joueur les vraies chances de sa "
@@ -289,7 +289,7 @@ CFG = {
          "alt": ("Sur une estrade, une table ronde en acajou au feutre vert porte cinq cartes et trois piles de "
                  "jetons colorés. Au-dessus, sur un pied chromé, un écran noir affiche en jaune « Votre "
                  "main gagne : 23 % » et « IA : se coucher ».")},
-        {"id": "oeuvre_roulette_climatique", "court": "roulette_climatique", "annee": 2035,
+        {"id": "oeuvre_roulette_climatique", "court": "roulette_climatique", "ecart_cartel": 0.95, "annee": 2035,
          "titre": "La Roulette Climatique", "pos": (-3.3, 2.8), "hauteur": 0.6, "construire": roulette,
          "cartel": ("Ici, on ne parie pas sur un numéro mais sur le temps qu'il fera demain. Les chances affichées "
                     "viennent des prévisions météo : le hasard devient de la science."),
@@ -297,7 +297,7 @@ CFG = {
                  "grises comme le soleil, la pluie, la neige et les nuages, avec un moyeu doré et une bille blanche. "
                  "Derrière, sur un pied chromé, un écran noir affiche en jaune « Demain : soleil 40 % » "
                  "et « pluie 35 % ».")},
-        {"id": "oeuvre_blackjack_quantique", "court": "blackjack_quantique", "annee": 2042,
+        {"id": "oeuvre_blackjack_quantique", "court": "blackjack_quantique", "ecart_cartel": 0.95, "annee": 2042,
          "titre": "Le Blackjack Quantique", "pos": (3.3, 2.8), "hauteur": 1.3, "socle": (1.6, 1.4, 0.12),
          "construire": blackjack,
          "cartel": ("Une carte quantique reste à la fois un dix et un as tant que personne ne la regarde. Le "
@@ -305,7 +305,7 @@ CFG = {
          "alt": ("Sur une estrade, une table en demi-lune au feutre vert porte deux cartes blanches. Au-dessus, sur une "
                  "tige chromée, deux cartes violettes lumineuses et translucides sont inclinées l'une sur l'autre ; "
                  "à gauche, une plaque noire porte en jaune « 10 ou as ? Regardez ».")},
-        {"id": "oeuvre_pile_ou_face_martien", "court": "pile_ou_face_martien", "annee": 2046,
+        {"id": "oeuvre_pile_ou_face_martien", "court": "pile_ou_face_martien", "ecart_cartel": 0.95, "annee": 2046,
          "titre": "Le Pile ou Face Martien", "pos": (0.0, 6.3), "hauteur": 1.1, "construire": pile_ou_face,
          "cartel": ("Sur Mars, la pesanteur est presque trois fois plus faible : la pièce tombe lentement et l'on "
                     "peut encore changer d'avis pendant sa chute. Une chance sur deux, toujours."),

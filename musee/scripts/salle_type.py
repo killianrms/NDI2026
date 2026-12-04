@@ -106,7 +106,7 @@ def _oeuvres(cfg, s, m, o):
         socle = [ob for ob in bpy.data.objects if ob.name.startswith("Socle_" + oe["court"])]
         objs = C.dans(oe["construire"]("Piece_" + oe["court"], m, o), Matrix.Translation((x, y, sz)))
         oe["objets"] = socle + objs
-        yc = y - sy / 2 - 0.68          # pupitre bien detache du socle
+        yc = y - sy / 2 - oe.get("ecart_cartel", 0.68)          # pupitre bien detache du socle
         W.cartel("Cartel_" + oe["court"], (x, yc, 0), 0.0, str(oe["annee"]), oe["titre"], C.insecable(oe["cartel"]), m,
                  largeur=1.5, haut=1.0, inclinaison=math.radians(35), h_centre=0.56, taille_corps=0.058, car=43,
                  mention=cfg.get("mention_cartel", "INVENTION IMAGINÉE"))
