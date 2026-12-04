@@ -47,20 +47,33 @@ Accès : https://ndi-musee-default-dotiste.ndi.doit-mtp.fr/#/enquete/hasards-heu
 5. Accepter la correction, ou laisser l'anomalie à vérifier avec un motif obligatoire.
 6. Le journal des décisions (date, choix, motif, valeurs) reste consultable sur l'appareil ; les fiches ne sont jamais modifiées.
 
-## Mascotte d'antan : Hubert
+## Défi CESI : Mascotte
 
-Chouette originale, créée pour ce musée. Aucun son ni service externe : ses conseils sont écrits à l'avance.
+**Concept.** Hubert, chouette de marbre originale revenue de 2046, guide le musée : il vole près du visiteur,
+aide selon le contexte et se tait quand on le veut. Texte seul, sans son ni service externe.
 
-| Situation | Réaction |
-|---|---|
-| Accueil | conseille un mode selon l'appareil |
-| Visiteur 3D immobile ou bloqué | conduit devant une œuvre ou ramène au départ |
-| Examen d'une œuvre | l'explique dans un dialogue à choix quand on clique sur elle, sans cacher le cartel |
-| Anomalie dans le registre | ouvre l'enquête et guide ses étapes |
+**Important : Hubert est discret par défaut** (réduit et silencieux, il ne parle que si on clique sur lui).
+Pour voir ses interventions spontanées : bouton hibou en haut à droite (ou touche **H**), « Réglages d’Hubert »,
+**décocher « Silence »**.
 
-Contrôle : réduire, faire taire, régler la fréquence (choix mémorisés) ; touche **H**, Échap pour réduire ;
-jamais de prise de focus spontanée ; mouvement réduit respecté. Le **mode Clippy** (réglage « Fréquence »)
-le rend volontairement envahissant, pour comparer, avec un bouton de retour au réglage sobre.
+**Scénario de 3 minutes** (après avoir décoché « Silence ») :
+
+| # | Situation | Comment la reproduire | Réaction |
+|---|---|---|---|
+| 1 | Tâche principale : visiter et examiner une œuvre | ouvrir https://ndi-musee-default-dotiste.ndi.doit-mtp.fr/?eveil=0#/3d/hasards-heureux , attendre le chargement, appuyer sur **E** devant une œuvre, puis cliquer sur Hubert | il se place sans cacher le cartel et explique l’œuvre dans un dialogue à choix |
+| 2 | Blocage | en visite 3D, avancer (**Z** ou **W**) contre un mur et continuer | « Il y a un obstacle devant vous » et propose de vous dégager (pastille « ! » s’il est réduit) |
+| 3 | Inactivité | ne rien toucher environ 30 secondes en visite 3D | propose de conduire devant une œuvre |
+| 4 | Anomalie dans les données | ouvrir https://ndi-musee-default-dotiste.ndi.doit-mtp.fr/#/visite/hasards-heureux | signale un souvenir qui se brouille et ouvre l’enquête |
+| 5 | Accueil | ouvrir https://ndi-musee-default-dotiste.ndi.doit-mtp.fr/#/ puis Hubert | conseille un mode de visite adapté à l’appareil |
+
+**Contrôle de l’intrusion** (panneau d’Hubert) : « Réduire » (ou Échap), case « Silence », liste « Fréquence »
+(souvent, parfois, rarement). Silence et fréquence sont mémorisés (`localStorage`) : recharger la page pour le vérifier,
+puis rappeler Hubert avec **H** ou son bouton. À chaque chargement il revient replié.
+
+**Bonus mode Clippy** : « Fréquence » puis « Mode Clippy (insistant, pour comparer) ». Il s’ouvre d’office,
+ignore le silence et relance toutes les 20 secondes ; « Revenir au réglage sobre » l’arrête.
+
+**Accessibilité** : tout au clavier, jamais de prise de focus spontanée, compréhensible sans son, `prefers-reduced-motion` respecté.
 
 ## All in sur l'expérience utilisateur : guide du jury
 
