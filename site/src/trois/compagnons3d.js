@@ -42,7 +42,7 @@ function silhouette() {
   return { racine, animer: (c) => racine.position.set(c.x, c.y, c.z), liberer: () => { corps.geometry.dispose(); corps.material.dispose(); } };
 }
 
-export function creerCompagnons3d(visite, base) {
+export function creerCompagnons3d(visite, base, journaliser = () => {}) {
   const presents = new Map(); // pseudo -> { avatar, cible, corps, vu, chargement }
 
   async function creer(pseudo) {
@@ -54,6 +54,7 @@ export function creerCompagnons3d(visite, base) {
       return;
     }
     avatar.racine.name = `compagnon_${pseudo}`;
+    journaliser('avatar créé', pseudo, avatar.os ? 'personnage' : 'silhouette de repli');
     avatar.racine.add(etiquette(pseudo));
     visite.scene.add(avatar.racine);
     entree.avatar = avatar;
@@ -61,6 +62,7 @@ export function creerCompagnons3d(visite, base) {
 
   function retirer(pseudo) {
     const e = presents.get(pseudo);
+    journaliser('avatar retiré', pseudo);
     presents.delete(pseudo);
     if (!e?.avatar) return;
     visite.scene.remove(e.avatar.racine);
@@ -103,6 +105,7 @@ export function creerCompagnons3d(visite, base) {
       }
       e.vu = Date.now();
       e.cible = pose;
+      journaliser('position', pseudo, pose.x.toFixed(1), pose.z.toFixed(1), e.avatar ? 'affiché' : 'en chargement');
       if (!e.corps || Math.hypot(pose.x - e.corps.x, pose.z - e.corps.z) > TELEPORTATION) {
         e.corps = { x: pose.x, y: pose.y, z: pose.z, vx: 0, vz: 0, vy: 0, auSol: true, atterrissage: 0 };
       }

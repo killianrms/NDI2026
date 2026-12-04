@@ -3,7 +3,7 @@ import { creerChrono } from './chrono/affichage.js';
 import { pageCasino } from './defis/casino/page.js';
 import { pageCyber } from './defis/cyber/page.js';
 import { pagePari } from './defis/pari/page.js';
-import { compagnonsEn3d, ecouterPoses, partagerPose, reprendre } from './defis/p2p/compagnon.js';
+import { DEBUG as DEBUG_P2P, compagnonsEn3d, ecouterPoses, journaliser, partagerPose, reprendre } from './defis/p2p/compagnon.js';
 import { pageEnsemble } from './defis/p2p/page.js';
 import { cleDecouverte, comparer, derniereDecision, etatResultat, lireJournal } from './enquete/logique.js';
 import { creerHubert } from './mascotte/hubert.js';
@@ -235,9 +235,12 @@ let finCompagnons = () => {};
 async function brancherCompagnons(v) {
   const { creerCompagnons3d } = await import('./trois/compagnons3d.js');
   if (visite !== v) return;
-  const compagnons = creerCompagnons3d(v, base);
+  const compagnons = creerCompagnons3d(v, base, journaliser);
+  journaliser('visite 3D prête : compagnons branchés');
+  if (DEBUG_P2P) globalThis.__visite3d = v;
   const arreterEcoute = ecouterPoses((p) => {
     if (compagnonsEn3d().has(p.pseudo)) compagnons.placer(p.pseudo, p);
+    else journaliser('position ignorée : pas en 3D selon son lieu', p.pseudo, JSON.stringify([...compagnonsEn3d()]));
   });
   let derniere = null;
   let quand = 0;
