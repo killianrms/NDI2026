@@ -33,15 +33,18 @@ export function creerPlan(dialogue, { surAction = () => {} } = {}) {
   const complet = el('div', {});
   const tout = el('details', { class: 'plan-complet' }, el('summary', {}, 'Texte complet de la fiche'), complet);
   const quitter = el('button', { type: 'button', class: 'bouton secondaire', 'data-plan': 'quitter' }, 'Quitter (Échap ou E)');
+  // Hubert ne parle que si on clique sur lui : la fiche reste lisible sans lui.
+  const ecouter = el('button', { type: 'button', class: 'plan-hibou', 'data-plan': 'hubert', 'aria-expanded': 'false' },
+    hibou(), el('span', {}, 'Écouter Hubert'));
+  const parole = el('div', { class: 'plan-hubert' }, visible, lue);
 
   dialogue.replaceChildren(
     el('div', { class: 'plan-bande haut' }, el('div', { class: 'plan-entete' }, titre, el('p', { class: 'meta' }, mention, annee))),
     el('div', { class: 'plan-bande bas' }),
     el('div', { class: 'plan-boite' },
-      el('div', { class: 'plan-hibou' }, hibou(), el('span', {}, 'Hubert')),
+      ecouter,
       el('div', { class: 'plan-parole' },
-        visible,
-        lue,
+        parole,
         el('div', { class: 'plan-commandes' }, suite, compteur, quitter),
         choix,
         tout,
@@ -91,6 +94,21 @@ export function creerPlan(dialogue, { surAction = () => {} } = {}) {
     montrer((rang + 1) % lignes.length);
   }
 
+  /** Parole d'Hubert affichée ou non (fermée à chaque ouverture du plan). */
+  function entendre(oui) {
+    parole.hidden = !oui;
+    suite.hidden = !oui;
+    compteur.hidden = !oui;
+    choix.hidden = !oui;
+    ecouter.setAttribute('aria-expanded', String(oui));
+    ecouter.querySelector('span').textContent = oui ? 'Hubert' : 'Écouter Hubert';
+  }
+  ecouter.addEventListener('click', () => {
+    if (!parole.hidden) return avancer();
+    entendre(true);
+    montrer(0);
+    suite.focus();
+  });
   suite.addEventListener('click', avancer);
   quitter.addEventListener('click', () => dialogue.close());
   dialogue.addEventListener('keydown', (e) => {
@@ -99,7 +117,7 @@ export function creerPlan(dialogue, { surAction = () => {} } = {}) {
       e.preventDefault();
       e.stopPropagation();
       if (!e.repeat) dialogue.close();
-    } else if (e.key === 'ArrowRight') {
+    } else if (e.key === 'ArrowRight' && !parole.hidden) {
       e.preventDefault();
       avancer();
     }
@@ -140,7 +158,9 @@ export function creerPlan(dialogue, { surAction = () => {} } = {}) {
         }),
       );
       const jeu = JEUX[salle?.id];
-      if (jeu) choix.append(el('a', { class: 'bouton', href: jeu.adresse }, jeu.libelle));
+      // Hors des questions à Hubert (cachées tant qu'on ne l'écoute pas) : le jeu doit rester visible.
+      tout.parentElement.querySelector('[data-jeu]')?.remove();
+      if (jeu) tout.before(el('a', { class: 'bouton', 'data-jeu': true, href: jeu.adresse }, jeu.libelle));
       // Dans toutes les salles : la table du casino qui met à l'épreuve ce qu'on vient de voir.
       choix.append(el('a', { class: 'bouton secondaire', href: '#/jeux/pari' }, 'Fait réel ou imaginé ? Parier'));
       tout.open = false;
@@ -150,9 +170,12 @@ export function creerPlan(dialogue, { surAction = () => {} } = {}) {
         el('p', { class: 'cartel' }, oeuvre.cartel),
         ...(oeuvre.alt ? [el('h3', {}, 'Description de l’œuvre'), el('p', { class: 'cartel' }, oeuvre.alt)] : []),
       );
+      entendre(false);
+      arreterFrappe();
+      visible.textContent = '';
+      lue.textContent = '';
       dialogue.showModal();
-      montrer(0);
-      suite.focus();
+      ecouter.focus();
     },
     fermer() {
       retour = null;

@@ -3,10 +3,11 @@
 # Repart du visiteur Rocketbox riggé et animé (site/public/modeles/visiteur-2.glb, Microsoft Rocketbox,
 # licence MIT, voir site/public/modeles/LICENCE-Rocketbox.txt) : même squelette et mêmes animations
 # (repos, marche, course, envol, air, reception), mêmes extras de vitesse. Le script :
-#   - ne garde du modèle d'origine que la tête et les mains (plus aucun vêtement moderne) ;
+#   - ne garde du modèle d'origine que les mains (plus aucun vêtement moderne) ;
 #   - sculpte un corps nu musclé en métaballes (pectoraux, abdominaux, deltoïdes, biceps, quadriceps,
 #     mollets, pieds), dont les poids viennent du modèle d'origine (même déformation en marche et course) ;
-#   - accentue les traits (arcades, nez aquilin, mâchoire, menton) et pose des cheveux courts bouclés ;
+#   - remplace la tête par celle du buste « Marble Bust 01 » de Poly Haven (CC0, glTF 1k téléchargé ;
+#     --buste <fichier.gltf> pour un fichier local), liée aux os de la tête et du cou ;
 #   - drape une toge : jupe plissée sur le bassin, bourrelet à la taille, pan sur l'épaule gauche ;
 #   - chausse des sandales (semelles et lanières), pose une couronne de lauriers et une fibule dorées ;
 #   - cuit dans une seule texture (2048 px) un marbre veiné multiplié par l'occlusion ambiante.
@@ -175,6 +176,7 @@ def corps_sculpte(os_):
     m = Metaballes('Corps', 0.009)
     # Tronc.
     m.ell(Vector((0, -0.01, 1.47)), 0.072, 0.06, 0.11)  # cou
+    m.ell(Vector((0.004, -0.016, 1.55)), 0.076, 0.064, 0.034)  # col qui enveloppe la coupe du buste
     m.ell(Vector((0, 0.035, 1.5)), 0.055, 0.035, 0.06)  # nuque
     m.ell(Vector((0, 0.02, 1.30)), 0.135, 0.092, 0.16)  # cage thoracique
     m.ell(Vector((0, 0.02, 1.39)), 0.16, 0.075, 0.07)  # haut du torse
@@ -207,7 +209,7 @@ def corps_sculpte(os_):
         m.membre(H.lerp(K, 0.45), K, 0.064)
         m.bille(H.lerp(K, 0.78) + Vector((-s * 0.022, -0.028, 0)), 0.042)  # vaste interne
         m.bille(H.lerp(K, 0.4) + Vector((s * 0.01, -0.035, 0)), 0.05)  # droit fémoral
-        m.bille(K + Vector((0, -0.008, 0.005)), 0.044)  # genou
+        m.bille(K + Vector((0, -0.004, 0.01)), 0.036)  # genou
         m.membre(K, A, 0.04)
         m.ell(K.lerp(A, 0.3) + Vector((-s * 0.006, 0.028, 0)), 0.052, 0.05, 0.1)  # mollet
         m.bille(A + Vector((0, 0, 0)), 0.03)  # cheville
@@ -244,11 +246,83 @@ def cheveux(tete_pts, graine=7):
     return decimer(evalue(m.obj), 9000)
 
 
+# ---------------------------------------------------------------- tête de buste antique
+BUSTE_URL = 'https://dl.polyhaven.org/file/ph-assets/'
+BUSTE_FICHIERS = {
+    'marble_bust_01_1k.gltf': 'Models/gltf/1k/marble_bust_01/marble_bust_01_1k.gltf',
+    'marble_bust_01.bin': 'Models/gltf/8k/marble_bust_01/marble_bust_01.bin',
+    'textures/marble_bust_01_diff_1k.jpg': 'Models/jpg/1k/marble_bust_01/marble_bust_01_diff_1k.jpg',
+    'textures/marble_bust_01_nor_gl_1k.jpg': 'Models/jpg/1k/marble_bust_01/marble_bust_01_nor_gl_1k.jpg',
+    'textures/marble_bust_01_rough_1k.jpg': 'Models/jpg/1k/marble_bust_01/marble_bust_01_rough_1k.jpg',
+}
+
+
+def fichier_buste():
+    """Buste « Marble Bust 01 » de Poly Haven (CC0), glTF 1k : téléchargé une fois (données seules)."""
+    if '--buste' in ARGS:
+        return ARGS[ARGS.index('--buste') + 1]
+    import tempfile
+    import urllib.request
+    dossier = os.path.join(tempfile.gettempdir(), 'ndi_marble_bust_01')
+    for local, distant in BUSTE_FICHIERS.items():
+        chemin = os.path.join(dossier, local)
+        if not os.path.exists(chemin):
+            os.makedirs(os.path.dirname(chemin), exist_ok=True)
+            urllib.request.urlretrieve(BUSTE_URL + distant, chemin)
+    return os.path.join(dossier, 'marble_bust_01_1k.gltf')
+
+
+def tete_buste():
+    """Tête et cou du buste, posés à la place de la tête Rocketbox (même hauteur, même échelle) et liés à l'os
+    de la tête (le bas du cou suit l'os du cou)."""
+    avant = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=fichier_buste())
+    nouveaux = [o for o in bpy.data.objects if o not in avant]
+    b = next(o for o in nouveaux if o.type == 'MESH')
+    for o in nouveaux:
+        if o is not b:
+            bpy.data.objects.remove(o)
+    b.data.transform(b.matrix_world)
+    b.parent = None
+    b.matrix_world = Matrix.Identity(4)
+    # Sommet du crâne du buste à 0,515 m, menton à 0,27 m ; tête Rocketbox : 1,81 m et 1,565 m.
+    b.data.transform(Matrix.Translation((0.004, 0.004, 1.295)))
+    coupe = 1.295 + 0.238
+    bm = bmesh.new()
+    bm.from_mesh(b.data)
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if min(v.co.z for v in f.verts) < coupe], context='FACES')
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS')
+    bm.to_mesh(b.data)
+    bm.free()
+    b.name = 'tete'
+    pts = [v.co.copy() for v in b.data.vertices]
+    groupes = []
+    for q in pts:
+        k = max(0.0, min(1.0, (q.z - 1.545) / 0.05))
+        groupes.append({'Bip01 Head': k, 'Bip01 Neck': 1 - k} if k < 1 else {'Bip01 Head': 1.0})
+    donner_poids(b, groupes)
+    mat = b.data.materials[0]
+    mat.name = 'buste'
+    # Marbre du buste éclairci pour s'accorder au corps (texture 1k, repackée en JPEG à l'export).
+    for n in mat.node_tree.nodes:
+        if n.type == 'TEX_IMAGE' and n.image and 'diff' in n.image.name:
+            im = n.image
+            px = list(im.pixels)
+            for i in range(0, len(px), 4):
+                for c in range(3):
+                    px[i + c] = min(1.0, 0.3 + 0.8 * px[i + c])
+            im.pixels = px
+            im.pack()
+    for p in b.data.polygons:
+        p.use_smooth = True
+    return b, pts
+
+
 # ---------------------------------------------------------------- drapé
 def toge(corps_pts, os_):
     """Jupe plissée (bassin et cuisses), avec poids qui suivent bassin et cuisses."""
-    N, M = 72, 14
-    z0, z1 = 1.005, 0.54
+    N, M = 72, 22
+    z0, z1 = 1.005, 0.56  # au genou : plus bas, la toge cachait la marche
     # Ajustement anneau par anneau (la taille serrée, puis le tissu s'évase sur les cuisses).
     fits = []
     for j in range(M + 1):
@@ -269,12 +343,11 @@ def toge(corps_pts, os_):
         for i in range(N):
             a = 2 * math.pi * i / N
             # Plis profonds qui s'ouvrent vers le bas ; ourlet plus bas à gauche, relevé à droite.
-            pli = (0.006 + 0.03 * t) * math.sin(7 * a + 0.8 + 1.5 * t) + 0.012 * t * math.sin(13 * a + 2.1) \
-                + 0.01 * t * max(0, math.sin(3 * a + 1)) ** 4
-            ourlet = t * (-0.07 * max(0, math.cos(a)) + 0.03 * max(0, -math.cos(a)))
+            pli = (0.008 + 0.026 * t) * abs(math.sin(9 * a + 0.8)) ** 0.7 + 0.004 * t * math.sin(18 * a + 2.1)
+            ourlet = t * (-0.04 * max(0, math.cos(a)) + 0.02 * max(0, -math.cos(a)))
             taille = 0.025 * (1 - t) * math.cos(a)  # la ceinture monte vers la hanche gauche
-            rx = frx + 0.014 + 0.055 * t + pli
-            ry = fry + 0.014 + 0.045 * t + pli
+            rx = frx + 0.014 + 0.04 * t + pli
+            ry = fry + 0.014 + 0.035 * t + pli
             q = Vector((fx + rx * math.cos(a), fy + ry * math.sin(a), z0 + (z1 - z0) * t + ourlet + taille))
             anneau.append(bm.verts.new(q))
             s = max(-1, min(1, math.cos(a) / 0.55))
@@ -355,7 +428,7 @@ def pan(bvh_corps, transfert):
                 l2, n2 = q0, nor
             pli = 0.02 * (0.5 + 0.5 * math.cos(u * 3 * math.pi + t * 5)) ** 1.5 + 0.01 * u * u
             q = l2 + n2 * (0.012 + pli)
-            ligne.append(bm.verts.new(q))
+            ligne.append(q)
             g = transfert(q, sans_visage)
             for bras in ('Bip01 L UpperArm', 'Bip01 R UpperArm'):
                 if bras in g:  # le pan reste sur l'épaule quand le bras balance
@@ -364,6 +437,13 @@ def pan(bvh_corps, transfert):
                     g[bras] *= 0.4
             groupes.append(g)
         grille.append(ligne)
+    # Lissage de la grille (bords nets, sans dents là où l'accroche au corps saute).
+    for _ in range(4):
+        grille = [[(grille[i][j] * 2 + grille[max(0, i - 1)][j] + grille[min(L - 1, i + 1)][j]
+                    + grille[i][max(0, j - 1)] + grille[i][min(W - 1, j + 1)]) / 6 if 0 < j < W - 1 else
+                   (grille[i][j] * 2 + grille[max(0, i - 1)][j] + grille[min(L - 1, i + 1)][j]) / 4
+                   for j in range(W)] for i in range(L)]
+    grille = [[bm.verts.new(q) for q in ligne] for ligne in grille]
     for i in range(L - 1):
         for j in range(W - 1):
             bm.faces.new((grille[i][j], grille[i][j + 1], grille[i + 1][j + 1], grille[i + 1][j]))
@@ -652,7 +732,7 @@ def construire():
 
     def garder(f):
         if f.material_index == i_tete:
-            return True
+            return False  # remplacée par la tête du buste antique
         if f.material_index == mats.index('m014_body'):
             return all(somme(P[v.index], 'Hand', 'Finger') > 0.6 for v in f.verts)
         return False
@@ -673,9 +753,7 @@ def construire():
     bvh_nu = BVHTree.FromPolygons(nu_pts, [tuple(t.vertices) for t in nu.data.loop_triangles])
 
     # 4. Cheveux bouclés.
-    boucles = cheveux(tete_pts)
-    boucles_pts = [boucles.matrix_world @ v.co for v in boucles.data.vertices]
-    donner_poids(boucles, [{'Bip01 Head': 1.0}] * len(boucles_pts))
+    buste, boucles_pts = tete_buste()
 
     # 5. Toge et sandales.
     jupe, roule, _ = toge(nu_pts, os_)
@@ -700,13 +778,13 @@ def construire():
         actif.name = nom
         return actif
 
-    marbre = joindre('statue', [corps, nu, boucles, jupe, roule, pan_obj, pieds])
+    marbre = joindre('statue', [corps, nu, jupe, roule, pan_obj, pieds])
     dorures = joindre('dorures', [cour, fib])
-    for o in (dorures,):
+    dorures.data.materials.append(or_)
+    for o in (dorures, buste):
         o.parent = arm
         o.matrix_parent_inverse = arm.matrix_world.inverted()
         o.modifiers.new('Armature', 'ARMATURE').object = arm
-        o.data.materials.append(or_)
     for p in marbre.data.polygons:
         p.use_smooth = True
         p.material_index = 0

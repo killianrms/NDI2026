@@ -35,6 +35,32 @@ const touche = (code, symbole, libelle, classe) =>
   el('button', { type: 'button', class: `touche ${classe}`, 'data-touche': code, 'aria-label': libelle }, symbole);
 
 /** Bandeau et menu du lieu où se trouve le visiteur ; `salle` vaut null dans le hall. */
+// Légende des touches : visible quelques secondes une fois la visite affichée, puis repliée.
+const DUREE_LEGENDE = 8; // s
+
+function legendeTouches(texte) {
+  const resume = el('summary', {}, 'Touches');
+  const boite = el('details', { class: 'aide' }, resume, el('p', {}, texte));
+  boite.open = true;
+  let vue = 0;
+  const minuterie = setInterval(() => {
+    // Ne compte pas pendant le chargement ni l'éveil, ni tant que la légende n'est pas à l'écran.
+    if (!boite.isConnected || boite.closest('.en-eveil') || boite.parentElement.querySelector(':scope > .chargement')) return;
+    if (boite.matches(':hover, :focus-within')) return;
+    if (++vue < DUREE_LEGENDE) return;
+    clearInterval(minuterie);
+    boite.open = false;
+  }, 1000);
+  // Dès que le visiteur la manipule, elle reste comme il la met.
+  resume.addEventListener('click', () => clearInterval(minuterie));
+  const libelle = () => {
+    resume.textContent = boite.open ? 'Fermer les touches' : 'Touches';
+  };
+  boite.addEventListener('toggle', libelle);
+  libelle();
+  return boite;
+}
+
 export function majVisite3d(vue, salle) {
   vue.querySelector('.bandeau h1').textContent = salle?.nom ?? 'Hall central';
   vue.querySelector('[data-accessible]').href = salle ? `#/visite/${salle.id}` : '#/visite';
@@ -77,9 +103,7 @@ export function pageVisite3d(salle) {
     el('div', { class: 'viseur', 'data-viseur': true, 'aria-hidden': 'true' }),
     el('p', { class: 'invite', 'data-invite': true, role: 'status' }),
     el('p', { class: 'hors-ecran', 'data-lieu': true, role: 'status' }),
-    el(
-      'p',
-      { class: 'aide' },
+    legendeTouches(
       'Cliquez dans la salle pour regarder à la souris (Échap pour la libérer). ZQSD, WASD ou flèches haut et bas pour marcher, Maj pour courir, Espace pour sauter, flèches gauche et droite pour tourner, V pour changer de vue, E pour examiner, M pour les salles. On passe d’une salle à l’autre en marchant, par le hall central.',
     ),
     el(

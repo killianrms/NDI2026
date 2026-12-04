@@ -188,6 +188,11 @@ async function ouvrir3d(salle, courante) {
       },
       surEvenement: (nom) => hubert.intervenir(nom, contexteCommun()),
       delaiImmobile: hubert.delaiImmobile,
+      // Clic sur Hubert en 3D : il parle (panneau ouvert), la souris est libérée pour le lire.
+      surHubert: () => {
+        if (document.pointerLockElement) document.exitPointerLock();
+        hubert.parler();
+      },
       estSuspendue: () => fiche.estOuverte(),
     });
     if (courante !== generation) nouvelle.arreter();

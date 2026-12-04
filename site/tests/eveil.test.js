@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ambianceDe, creerAmbiance, JOUR, NUIT } from '../src/trois/ambiance.js';
-import { DUREE, doitEveiller, phases } from '../src/trois/eveil.js';
+import { DUREE, doitEveiller, phases, memoireOs } from '../src/trois/eveil.js';
+import { Object3D } from 'three';
 
 const stockage = (valeur = null) => ({ getItem: () => valeur, setItem() {} });
 
@@ -47,4 +48,17 @@ test('ambiance : 0 jour, 1 nuit, valeur bornée et appliquée au rendu', () => {
   assert.equal(vu, 1);
   assert.equal(rendu.ambiance.exposition, NUIT.exposition);
   assert.deepEqual(teinte, NUIT.teinte);
+});
+
+test('les rotations de l’éveil ne s’accumulent pas d’une image à l’autre', () => {
+  const os = new Object3D();
+  const memoire = memoireOs([os, undefined]);
+  for (let image = 0; image < 100; image++) {
+    memoire.rendre(); // le moteur d’animation ne réécrit rien ici
+    memoire.retenir();
+    os.rotateY(0.25);
+  }
+  assert.ok(Math.abs(os.rotation.y - 0.25) < 1e-6);
+  memoire.rendre();
+  assert.equal(os.rotation.y, 0);
 });

@@ -1,9 +1,9 @@
 // Moteur de rendu de la visite : WebGPU quand le navigateur le permet, WebGL 2 sinon
 // (repli automatique de WebGPURenderer), et chaîne d'images « cinéma » en TSL, commune aux deux.
 import { animationsReduites } from '../visite-guidee/preference.js';
-import { NoToneMapping, PCFShadowMap, RenderPipeline, Vector3, WebGPURenderer } from 'three/webgpu';
+import { Matrix4, NoToneMapping, PCFShadowMap, RenderPipeline, Vector3, WebGPURenderer } from 'three/webgpu';
 import {
-  agxToneMapping, clamp, float, length, luminance, max, mix, mrt, normalView,
+  agxToneMapping, clamp, float, getViewPosition, length, luminance, max, min, mix, step, mrt, normalView,
   output, pass, pow, rand, screenSize, screenUV, smoothstep, sRGBTransferOETF, uniform, vec2, vec3, vec4,
 } from 'three/tsl';
 import { ao } from 'three/addons/tsl/display/GTAONode.js';
@@ -14,12 +14,12 @@ import { dof } from 'three/addons/tsl/display/DepthOfFieldNode.js';
  * Réglages par niveau. `ratio` plafonne la densité de pixels. Les ombres sont figées à tous les
  * niveaux (`ombresVivantes: false`) : les recalculer à chaque image redessinait tout le musée deux
  * ou trois fois de plus (près de 2 500 appels de dessin, 30 ms par image). Le personnage a une
- * ombre de contact à la place (visite.js).
+ * ombre de contact à la place (visite.js). `leger` : sans poussières ni halos (eclairage.js).
  */
 export const QUALITES = {
-  elevee: { nom: 'Élevée', ratio: 1.5, ombres: 2048, ombresVivantes: false, ao: true, dof: true, bloom: true },
-  moyenne: { nom: 'Moyenne', ratio: 1.25, ombres: 1024, ombresVivantes: false, ao: false, dof: false, bloom: true },
-  basse: { nom: 'Basse', ratio: 1, ombres: 512, ombresVivantes: false, ao: false, dof: false, bloom: false },
+  elevee: { nom: 'Élevée', ratio: 1.5, ombres: 2048, ombresVivantes: false, ao: true, dof: true, bloom: true, leger: false },
+  moyenne: { nom: 'Moyenne', ratio: 1.25, ombres: 1024, ombresVivantes: false, ao: false, dof: false, bloom: true, leger: false },
+  basse: { nom: 'Basse', ratio: 1, ombres: 512, ombresVivantes: false, ao: false, dof: false, bloom: false, leger: true },
 };
 const ORDRE = ['basse', 'moyenne', 'elevee'];
 const CLE = 'musee.qualite';
@@ -66,10 +66,29 @@ export async function creerRendu({ forcerWebGL = new URLSearchParams(location.se
   // Paramètres animés depuis la visite.
   const exposition = uniform(1);
   // Ambiance (jour ou nuit, ambiance.js) : facteur d'exposition et teinte appliquée avant la courbe.
-  const ambiance = { exposition: 1, teinte: uniform(new Vector3(1, 1, 1)) };
+  // `nuit` (0 à 1) renforce le halo des sources (bloom) et refroidit les ombres.
+  const ambiance = { exposition: 1, teinte: uniform(new Vector3(1, 1, 1)), nuit: uniform(0) };
   const instant = uniform(0);
-  const grain = uniform(mouvementReduit() ? 0.022 : 0.035);
-  const mise = { distance: uniform(3), longueur: uniform(6), bokeh: uniform(0.7) };
+  // Grain de pellicule : discret en visite libre, plus marqué en mode cinématique.
+  const GRAIN = { libre: 0.03, cinema: 0.055 };
+  let cinema = false;
+  const grain = uniform(GRAIN.libre);
+  // Flou de profondeur : `bokeh` à 0 en visite libre (aucun flou), réglé par cinema() ou la visite.
+  const mise = { distance: uniform(3), longueur: uniform(6), bokeh: uniform(0) };
+  let halo = null;
+  // Zones d'ombre (dessous des terrasses du hall, scene.userData.zonesSombres) : assombries
+  // d'après la position reconstruite depuis la profondeur. Coût : une lecture de profondeur.
+  const ZONES = 4;
+  // `min`/`max` : boîte prolongée au-delà des murs (pénombre mesurée depuis les seuls bords ouverts) ;
+  // `coupeMin`/`coupeMax` : limite nette (rien au-delà du mur de la nef, donc rien dans les salles).
+  const vide = () => ({ min: uniform(new Vector3(1e5, 1e5, 1e5)), max: uniform(new Vector3(-1e5, -1e5, -1e5)) });
+  const zones = Array.from({ length: ZONES }, () => {
+    const a = vide();
+    const b = vide();
+    return { min: a.min, max: a.max, coupeMin: b.min, coupeMax: b.max };
+  });
+  const projInverse = uniform(new Matrix4());
+  const camMonde = uniform(new Matrix4());
 
   let pipeline = null;
   let scene = null;
@@ -89,20 +108,39 @@ export async function creerRendu({ forcerWebGL = new URLSearchParams(location.se
     if (q.ao) {
       const occlusion = ao(passe.getTextureNode('depth'), passe.getTextureNode('normal'), camera);
       occlusion.resolutionScale = 0.5;
-      occlusion.radius.value = 0.35;
-      occlusion.distanceExponent.value = 1.5;
-      couleur = vec4(couleur.rgb.mul(mix(float(1), occlusion.getTextureNode().r, 0.85)), 1);
+      occlusion.radius.value = 0.8; // nef de 54 m : angles murs-sol, pieds de colonnes et de socles
+      occlusion.distanceExponent.value = 1.2;
+      couleur = vec4(couleur.rgb.mul(mix(float(1), occlusion.getTextureNode().r, 1)), 1);
+    }
+    // Occlusion des zones couvertes : le sol et les murs sous les terrasses ne reçoivent ni la
+    // lumière des lustres ni celle des fenêtres, qui traversaient la dalle.
+    {
+      const vue = getViewPosition(screenUV, passe.getTextureNode('depth').sample(screenUV).r, projInverse);
+      const p = camMonde.mul(vec4(vue, 1)).xyz;
+      let ombre = float(1);
+      for (const z of zones) {
+        const d = min(min(p.x.sub(z.min.x), z.max.x.sub(p.x)), min(p.z.sub(z.min.z), z.max.z.sub(p.z)));
+        const coupe = step(z.coupeMin.x, p.x).mul(step(p.x, z.coupeMax.x)).mul(step(z.coupeMin.z, p.z)).mul(step(p.z, z.coupeMax.z));
+        const dedans = smoothstep(-0.2, 1.1, d).mul(smoothstep(z.max.y.add(0.05), z.max.y.sub(0.6), p.y)).mul(coupe);
+        ombre = ombre.mul(float(1).sub(dedans.mul(0.45)));
+      }
+      couleur = vec4(couleur.rgb.mul(ombre), 1);
     }
     if (q.dof) couleur = dof(couleur, passe.getViewZNode(), mise.distance, mise.longueur, mise.bokeh);
     let lumiere = couleur.rgb.mul(ambiance.teinte);
-    if (q.bloom) lumiere = lumiere.add(bloom(couleur, 0.12, 0.3, 1).rgb);
+    halo = null;
+    if (q.bloom) {
+      halo = bloom(couleur, 0.12, 0.45, 0.85);
+      lumiere = lumiere.add(halo.rgb);
+    }
 
     // Courbe AgX, puis l'étalonnage des images Blender : contraste, saturation, ombres froides, hautes lumières chaudes.
     let c = max(agxToneMapping(lumiere, exposition), vec3(0));
     c = pow(c.div(0.18), vec3(1.14)).mul(0.18);
     const gris = luminance(c);
     c = mix(vec3(gris), c, 1.25);
-    c = c.add(vec3(-0.012, -0.002, 0.016).mul(float(1).sub(gris)).mul(0.6)).add(vec3(0.016, 0.006, -0.012).mul(gris));
+    const froid = mix(float(0.6), float(1.4), ambiance.nuit);
+    c = c.add(vec3(-0.012, -0.002, 0.016).mul(float(1).sub(gris)).mul(froid)).add(vec3(0.016, 0.006, -0.012).mul(gris));
     c = clamp(c, 0, 1);
     // Vignettage doux, indépendant du format.
     const centre = screenUV.sub(0.5).mul(vec2(screenSize.x.div(screenSize.y), 1));
@@ -185,8 +223,25 @@ export async function creerRendu({ forcerWebGL = new URLSearchParams(location.se
         await new Promise((ok) => requestAnimationFrame(() => ok()));
       }
     },
+    /** Mode cinématique (visite guidée, éveil, examen) : grain plus fort, flou de profondeur. */
+    cinema(oui, bokeh = 0.7) {
+      cinema = Boolean(oui);
+      mise.bokeh.value = cinema ? bokeh : 0;
+    },
     rendre(dt, secondes) {
       exposition.value = renderer.toneMappingExposure * ambiance.exposition;
+      projInverse.value.copy(camera.projectionMatrixInverse);
+      camMonde.value.copy(camera.matrixWorld);
+      const boites = scene.userData.zonesSombres ?? [];
+      zones.forEach((z, i) => {
+        if (!boites[i]) return;
+        z.min.value.copy(boites[i].min);
+        z.max.value.copy(boites[i].max);
+        z.coupeMin.value.copy(boites[i].coupe?.min ?? boites[i].min);
+        z.coupeMax.value.copy(boites[i].coupe?.max ?? boites[i].max);
+      });
+      grain.value = (cinema ? GRAIN.cinema : GRAIN.libre) * (mouvementReduit() ? 0.6 : 1);
+      if (halo) halo.strength.value = 0.12 + 0.12 * ambiance.nuit.value;
       if (!mouvementReduit()) instant.value = secondes % 100;
       pipeline.render();
       surveiller(dt);

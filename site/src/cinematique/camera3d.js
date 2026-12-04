@@ -5,6 +5,7 @@ import { trouverSalle } from '../salles/registre.js';
 import { cadrerOeuvre, tourner } from '../trois/cadrage.js';
 import { creerMonde } from '../trois/monde.js';
 import { GABARIT, HALL, PLACES, versLocal, versMonde } from '../trois/plan-monde.js';
+import { creerAmbiance } from '../trois/ambiance.js';
 import { QUALITES, creerRendu } from '../trois/rendu.js';
 import { preparerVol } from './trajet.js';
 
@@ -140,6 +141,11 @@ export async function creerCamera3d({ conteneur, base, calme }) {
   }
 
   rendu.preparer(monde.scene, camera, (niveau) => monde.reglerOmbres(QUALITES[niveau]));
+  // Visite cinématique : le musée de nuit, grain de pellicule et flou de profondeur.
+  const ambiance = creerAmbiance(rendu);
+  ambiance.surChangement((n) => monde.definirNuit(n));
+  ambiance.definirAmbiance(1);
+  rendu.cinema(true, 0.7);
   let dernier = performance.now();
   renderer.setAnimationLoop((instant) => {
     const dt = Math.min(0.1, Math.max(0, (instant - dernier) / 1000));

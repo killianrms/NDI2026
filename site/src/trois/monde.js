@@ -16,6 +16,7 @@ import { panneau } from './salle-remplacement.js';
 import { collisionsDe, construireScene, creerLumiere } from './scene.js';
 import { obstaclesA } from './deplacement.js';
 import { creerSols } from './sols.js';
+import { AMBRE, DIRECTION_SOLEIL, creerEclairage, eclairageDe } from './eclairage.js';
 
 // Retiré des GLB : le bout du sas (la sortie vers le hall) et l'ancien « Salle suivante ».
 const A_RETIRER = /^(col_)?sas_(lisere_)?bout|^suite$/i;
@@ -31,6 +32,46 @@ const AMBIANCE_PROVISOIRE = { ciel: 0xdfe6ff, sol: 0x4a3b30, intensite: 0.6 };
 // 10,3) se recouvrent : leurs faces en x = ±10,5 sont confondues et scintillent vues de la salle.
 // La face côté salle du mur de la nef recule donc de 2 cm, cachée derrière le mur de la salle.
 const RETRAIT = 0.02;
+
+/** Le point (x, z) est-il dans le polygone convexe ou non [[x, z], …] ? */
+// Un ciel peint plus large que sa salle (Ciel_zenithal de la serre, 32 m) débordait dans la nef et
+// flottait sous la voûte : ses sommets sont ramenés au mur d'entrée (repère de la salle).
+function rognerCiel(maille, inverse) {
+  const versSalle = inverse.clone().multiply(maille.matrixWorld);
+  const retour = versSalle.clone().invert();
+  const geometrie = maille.geometry.clone();
+  const position = geometrie.attributes.position;
+  const p = new THREE.Vector3();
+  for (let i = 0; i < position.count; i++) {
+    p.fromBufferAttribute(position, i).applyMatrix4(versSalle);
+    if (p.z <= FACE_SALLE) continue;
+    p.z = FACE_SALLE;
+    p.applyMatrix4(retour);
+    position.setXYZ(i, p.x, p.y, p.z);
+  }
+  geometrie.computeBoundingBox();
+  geometrie.computeBoundingSphere();
+  maille.geometry = geometrie;
+}
+
+function dansPolygone(x, z, poly) {
+  let dedans = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, zi] = poly[i];
+    const [xj, zj] = poly[j];
+    if (zi > z !== zj > z && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) dedans = !dedans;
+  }
+  return dedans;
+}
+/** Obstacle qui couvre tout un sol (plus de 4 m dans les deux sens) : pas un meuble. */
+const dalle = (poly) => {
+  const xs = poly.map((p) => p[0]);
+  const zs = poly.map((p) => p[1]);
+  return Math.max(...xs) - Math.min(...xs) > 4 && Math.max(...zs) - Math.min(...zs) > 4;
+};
+/** Point libre : à 0,25 m au moins de tout obstacle bas (meubles, vitrines, murs). */
+const libre = (obstacles, x, z) => !obstacles.some((o) => (o.bas ?? 0) < 1.6 && (o.haut ?? 9) > 0.15 && !dalle(o)
+  && [[0, 0], [0.25, 0], [-0.25, 0], [0, 0.25], [0, -0.25]].some(([dx, dz]) => dansPolygone(x + dx, z + dz, o)));
 const FACE_EXTERIEURE = NEF.demiLargeur + NEF.mur;
 
 /**
@@ -336,6 +377,13 @@ export function creerMonde({ renderer, salles, base, prechauffer = async () => {
   generateur.dispose();
   scene.environment = environnement.texture;
   scene.environmentIntensity = 0.32;
+  // Brume intérieure légère (couleur et densité suivent la nuit, eclairage.js). Créée dès le
+  // départ : l'ajouter plus tard recompilerait tous les matériaux.
+  scene.fog = new THREE.FogExp2(0x2a2622, 0.012);
+  const eclairage = creerEclairage(scene);
+  let reglage = eclairageDe(1);
+  let nuit = 1;
+  let horloge = 0;
   // Avec WebGPURenderer, la courbe est appliquée par la chaîne d'images (rendu.js).
   if (!renderer.isWebGPURenderer) renderer.toneMapping = THREE.CustomToneMapping;
   // Les ombres ne sont recalculées que lorsque la salle éclairée change, sauf ombres « vivantes » (qualité).
@@ -365,13 +413,17 @@ export function creerMonde({ renderer, salles, base, prechauffer = async () => {
   const lampesHall = [14, 0, -14].map((z) => {
     const l = new THREE.PointLight(0xfff0dc, 45, 26);
     l.position.set(0, HAUTEUR_HALL - 1.2, z);
+    l.userData.base = { couleur: l.color.clone(), intensite: l.intensity };
     scene.add(l);
     return l;
   });
+  const ambre = new THREE.Color(...AMBRE);
+  const soleilBase = { couleur: new THREE.Color(0xffffff), intensite: 0 };
   // Soleil de la verrière, éteint tant que hall.json n'en demande pas. Ses ombres dépendent de la qualité.
   const soleil = new THREE.DirectionalLight(0xffffff, 0);
   // La caméra d'ombre couvre la nef (20 x 54 m) et ses six salles.
-  Object.assign(soleil.shadow.camera, { left: -32, right: 32, top: 32, bottom: -32, near: 1, far: 120 });
+  // Soleil bas (rasant) : sa caméra d'ombre, de biais, doit encore couvrir les salles (x jusqu'à ±39).
+  Object.assign(soleil.shadow.camera, { left: -44, right: 44, top: 44, bottom: -44, near: 1, far: 150 });
   soleil.shadow.bias = -0.0004;
   soleil.shadow.normalBias = 0.03;
   scene.add(soleil, soleil.target);
@@ -485,18 +537,23 @@ export function creerMonde({ renderer, salles, base, prechauffer = async () => {
       lampesHall.forEach((lampe, i) => {
         const s = points[i];
         lampe.intensity = s ? Math.min(s.intensity, 60) : 0;
+        lampe.userData.base.intensite = lampe.intensity;
         if (!s) return;
         s.getWorldPosition(lampe.position);
         lampe.color.copy(s.color);
+        lampe.userData.base.couleur.copy(s.color);
         lampe.distance = s.distance || 25;
+        eclairage.ajouterHalo(lampe.position, 1.8, [1.5, 1.05, 0.62]);
       });
     }
     if (directe) {
-      directe.getWorldPosition(soleil.position);
       directe.target.getWorldPosition(soleil.target.position);
+      // Direction propre au site : soleil bas qui découpe les croisées en bandes (eclairage.js).
+      soleil.position.copy(soleil.target.position).addScaledVector(DIRECTION_SOLEIL, -60);
       soleil.target.updateMatrixWorld();
-      soleil.color.copy(directe.color);
-      soleil.intensity = Math.min(directe.intensity, 3);
+      soleilBase.couleur.copy(directe.color);
+      soleilBase.intensite = Math.min(directe.intensity, 3);
+      soleil.intensity = soleilBase.intensite;
     }
     for (const l of incluses) l.removeFromParent();
 
@@ -518,6 +575,32 @@ export function creerMonde({ renderer, salles, base, prechauffer = async () => {
       departHall = { x: position.x, z: position.z, lacet: Math.atan2(position.x - cx, position.z - cz), tangage };
     }
 
+    try {
+      eclairage.ajouterHall(
+        racine,
+        (x, z) => Math.abs(x) < NEF.demiLargeur - 0.6 && Math.abs(z) < NEF.demiLongueur - 0.6 && libre(cols, x, z),
+        (o) => /^Nef_ciel/i.test(cielDe(o)),
+      );
+      eclairage.appliquer(reglage);
+    } catch (erreur) {
+      console.warn('Éclairage du hall incomplet.', erreur);
+    }
+    // Ombres de contact sous colonnes, socles, vitrines et bancs du hall : une seule instance.
+    const pieds = obstaclesA(cols, 0).map((poly) => {
+      const xs = poly.map((p) => p[0]);
+      const zs = poly.map((p) => p[1]);
+      return { x: (Math.max(...xs) + Math.min(...xs)) / 2, z: (Math.max(...zs) + Math.min(...zs)) / 2,
+        l: Math.max(...xs) - Math.min(...xs), p: Math.max(...zs) - Math.min(...zs), bas: poly.bas ?? 0 };
+    }).filter((t) => Math.min(t.l, t.p) >= 0.3 && Math.max(t.l, t.p) <= 4 && t.bas < 0.3);
+    if (pieds.length) {
+      const taches = new THREE.InstancedMesh(dalleContact.clone().rotateX(-Math.PI / 2), contact, pieds.length);
+      const m = new THREE.Matrix4();
+      pieds.forEach((t, i) => taches.setMatrixAt(i, m.compose(new THREE.Vector3(t.x, 0.007, t.z), new THREE.Quaternion(), new THREE.Vector3(t.l * 1.9, 1, t.p * 1.9))));
+      taches.name = 'ombres_contact_hall';
+      taches.castShadow = taches.receiveShadow = false;
+      taches.frustumCulled = false;
+      scene.add(taches);
+    }
     hall.coque.removeFromParent();
     // Sans aucun col_*, on garde les murs du hall de secours.
     fixes = [...(nombre ? cols : obstaclesHall()), obstaclePlan(plan)];
@@ -558,6 +641,21 @@ export function creerMonde({ renderer, salles, base, prechauffer = async () => {
       return null;
     }
     const lumieres = lumieresDe(analyse, donnees, groupe);
+    try {
+      const obstaclesSalle = analyse.obstacles;
+      eclairage.ajouterSalle({
+        groupe,
+        oeuvres: analyse.oeuvres,
+        lumieres,
+        dedans: (x, z) => {
+          const [lx, lz] = versLocal(place, [x, z]);
+          return Math.abs(lx) < GABARIT.demiLargeur - 0.45 && Math.abs(lz) < GABARIT.demiProfondeur - 0.6 && libre(obstaclesSalle, x, z);
+        },
+      });
+      eclairage.appliquer(reglage);
+    } catch (erreur) {
+      console.warn('Éclairage de la salle incomplet.', erreur);
+    }
 
     const retour = panneau([['Hall central', 'bold 84px']], {
       largeur: 1.7, fond: FONCE, encre: '#ffffff', bord: ACCENT,
@@ -576,6 +674,10 @@ export function creerMonde({ renderer, salles, base, prechauffer = async () => {
       maille.castShadow = !vitre;
       maille.receiveShadow = true;
       boite.setFromObject(maille).applyMatrix4(inverse);
+      if (/^Ciel/i.test(maille.name) && boite.max.z > FACE_SALLE) {
+        rognerCiel(maille, inverse);
+        boite.setFromObject(maille).applyMatrix4(inverse);
+      }
       const murEntree = boite.min.z >= FACE_SALLE - 0.05;
       // Murs, sol et plafond (12 m et plus) restent aussi affichés : ombres figées, ils doivent
       // toujours figurer dans la carte d'ombre du soleil, sinon il éclairerait l'intérieur des salles.
@@ -637,6 +739,7 @@ export function creerMonde({ renderer, salles, base, prechauffer = async () => {
         l.userData.cible = s?.intensite ?? 0;
         if (!s) return;
         l.color.copy(s.couleur);
+        l.userData.couleur = s.couleur.clone();
         l.position.copy(s.position);
         l.distance = s.portee;
         if (l.isSpotLight) {
@@ -660,6 +763,7 @@ export function creerMonde({ renderer, salles, base, prechauffer = async () => {
   /** Taille des cartes d'ombres et mise à jour à chaque image (personnage) selon la qualité. */
   function reglerOmbres(q = qualite) {
     qualite = q;
+    eclairage.alleger(Boolean(q.leger));
     ombresVivantes = q.ombresVivantes;
     renderer.shadowMap.autoUpdate = ombresVivantes;
     const soleilOmbre = q.ombres >= 1024 && soleil.intensity > 0;
@@ -678,6 +782,19 @@ export function creerMonde({ renderer, salles, base, prechauffer = async () => {
   }
 
   const couleur = new THREE.Color();
+  const lune = new THREE.Color(0.55, 0.66, 1);
+  const baseAmbiante = { ciel: new THREE.Color(AMBIANCE_HALL.ciel), sol: new THREE.Color(AMBIANCE_HALL.sol), intensite: AMBIANCE_HALL.intensite };
+
+  /** Jour (0) ou nuit (1) : lumières, brume, rayons, halos et lampes (eclairage.js). */
+  function definirNuit(n) {
+    nuit = Math.min(1, Math.max(0, Number(n) || 0));
+    reglage = eclairageDe(nuit);
+    scene.environmentIntensity = reglage.environnement;
+    scene.fog.color.setRGB(...reglage.brouillard.couleur);
+    scene.fog.density = reglage.brouillard.densite;
+    eclairage.appliquer(reglage);
+  }
+  definirNuit(1);
 
   /** À appeler à chaque image : lieu courant, salles affichées et lumières. */
   function suivre(position, dt) {
@@ -700,14 +817,31 @@ export function creerMonde({ renderer, salles, base, prechauffer = async () => {
       installerLumieres(voulue);
     }
     montee = Math.min(1, montee + dt * 3);
-    for (const l of [...projecteurs, ...ponctuelles]) l.intensity = (l.userData.cible ?? 0) * montee;
+    // Nuit : projecteurs des œuvres plus ambrés, plafonniers baissés (flaques de lumière).
+    for (const l of projecteurs) {
+      l.intensity = (l.userData.cible ?? 0) * montee * reglage.projecteurs.intensite;
+      if (l.userData.couleur) l.color.copy(l.userData.couleur).lerp(ambre, reglage.projecteurs.teinte);
+    }
+    for (const l of ponctuelles) l.intensity = (l.userData.cible ?? 0) * montee * reglage.plafonniers;
+    for (const l of lampesHall) {
+      l.intensity = l.userData.base.intensite * reglage.lustres.intensite;
+      l.color.copy(l.userData.base.couleur).multiply(couleur.setRGB(...reglage.lustres.couleur));
+    }
+    soleil.intensity = soleilBase.intensite * reglage.soleil.intensite;
+    soleil.color.copy(soleilBase.couleur).multiply(couleur.setRGB(...reglage.soleil.couleur));
+    horloge += dt;
+    eclairage.animer(horloge);
 
     const c = lieu === HALL ? null : etats[lieu].charge;
     const ambiance = !c ? ambianceHall : (c.remplacement ? c.ambiance : c.donnees.rendu.ambiance) || AMBIANCE_PROVISOIRE;
     const k = Math.min(1, dt * 4);
-    hemisphere.color.lerp(couleur.set(ambiance.ciel), k);
-    hemisphere.groundColor.lerp(couleur.set(ambiance.sol), k);
-    hemisphere.intensity += (ambiance.intensite - hemisphere.intensity) * k;
+    // Ambiante de la salle, assombrie et bleuie la nuit (peu d'ambiante : ombres profondes).
+    baseAmbiante.ciel.lerp(couleur.set(ambiance.ciel), k);
+    baseAmbiante.sol.lerp(couleur.set(ambiance.sol), k);
+    baseAmbiante.intensite += (ambiance.intensite - baseAmbiante.intensite) * k;
+    hemisphere.color.copy(baseAmbiante.ciel).lerp(lune, nuit * 0.6);
+    hemisphere.groundColor.copy(baseAmbiante.sol).multiplyScalar(1 - nuit * 0.5);
+    hemisphere.intensity = baseAmbiante.intensite * reglage.ambiante;
     const exposition = !c ? expositionHall : c.remplacement ? 1 : c.donnees.rendu.exposition;
     renderer.toneMappingExposure += (exposition - renderer.toneMappingExposure) * k;
     return lieu;
@@ -730,6 +864,35 @@ export function creerMonde({ renderer, salles, base, prechauffer = async () => {
     occulteurs: (i) => [...maillesHall, ...(etats[i].charge?.cliquables ?? [])],
     sols: () => sols,
     reglerOmbres,
+    definirNuit,
+    /**
+     * Préchauffage : affiche tout (sans tri par le champ de vision) pour une image. Les lumières
+     * ne sont pas touchées, leur nombre devant rester constant.
+     * @returns {() => void} remet l'affichage d'avant et redemande les ombres
+     */
+    toutMontrer(...aussi) {
+      const modifies = [];
+      const montrer = (o) => {
+        if (!o) return;
+        let lumiere = false;
+        o.traverse((x) => (lumiere ||= Boolean(x.isLight)));
+        if (!o.visible && !lumiere) {
+          modifies.push([o, 'visible']);
+          o.visible = true;
+        }
+        if (o.frustumCulled) {
+          modifies.push([o, 'frustumCulled']);
+          o.frustumCulled = false;
+        }
+      };
+      scene.traverse(montrer);
+      aussi.forEach(montrer);
+      rafraichirOmbres();
+      return () => {
+        for (const [o, cle] of modifies) o[cle] = cle === 'frustumCulled'; // frustumCulled revient à vrai, visible à faux
+        rafraichirOmbres();
+      };
+    },
     /** Ce que le regard peut atteindre : le hall et les salles affichées. */
     cibles: () => [
       ...maillesHall,
@@ -748,6 +911,7 @@ export function creerMonde({ renderer, salles, base, prechauffer = async () => {
         chargees: etats.filter((e) => e.charge).map((e) => e.salle.id),
         visibles: etats.filter((e) => e.charge?.visible).map((e) => e.salle.id),
         provisoires: etats.filter((e) => e.charge?.remplacement).map((e) => e.salle.id),
+        eclairage: eclairage.diagnostic(),
       };
     },
     liberer() {

@@ -291,7 +291,9 @@ ul.liens { padding: 0; list-style: none; }
 .visite > .invite { left: 50%; top: calc(50% + 1.5rem); translate: -50% 0; width: max-content; max-width: 90%; text-align: center; pointer-events: none; }
 .visite > .etat { left: 50%; top: 4.5rem; translate: -50% 0; width: max-content; max-width: 94%; text-align: center; font-size: 0.9rem; pointer-events: none; }
 .visite > .etat.erreur { top: 40%; }
-.visite > .aide { right: 0.5rem; bottom: 0.5rem; max-width: 24rem; font-size: 0.8rem; color: var(--doux); pointer-events: none; }
+.visite > .aide { right: 0.5rem; bottom: 0.5rem; max-width: 24rem; font-size: 0.8rem; color: var(--doux); }
+.visite > .aide summary { cursor: pointer; color: var(--accent); text-align: right; }
+.visite > .aide p { margin: 0.3rem 0 0; }
 .visite > .commandes {
   display: none; left: 0.5rem; bottom: calc(0.5rem + env(safe-area-inset-bottom));
   grid-template-columns: repeat(3, 3.4rem); grid-template-areas: 'tg haut td' 'g bas d'; gap: 0.35rem;
@@ -341,6 +343,8 @@ body.en-plan .hubert { display: none; }
 }
 .plan-hibou { display: flex; flex-direction: column; align-items: center; flex: none; font-family: var(--titre); color: var(--accent); }
 .plan-hibou svg { width: 4.5rem; height: 4.5rem; }
+button.plan-hibou { background: none; border: 0; padding: 0.2rem; cursor: pointer; font: inherit; font-family: var(--titre); color: var(--accent); min-height: 2.75rem; border-radius: 0.5rem; }
+button.plan-hibou:hover span { text-decoration: underline; }
 .plan-parole { flex: 1; min-width: 0; }
 .plan-replique { margin: 0 0 0.6rem; min-height: 3.4em; font-family: var(--titre); font-size: 1.15rem; white-space: pre-line; }
 .plan-commandes { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; }
@@ -426,7 +430,7 @@ html.calme *, html.calme *::before, html.calme *::after { animation: none !impor
 html.calme .entree:hover, html.calme .vitrine:hover, html.calme .vitrine:hover img { transform: none; }
 
 /* Éveil de la statue (trois/eveil.js) : bandes noires, titre, bouton « Passer », fondu */
-.visite.en-eveil > :not(canvas, .eveil) { visibility: hidden; }
+.visite.en-eveil > :not(canvas, .eveil, .chargement) { visibility: hidden; }
 .visite > .eveil { inset: 0; z-index: 3; pointer-events: none; }
 .eveil-bande { position: absolute; left: 0; right: 0; height: 0; background: #000; transition: height 0.9s ease; }
 .eveil-bande.haut { top: 0; }
@@ -638,3 +642,17 @@ body.en-3d .compagnon, body.en-cine .compagnon { bottom: 0.75rem; }
 }
 .introuvable .boutons { justify-content: center; }
 .cyber-categorie { margin: 0 0 0.6rem; color: var(--accent-clair); font-size: 0.92rem; }
+
+/* Écran de chargement de la visite 3D (ui/chargement.js) */
+body:has(.visite > .chargement:not(.parti)) .hubert { display: none; }
+.visite > .chargement {
+  inset: 0; z-index: 4; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem;
+  padding: 1rem; background: var(--fond); text-align: center; transition: opacity 0.6s ease;
+}
+.chargement h2 { margin: 0; }
+.chargement p { margin: 0; }
+.chargement progress { width: min(24rem, 80vw); height: 0.8rem; accent-color: var(--accent); }
+.chargement-liens { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; font-size: 0.9rem; }
+.visite > .chargement.parti { opacity: 0; pointer-events: none; }
+.visite > .chargement.sans-animation { transition: none; }
+@media (prefers-reduced-motion: reduce) { .visite > .chargement { transition: none; } }

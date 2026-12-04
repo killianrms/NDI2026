@@ -1,9 +1,10 @@
 // Ambiance du musée : une seule valeur « nuit », de 0 (jour) à 1 (nuit).
-// Version simple : exposition et teinte de la chaîne d'images (rendu.js). Le vrai éclairage nocturne
-// (lune, rayons, lampes) pourra lire `nuit()` ou s'abonner avec `surChangement`.
+// Ici : exposition et teinte de la chaîne d'images (rendu.js), presque neutres. Le contraste
+// jour et nuit vient des lumières (lune bleutée contre lampes ambrées, eclairage.js), branchées
+// par `surChangement` (monde.definirNuit).
 
 export const JOUR = { exposition: 1, teinte: [1, 1, 1] };
-export const NUIT = { exposition: 0.62, teinte: [0.6, 0.72, 1] };
+export const NUIT = { exposition: 1.05, teinte: [0.95, 0.97, 1.02] };
 
 const lisse = (x) => x * x * (3 - 2 * x);
 
@@ -30,6 +31,7 @@ export function creerAmbiance(rendu) {
     if (rendu?.ambiance) {
       rendu.ambiance.exposition = exposition;
       rendu.ambiance.teinte.value.set(...teinte);
+      if (rendu.ambiance.nuit) rendu.ambiance.nuit.value = valeur;
     }
     for (const f of abonnes) f(valeur);
   }

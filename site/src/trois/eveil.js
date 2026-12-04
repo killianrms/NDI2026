@@ -93,6 +93,24 @@ function tournerMonde(os, axe, angle) {
   os.updateMatrixWorld(true);
 }
 
+/**
+ * Le moteur d'animation ne réécrit pas un os dont la valeur n'a pas changé : sans retour à la pose
+ * animée, les rotations ajoutées s'accumulent d'image en image (la statue tournait et se tordait).
+ * `rendre` avant l'animation, `retenir` après, puis ajouter les rotations.
+ */
+export function memoireOs(liste) {
+  const retenus = new Map();
+  return {
+    rendre() {
+      for (const [o, q] of retenus) o.quaternion.copy(q);
+      retenus.clear();
+    },
+    retenir() {
+      for (const o of liste) if (o) retenus.set(o, o.quaternion.clone());
+    },
+  };
+}
+
 /** Petits éclats (pierre) ou grains (poussière) en instances, avec gravité et rebond. */
 function creerParticules(scene, nombre, materiau, { taille, gravite, rebond, vie }) {
   const maille = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), materiau, nombre);
@@ -214,6 +232,7 @@ export function creerEveil({ scene, camera, personnage, conteneur, arrivee, ambi
   };
   const points = [OS.tete, OS.buste, OS.bassin, ...OS.bras, ...OS.avantBras, OS.cuisse, OS.mollet].filter(Boolean);
   const tmp = new THREE.Vector3();
+  const memoire = memoireOs(Object.values(OS).flat());
 
   /** Pose sculptée (bras droit levé, comme l'Auguste de Prima Porta) et mouvements de l'éveil. */
   function poser(ph, temps) {
@@ -238,6 +257,22 @@ export function creerEveil({ scene, camera, personnage, conteneur, arrivee, ambi
       tournerMonde(OS.tete, droite, k * 0.06 * Math.sin(temps * 37 + 1));
     }
   }
+
+  // Reflet de lune sur le marbre : la statue reste lisible la nuit sans lumière supplémentaire (pas de
+  // recompilation en cours de jeu). La texture sert aussi de carte émissive : veines et creux conservés.
+  const marbres = [];
+  personnage.racine.traverse((m) => {
+    for (const mat of [m.material].flat()) {
+      if (!mat?.map || !mat.emissive || marbres.includes(mat)) continue;
+      mat.emissiveMap = mat.map;
+      mat.needsUpdate = true;
+      marbres.push(mat);
+    }
+  });
+  const eclairerMarbre = (force) => {
+    for (const mat of marbres) mat.emissive.setRGB(0.5, 0.66, 1).multiplyScalar(force);
+  };
+  eclairerMarbre(0);
 
   let t = 0;
   let fige = false;
@@ -290,6 +325,8 @@ export function creerEveil({ scene, camera, personnage, conteneur, arrivee, ambi
     if (fini) return;
     fini = true;
     ambiance.definirAmbiance(1);
+    memoire.rendre(); // la statue reprend le jeu avec ses os d'origine
+    eclairerMarbre(0.05); // un reste de lune pour la suivre des yeux dans les salles sombres
     socle.removeFromParent();
     for (const m of socle.children) m.geometry.dispose();
     pierre.dispose();
@@ -331,6 +368,7 @@ export function creerEveil({ scene, camera, personnage, conteneur, arrivee, ambi
       if (fini) return;
       if (reduit) {
         t = DUREE;
+        memoire.rendre();
         personnage.jouerSeul('repos', dt);
         personnage.racine.position.set(arrivee.x, base, arrivee.z);
         cameraEn(phases(DUREE), dt);
@@ -340,11 +378,14 @@ export function creerEveil({ scene, camera, personnage, conteneur, arrivee, ambi
       t += dt;
       const ph = phases(t);
       ambiance.definirAmbiance(ph.nuit);
+      eclairerMarbre(ph.nuit * (0.16 - 0.11 * ph.jeu));
       calque.classList.toggle('ouvert', ph.bandes);
       calque.classList.toggle('nuit', ph.nuit > 0.5 && t < 7.5);
       placerStatue(ph);
+      memoire.rendre();
       if (ph.descente > 0 && ph.descente < 1) personnage.jouerSeul('marche', dt, 0.8);
       else personnage.jouerSeul('repos', dt, ph.statue > 0.98 ? 0 : 1);
+      memoire.retenir();
       poser(ph, t);
 
       // Poussière et éclats, de plus en plus nombreux ; gerbe au moment où elle se libère.

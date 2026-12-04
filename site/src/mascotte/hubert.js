@@ -4,7 +4,7 @@ import { el } from '../ui/dom.js';
 import { hibou } from './dessin.js';
 import { FREQUENCES, conseiller, normaliserPreferences, peutIntervenir } from './logique.js';
 
-const CLE = 'musee.hubert';
+const CLE = 'musee.hubert.2'; // nouvelle clé : Hubert est désormais silencieux par défaut
 
 function lire() {
   try {
@@ -23,7 +23,8 @@ function ecrire(preferences) {
 }
 
 export function creerHubert({ conteneur, annonces, surAction }) {
-  const preferences = normaliserPreferences(lire(), { petitEcran: matchMedia('(max-width: 40rem)').matches });
+  const preferences = normaliserPreferences(lire() ?? { silence: true }, { petitEcran: matchMedia('(max-width: 40rem)').matches });
+  preferences.reduit = true; // toujours replié à l'arrivée : il ne parle que si on clique dessus
   let situation = 'accueil';
   let retrait = false; // rangé le temps d'une page plein écran
   let contexte = {};
@@ -158,6 +159,11 @@ export function creerHubert({ conteneur, annonces, surAction }) {
       }
       ouvrir(false);
       (actions.querySelector('button') ?? reduire).focus();
+    },
+    /** Clic sur Hubert en 3D : il parle sans prendre le focus (la visite garde la main). */
+    parler() {
+      ouvrir(false);
+      annonces.textContent = `Hubert : ${texte.textContent}`;
     },
     retirer(valeur) {
       retrait = valeur;

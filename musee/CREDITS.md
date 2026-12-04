@@ -107,6 +107,9 @@ Connaissances générales établies (sources de référence : articles Wikipédi
   licence **MIT** (pas du CC0) : la mention de droits et le texte `site/public/modeles/LICENCE-Rocketbox.txt` accompagnent
   le fichier. Squelette, animations (`repos`, `marche`, `course`, `envol`, `air`, `reception`) et allures repris de
   `visiteur-2.glb`.
-- Transformation par `musee/scripts/personnage_statue.py` (Blender) : seules la tête et les mains Rocketbox sont gardées
-  (traits accentués) ; corps nu musclé, cheveux bouclés, toge drapée, sandales, couronne de lauriers et fibule dorées créés
-  par le script ; marbre veiné procédural et occlusion cuits dans une texture. Aucun téléchargement.
+- Tête : **Marble Bust 01** de **Poly Haven** (https://polyhaven.com/a/marble_bust_01), licence **CC0 1.0**
+  (https://polyhaven.com/license). glTF 1k téléchargé par le script (données seules) ; tête et cou découpés, posés et
+  liés à l'os de la tête, texture couleur éclaircie (1024 px), carte de normales 1k reprise.
+- Transformation par `musee/scripts/personnage_statue.py` (Blender) : seules les mains Rocketbox sont gardées ; corps nu
+  musclé, toge drapée, sandales, couronne de lauriers et fibule dorées créés par le script ; marbre veiné procédural et
+  occlusion cuits dans une texture.

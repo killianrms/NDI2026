@@ -72,6 +72,10 @@ Lots du Claude de Clément : T044 superposition de textures du mur côté hall e
 statue (buste de César au corps sculpté) et animation d'éveil (fait, modèle à améliorer, T047) ; T046 nuit, clair de lune, rayons, brume, grain ; T048 montage
 de caméra en visite libre.
 
+- [x] T046 (Claude de Clément) Nuit, clair de lune, rayons, brume, occlusion sous les terrasses, écran de chargement
+- [x] T049 (Claude de Clément) Hubert en 3D : suit le visiteur, rejoint la statue à l'éveil, ne parle qu'au clic
+- [ ] T048 (Claude de Clément) Montage de caméra en visite libre
+
 ## Après la carte it. 1
 
 - [x] T030 Salles ouvertes sans porte : remplacée par la nef et le gabarit `nef-15x20`

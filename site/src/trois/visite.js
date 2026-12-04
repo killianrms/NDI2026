@@ -8,12 +8,15 @@ import { cadrerOeuvre, tourner as tournerAutour } from './cadrage.js';
 import { deplacer } from './collisions.js';
 import { REGLAGES, avancerCorps, creerCorps, obstaclesA } from './deplacement.js';
 import { creerMonde } from './monde.js';
+import { creerEcranChargement } from '../ui/chargement.js';
 import { chargerPersonnage, estStatue } from './personnage.js';
 import { creerAmbiance } from './ambiance.js';
 import { creerEveil, doitEveiller, marquerVu } from './eveil.js';
 import { HALL, PLACES, dansSalle, versLocal } from './plan-monde.js';
 import { QUALITES, creerRendu, mouvementReduit } from './rendu.js';
 import { MARCHE_MAX } from './sols.js';
+import { creerHubert3d } from './hubert3d.js';
+import { ARRIVEE, cibleSuivi, placeExamen, vol } from '../mascotte/vol.js';
 
 const HAUTEUR_YEUX = 1.6;
 const ROTATION = 1.9; // rad/s
@@ -82,16 +85,31 @@ const horsVisite = (cible) => cible instanceof Element && cible.closest('.hubert
  * @param {string} options.depart identifiant d'une salle, ou `hall`
  * @param {(id: string) => void} [options.surLieu] appelé quand le visiteur change de salle en marchant
  */
-export async function lancerVisite({
+export async function lancerVisite(options) {
+  // L'écran de chargement couvre la visite jusqu'à ce que le hall et les salles aient été rendus.
+  const ecran = creerEcranChargement(options.conteneur, { total: SALLES_PLACEES.length, reduit: mouvementReduit() });
+  try {
+    return await monterVisite(options, ecran);
+  } catch (erreur) {
+    ecran.retirer();
+    throw erreur;
+  }
+}
+
+async function monterVisite({
   conteneur, depart: idDepart, base, surOeuvre, estSuspendue, surLieu = () => {}, surEvenement = () => {},
-  delaiImmobile = () => 25_000,
-}) {
+  delaiImmobile = () => 25_000, surHubert = () => {},
+}, ecran) {
   const rendu = await creerRendu();
   const { renderer } = rendu;
   const monde = creerMonde({ renderer, salles: SALLES_PLACEES, base, prechauffer: (objet) => rendu.prechauffer(objet) });
   const { scene } = monde;
   let personnage = null;
+  // Hubert, le hibou-guide, vole à côté du visiteur (hubert3d.js).
+  const mascotte = creerHubert3d({ reduit: mouvementReduit });
+  scene.add(mascotte.racine);
   const liberer = () => {
+    mascotte.liberer();
     personnage?.liberer();
     monde.liberer();
     rendu.liberer();
@@ -158,6 +176,8 @@ export async function lancerVisite({
     immobileSignale = false;
   };
 
+  // `charge` : écran opaque ; `fondu` : il disparaît ; null : visite en cours.
+  let chargement = 'charge';
   const canvas = rendu.canvas;
   canvas.tabIndex = 0;
   canvas.setAttribute('role', 'application');
@@ -278,6 +298,27 @@ export async function lancerVisite({
     return null;
   }
 
+  const rayonHubert = new THREE.Raycaster();
+  rayonHubert.far = 12;
+  /** Le point visé (centre de l'écran par défaut) touche-t-il Hubert ? */
+  function viserHubert(point = centre) {
+    camera.updateMatrixWorld();
+    rayonHubert.setFromCamera(point, camera);
+    return mascotte.touche(rayonHubert) !== null;
+  }
+
+  /** Hubert : à côté du visiteur, près de l'œuvre pendant un examen, caché pendant l'éveil. */
+  function guiderHubert(dt) {
+    if (plan?.sens === 'aller') {
+      const v = plan.vue;
+      mascotte.examiner(dt, placeExamen(v.position, v.cible), camera.position);
+      return;
+    }
+    const hauteur = corps.y + 1.5;
+    const murs = monde.obstacles().filter((o) => o.bas === undefined || (o.bas < hauteur + 0.3 && o.haut > hauteur - 0.4));
+    mascotte.suivre(dt, corps, vu.lacet, enVueTierce() ? 'tierce' : 'premiere', camera.position, murs);
+  }
+
   const relacher = () => actives.clear();
 
   const salleDe = (oeuvre) =>
@@ -376,7 +417,7 @@ export async function lancerVisite({
   window.addEventListener(
     'keydown',
     (e) => {
-      if (estSuspendue() || e.ctrlKey || e.metaKey || e.altKey || horsVisite(e.target)) return;
+      if (chargement || estSuspendue() || e.ctrlKey || e.metaKey || e.altKey || horsVisite(e.target)) return;
       actif();
       if (e.code === 'KeyE') {
         e.preventDefault();
@@ -407,7 +448,8 @@ export async function lancerVisite({
       actif();
       canvas.focus({ preventScroll: true });
       if (document.pointerLockElement === canvas) {
-        if (e.button === 0) ouvrir(viser());
+        if (e.button === 0 && !plan && viserHubert()) surHubert();
+        else if (e.button === 0) ouvrir(viser());
         return;
       }
       glisse = { id: e.pointerId, x: e.clientX, y: e.clientY, parcouru: 0 };
@@ -436,9 +478,12 @@ export async function lancerVisite({
       glisse = null;
       if (!clic) return;
       const r = canvas.getBoundingClientRect();
-      const oeuvre = viser(
-        new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1),
-      );
+      const point = new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+      if (!plan && viserHubert(point)) {
+        surHubert();
+        return;
+      }
+      const oeuvre = viser(point);
       if (oeuvre) ouvrir(oeuvre);
       else if (e.pointerType === 'mouse') canvas.requestPointerLock?.()?.catch?.(() => {});
     },
@@ -677,6 +722,7 @@ export async function lancerVisite({
   });
   // Ambiance jour ou nuit (ambiance.js) et éveil de la statue (eveil.js) : une fois par session, par le hall.
   const ambiance = creerAmbiance(rendu);
+  ambiance.surChangement((n) => monde.definirNuit(n));
   let eveil = null;
   let stockage = null;
   try {
@@ -685,7 +731,13 @@ export async function lancerVisite({
     /* stockage indisponible */
   }
   const urlPersonnage = `${base}modeles/visiteur.glb`;
-  if (personnage && doitEveiller({ depart: idDepart, memoire, statue: estStatue(urlPersonnage), recherche: location.search, stockage })) {
+  let eveilPrevu = Boolean(personnage)
+    && doitEveiller({ depart: idDepart, memoire, statue: estStatue(urlPersonnage), recherche: location.search, stockage });
+  ambiance.definirAmbiance(eveilPrevu ? 0 : 1);
+  /** Créé quand le chargement est fini : la séquence ne commence qu'une fois la visite visible. */
+  function demarrerEveil() {
+    if (!eveilPrevu) return;
+    eveilPrevu = false;
     marquerVu(stockage);
     eveil = creerEveil({
       scene, camera, personnage, conteneur, ambiance, reduit: mouvementReduit(),
@@ -702,18 +754,75 @@ export async function lancerVisite({
         canvas.focus({ preventScroll: true });
       },
     });
-  } else ambiance.definirAmbiance(1);
+  }
+
+  // Préchauffage : une image avec tout le musée affiché compile les shaders et envoie les
+  // géométries au GPU, cachée par l'écran de chargement (sans compileAsync, voir rendu.js).
+  let attentes = [];
+  const chauffer = () => new Promise((ok) => {
+    if (chargement === 'charge') attentes.push(ok);
+    else ok();
+  });
+  function rendreTout(secondes) {
+    const restaurer = monde.toutMontrer(personnage?.racine, mascotte.racine);
+    try {
+      rendu.rendre(0, secondes); // dt = 0 : la surveillance de qualité ignore ces images
+    } finally {
+      restaurer();
+    }
+  }
+  function charger(instant) {
+    monde.suivre([corps.x, corps.z], 1);
+    placerCamera();
+    guiderHubert(0);
+    mascotte.racine.visible = false; // caché derrière l'écran de chargement (rendreTout le montre pour compiler)
+    const servies = attentes;
+    attentes = [];
+    if (servies.length) {
+      rendreTout(instant / 1000);
+      // La suite attend que le GPU ait terminé cette image (WebGPU seulement).
+      const fait = renderer.backend?.device?.queue.onSubmittedWorkDone() ?? Promise.resolve();
+      fait.catch(() => {}).then(() => servies.forEach((ok) => ok()));
+    }
+    if (!ecran.actualiser().fini) return;
+    chargement = 'fondu';
+    attentes.forEach((ok) => ok());
+    attentes = [];
+    demarrerEveil();
+    eveil?.animer(0);
+    rendreTout(instant / 1000); // compile aussi le socle et les éclats de l'éveil
+    actif();
+    ecran.fermer().then((avaitLeFocus) => {
+      chargement = null;
+      actif();
+      if (avaitLeFocus) canvas.focus({ preventScroll: true });
+    });
+  }
 
   let dernier = performance.now();
   let affichee = null;
+  let hubertAffiche = false;
   examiner.disabled = true;
   let mise = 3;
   renderer.setAnimationLoop((instant) => {
     const dt = Math.min(0.1, Math.max(0, (instant - dernier) / 1000));
     dernier = instant;
+    if (chargement === 'charge') {
+      charger(instant);
+      return;
+    }
     if (eveil) {
       // Séquence d'ouverture : la statue et la caméra sont pilotées par eveil.js.
-      eveil.animer(dt);
+      eveil.animer(chargement ? 0 : dt);
+      // Hubert arrive en volant vers la fin de l'éveil, jusqu'à sa place de suivi (pas de saut ensuite).
+      // eveil peut s'être terminé pendant animer() (surFin le remet à null) : Hubert est alors arrivé.
+      const u = eveil ? (eveil.temps() - ARRIVEE.debut) / ARRIVEE.duree : 1;
+      mascotte.racine.visible = !mouvementReduit() && u >= 0 && !chargement;
+      if (mascotte.racine.visible) {
+        const fin = cibleSuivi(corps, lacet, enVueTierce() ? 'tierce' : 'premiere');
+        mascotte.voler(dt, vol(fin, lacet, u), camera.position);
+      }
+      rendu.cinema(true, 0.7);
       const ombre = scene.getObjectByName('ombre_visiteur');
       if (ombre) ombre.visible = false;
       monde.suivre([corps.x, corps.z], dt);
@@ -746,6 +855,11 @@ export async function lancerVisite({
       if (personnage) personnage.racine.visible = false;
       animerPlan(dt);
     }
+    // Fondu de l'écran de chargement : Hubert apparaît une fois la visite visible.
+    const hubertCache = !mascotte.racine.visible;
+    mascotte.racine.visible = !chargement;
+    if (plan) guiderHubert(hubertCache ? 0 : dt);
+    rendu.cinema(Boolean(plan), 0.9); // examen (E) : flou de profondeur et grain de pellicule
     if (plan) {
       monde.suivre([camera.position.x, camera.position.z], dt);
       const d = Math.hypot(...plan.courante.position.map((p, i) => p - plan.courante.cible[i]));
@@ -755,6 +869,7 @@ export async function lancerVisite({
       return;
     }
     placerCamera(dt);
+    guiderHubert(hubertCache ? 0 : dt);
     // Course : champ un peu plus large, comme une caméra qui recule (sauf mouvement réduit).
     const course = !mouvementReduit() && Math.hypot(corps.vx, corps.vz) > REGLAGES.marche * 1.3;
     const fov = fovBase + (course ? 5 : 0);
@@ -769,10 +884,14 @@ export async function lancerVisite({
       surLieu(idDe(lieu));
     }
     const vue = viser();
-    if (vue !== affichee) {
+    const hibouVise = viserHubert();
+    if (vue !== affichee || hibouVise !== hubertAffiche) {
       affichee = vue;
-      viseur.classList.toggle('actif', Boolean(vue));
-      invite.textContent = vue ? `E : examiner « ${vue.titre} »` : '';
+      hubertAffiche = hibouVise;
+      viseur.classList.toggle('actif', Boolean(vue) || hibouVise);
+      invite.textContent = hibouVise
+        ? 'Clic : parler à Hubert (ou touche H)'
+        : vue ? `E : examiner « ${vue.titre} »` : '';
       examiner.disabled = !vue;
     }
     // Mise au point : sur le personnage en vue tierce, sur ce qui est visé en vue subjective.
@@ -792,13 +911,19 @@ export async function lancerVisite({
   decrire();
   canvas.focus({ preventScroll: true });
 
-  // Les autres salles arrivent une à une, la visite restant utilisable.
+  // Les salles arrivent une à une, chacune rendue une fois avant d'être comptée. Si le visiteur
+  // entre avant la fin (délai ou bouton), les suivantes continuent d'arriver pendant la visite.
   (async () => {
+    await chauffer();
+    ecran.etat.hall = true;
     for (let i = 0; i < SALLES_PLACEES.length && !arret.signal.aborted; i++) {
       try {
         await monde.charger(i);
         if (lieu === i) decrire();
+        await chauffer();
+        ecran.etat.pretes++;
       } catch (erreur) {
+        ecran.etat.echecs++;
         console.error(erreur);
       }
     }
@@ -814,6 +939,7 @@ export async function lancerVisite({
       vise: viser()?.id ?? null,
       plan: plan?.sens ?? null,
       camera: poseCamera(),
+      hubert: { position: mascotte.racine.position.toArray(), visible: mascotte.racine.visible, vise: viserHubert() },
     }),
     infos: () => ({
       ...monde.diagnostic(),
@@ -845,11 +971,20 @@ export async function lancerVisite({
       sautDemande = true;
     },
     vue: basculerVue,
+    /** Diagnostic : examine une œuvre de la salle courante, ou clique sur Hubert. */
+    examinerOeuvre: (i = 0) => ouvrir(lieu === HALL ? null : monde.salle(lieu)?.oeuvres[i]?.oeuvre),
+    cliquerHubert: () => surHubert(),
     /** Ambiance : 0 = jour, 1 = nuit (ambiance.js). */
     definirAmbiance: ambiance.definirAmbiance,
     nuit: ambiance.nuit,
     eveil: () => eveil?.temps() ?? null,
-    passerEveil: () => eveil?.passer(),
+    passerEveil: () => {
+      if (eveil) return eveil.passer();
+      if (eveilPrevu) ambiance.definirAmbiance(1);
+      eveilPrevu = false;
+    },
+    /** `charge`, `fondu` ou null une fois la visite visible. */
+    chargement: () => chargement,
     figerEveil: (oui) => eveil?.figer(oui),
   };
 
@@ -860,6 +995,7 @@ export async function lancerVisite({
     allerA,
     arreter() {
       eveil?.passer();
+      ecran.retirer();
       memoire = { id: idDe(lieu), pose: { x: corps.x, z: corps.z, y: corps.y, lacet, tangage } };
       arret.abort();
       observateur.disconnect();
