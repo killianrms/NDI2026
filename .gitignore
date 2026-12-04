@@ -1,7 +1,5 @@
-.claude/*
-!.claude/skills/
-.claude/skills/*
-!.claude/skills/speckit-*/
+.claude/
+CLAUDE.md
 .idea
 
 site/node_modules

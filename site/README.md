@@ -160,7 +160,7 @@ tests/                        tests node:test
 
 ## Les salles
 
-> **Mise à jour (disposition `nef-6`, gabarit `nef-15x20`)** : six salles autour d'une nef rectangulaire, avec Le Casino du Futur. Le contrat à jour est dans `../CLAUDE.md`, `../musee/carte/GABARIT-SALLES.md` et `../musee/carte/DISPOSITION-NEF.md` ; les passages ci-dessous qui parlent du pentagone, des sas et du gabarit 12 x 12 m décrivent l'ancienne version.
+> **Mise à jour (disposition `nef-6`, gabarit `nef-15x20`)** : six salles autour d'une nef rectangulaire, avec Le Casino du Futur. Le contrat à jour est dans `../musee/carte/GABARIT-SALLES.md` et `../musee/carte/DISPOSITION-NEF.md` ; les passages ci-dessous qui parlent du pentagone, des sas et du gabarit 12 x 12 m décrivent l'ancienne version.
 
 Les cinq salles se visitent en 3D et en visite cinématique : Les Savants Fous, Le Concours Lépine du Futur, Les Collectifs, Les Hasards Heureux et La Salle Forte. `#/3d` s'ouvre sur Les Hasards Heureux (`principale` dans le registre), `#/3d/<id>` dans la salle demandée, `#/3d/hall` dans le hall.
 
