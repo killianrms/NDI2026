@@ -739,3 +739,8 @@ dialog.table-jeu::backdrop { background: rgb(10 18 16 / 0.35); }
   .rouleau.arret, .rouleau.gagne, .bj-carte.quantique, dialog.table-jeu[open] { animation: none; }
   .roue, .bj-carte, .pari-carte { transition: none; }
 }
+.ensemble-aide { margin: 1rem 0; }
+.ensemble-aide summary { cursor: pointer; font-weight: 600; min-height: 2.75rem; display: flex; align-items: center; }
+.ensemble-diagnostic { padding-left: 1.2rem; }
+.ensemble-diagnostic .ok { color: var(--texte); }
+.ensemble-diagnostic .ko { color: var(--erreur); font-weight: 700; }
