@@ -194,7 +194,11 @@ def webb(nom, m, o):
     for k in range(5):
         objs.append(K.boite(f"{nom}_bouclier{k}", (0.70 - 0.05 * k, 0.40 - 0.03 * k, 0.006), (0, 0, 0.12 + 0.025 * k),
                             o["bouclier"], rot=(0, 0, math.pi / 4), col="Oeuvres"))
-    objs.append(K.cylindre(nom + "_mat", (0, 0.05, 0.12), (0, 0.05, 0.3), 0.02, o["acier"], n=10, col="Oeuvres"))
+    objs.append(K.cylindre(nom + "_mat", (0, 0.05, 0.0), (0, 0.05, 0.3), 0.02, o["acier"], n=10, col="Oeuvres"))
+    for k in range(4):              # pieds du pare-soleil jusqu'au plancher de la vitrine
+        a = math.pi / 4 + k * math.pi / 2
+        objs.append(K.cylindre(f"{nom}_pied{k}", (0.16 * math.cos(a), 0.10 * math.sin(a), 0.0),
+                               (0.16 * math.cos(a), 0.10 * math.sin(a), 0.12), 0.008, o["acier"], n=8, col="Oeuvres"))
     r = 0.062
     centres = []
     for q in range(-2, 3):

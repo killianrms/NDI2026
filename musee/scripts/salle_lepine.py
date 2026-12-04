@@ -105,6 +105,8 @@ def chaussettes(nom, m, o):
     anneau = [(0.11 * math.cos(2 * math.pi * k / 32), 0.0, 0.38 + 0.11 * math.sin(2 * math.pi * k / 32))
               for k in range(32)]
     objs.append(K.tube(nom + "_anneau", anneau, 0.012, o["vert_lum"], col="Oeuvres", cyclique=True))
+    objs.append(K.cylindre(nom + "_anneau_tige", (0, 0, 0.0), (0, 0, 0.27), 0.006, o["chrome"], n=10, col="Oeuvres"))
+    objs.append(K.cylindre(nom + "_anneau_pied", (0, 0, 0.0), (0, 0, 0.012), 0.05, o["chrome"], n=20, col="Oeuvres"))
     return objs
 
 
@@ -190,15 +192,16 @@ def chat(nom, m, o):
 
 def telephone(nom, m, o):
     """Telephone a grand ecran tactile, debout sur un petit chevalet, grille d'icones lumineuses."""
-    objs = [K.boite(nom + "_corps", (0.22, 0.03, 0.42), (0, 0, 0.30), o["noir"], 0.02, col="Oeuvres"),
-            K.boite(nom + "_ecran", (0.19, 0.004, 0.33), (0, -0.017, 0.31), o["ecran"], col="Oeuvres"),
-            K.boite(nom + "_chevalet", (0.16, 0.12, 0.02), (0, 0.02, 0.06), m["bois"], 0.004, col="Oeuvres"),
-            K.cylindre(nom + "_bouton", (0, -0.016, 0.115), (0, -0.019, 0.115), 0.012, o["chrome"], n=16,
+    objs = [K.boite(nom + "_chevalet", (0.16, 0.12, 0.02), (0, 0.02, 0.01), m["bois"], 0.004, col="Oeuvres"),
+            K.boite(nom + "_butee", (0.16, 0.02, 0.05), (0, 0.075, 0.045), m["bois"], 0.004, col="Oeuvres"),
+            K.boite(nom + "_corps", (0.22, 0.03, 0.42), (0, 0.045, 0.23), o["noir"], 0.02, col="Oeuvres"),
+            K.boite(nom + "_ecran", (0.19, 0.004, 0.33), (0, 0.028, 0.24), o["ecran"], col="Oeuvres"),
+            K.cylindre(nom + "_bouton", (0, 0.029, 0.045), (0, 0.026, 0.045), 0.012, o["chrome"], n=16,
                        col="Oeuvres")]
     for i in range(4):
         for j in range(5):
             objs.append(K.boite(f"{nom}_icone{i}_{j}", (0.032, 0.004, 0.032),
-                                (-0.066 + i * 0.044, -0.0205, 0.43 - j * 0.052), o["icones"][(i + j) % 4], 0.004,
+                                (-0.066 + i * 0.044, 0.0245, 0.36 - j * 0.052), o["icones"][(i + j) % 4], 0.004,
                                 col="Oeuvres"))
     return objs
 
@@ -208,7 +211,7 @@ def helicoptere(nom, m, o):
     objs = [K.boite(nom + "_sable", (0.6, 0.26, 0.04), (0, 0, 0.02), o["mars"], 0.01, col="Oeuvres"),
             K.boite(nom + "_corps", (0.14, 0.14, 0.12), (0, 0, 0.26), o["chrome"], 0.01, col="Oeuvres"),
             K.cylindre(nom + "_mat", (0, 0, 0.32), (0, 0, 0.62), 0.012, o["inox"], n=12, col="Oeuvres"),
-            K.boite(nom + "_solaire", (0.16, 0.10, 0.008), (0, 0, 0.64), o["panneau_solaire"], col="Oeuvres")]
+            K.boite(nom + "_solaire", (0.16, 0.10, 0.008), (0, 0, 0.623), o["panneau_solaire"], col="Oeuvres")]
     for k, z in enumerate((0.45, 0.55)):
         for a in (0, math.pi / 2):
             objs.append(K.boite(f"{nom}_pale{k}_{int(a * 10)}", (0.62, 0.05, 0.006), (0, 0, z), o["noir"], 0.002,

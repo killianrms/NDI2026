@@ -297,14 +297,15 @@ def _retirer(predicat):
             bpy.data.objects.remove(ob, do_unlink=True)
 
 
-def voute_berceau(s, m, fleche=2.2, n=24, verriere=(0.38, 0.62), vitre=None, cadre=None):
+def voute_berceau(s, m, fleche=2.2, n=24, verriere=(0.38, 0.62), vitre=None, cadre=None, tirants=True):
     """Remplace le plafond plat par une voute en berceau (axe Y) posee sur les murs lateraux, avec ses deux
     tympans. Une bande vitree s'ouvre au sommet entre les fractions `verriere` de l'arc. Les solives restent
     comme tirants ; les dalles lumineuses, collees au plafond plat, sont retirees.
     Renvoie la fonction hauteur(x) de l'intrados (pour accrocher les suspensions)."""
     L, P, H, e = s.largeur, s.profondeur, s.hauteur, s.epaisseur
     x0, y0 = L / 2, P / 2
-    _retirer(lambda ob: ob.name == "Plafond" or ob.name.startswith("Dalle_"))
+    _retirer(lambda ob: ob.name == "Plafond" or ob.name.startswith("Dalle_")
+             or (not tirants and ob.type == "MESH" and (ob.name.startswith("Solive_") or ob.name.startswith("Rail_"))))
 
     def z_de(t):        # t de 0 (x = -x0) a 1 (x = +x0)
         return H + fleche * math.sin(math.pi * t)
@@ -513,7 +514,8 @@ def paroi_rocheuse(nom, origine, u, v, lu, lv, n, mat, amp=0.4, pas=0.22, graine
             p = origine + u * s + v * t
             b = 0.5 + 0.5 * _bruit((p.x * echelle, p.y * echelle, p.z * echelle), graine)
             ids[i, j] = len(verts)
-            verts.append(p + n * (amp * max(0.0, min(1.0, b)) * attenuation(s, t)))
+            # 3 cm devant le mur meme a plat : la roche ne retombe jamais sur le mur (pas de mur visible)
+            verts.append(p + n * (0.03 + amp * max(0.0, min(1.0, b)) * attenuation(s, t)))
 
     def dans_trou(s, t):
         return any(s0 <= s <= s1 and t0 <= t <= t1 for (s0, t0, s1, t1) in trous)

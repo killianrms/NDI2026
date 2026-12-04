@@ -10,7 +10,7 @@ Rendus : blender -b musee/salles/salle_forte.blend --python-exit-code 1 -P musee
          --out musee/rendus/salle_forte/it1 --cam ensemble,piece_lien_neuronal_1,piece_premier_passeport_martien
 
 Gabarit nef-15x20 (scripts/commun.py) : 15 x 20 x 6 m, entree de 4 m au centre du mur d'entree (-Y), mur du fond
-en +Y avec deux hautes fenetres a barreaux sur la ville de nuit, portique de securite a l'entree.
+en +Y (mur blinde perce de deux soupiraux grillages), murs et plafond rocheux, portique de securite a l'entree.
 Oeuvres reelles (2009, 2018) en vitrines murales sur le mur gauche, oeuvres imaginees au centre.
 Textures precalculees dans assets/_genere_forte (dossier propre a cette salle).
 """
@@ -230,10 +230,10 @@ def etape_architecture():
         K.texte("Annee_" + nom, an, 0.52, (x, y - 0.03, 2.45), m["rouge_mur"], relief=0.03)
         K.texte("Annee_" + nom + "_titre", t, 0.15, (x, y - 0.004, 2.10), m["texte"], relief=0.004)
     grotte(m)
-    ciel = C.texture_ciel("Ville_nuit", (8, 12, 30), (40, 50, 90), (10, 10, 16), (14, 16, 26), graine=9,
-                          relief_haut=0.42, etoiles=900)
-    C.fenetres(SPEC, m, [(-5.6, 1.3), (5.6, 1.3)], 2.6, 5.4, m["metal"], o["vitre"],
-               C.mat_fond_peint("Ville_de_nuit", ciel, 1.0), meneaux=(3, 1), recul=6.0)
+    # soupiraux grillages en haut du mur blinde (le gabarit veut des ouvertures au fond)
+    ciel = C.texture_ciel("Soupirail", (10, 14, 26), (24, 30, 50), (10, 10, 16), (14, 16, 22), graine=9)
+    C.fenetres(SPEC, m, [(-5.6, 0.9), (5.6, 0.9)], 4.3, 5.3, m["metal"], o["vitre"],
+               C.mat_fond_peint("Soupirail_nuit", ciel, 0.8), meneaux=(4, 1), recul=4.0)
     portique(m, o)
     # lanternes de chantier accrochees a un cable sous la voute rocheuse
     for i, yy in enumerate((-7.5, -4.5, -1.5, 1.5, 4.5, 7.5)):
@@ -275,8 +275,8 @@ def grotte(m):
     masques = []
     for oe in REELLES:
         s0 = oe["u"] + YF
-        masques += [(s0 - 0.62, 1.0, s0 + 0.62, 2.25), (s0 + DECALAGE_CARTEL - 0.55, 1.05,
-                                                         s0 + DECALAGE_CARTEL + 0.55, 2.1)]
+        masques += [(s0 - 0.56, 1.1, s0 + 0.56, 2.17), (s0 + DECALAGE_CARTEL - 0.5, 1.12,
+                                                         s0 + DECALAGE_CARTEL + 0.5, 2.02)]
     bancs = [(-7.3 + YF - 1.1, 0.0, -7.3 + YF + 1.1, 1.05)]
     C.paroi_rocheuse("Roche_gauche", (-XM, -YF, 0), (0, 1, 0), (0, 0, 1), SPEC.profondeur, H, (1, 0, 0), roche,
                      amp=0.42, graine=1, masques=masques + bancs)
@@ -290,6 +290,8 @@ def grotte(m):
                      trous=[(XM - a, 0.0, XM + a, C.HAUTEUR_ENTREE)])
     C.paroi_rocheuse("Roche_plafond", (-XM, -YF, H), (1, 0, 0), (0, 1, 0), SPEC.largeur, SPEC.profondeur, (0, 0, -1),
                      roche, amp=0.32, pas=0.3, graine=4, echelle=0.6)
+    for k, yy in enumerate((-6.0, 0.0, 6.0)):        # lumiere douce vers la voute rocheuse (rendu Cycles)
+        K.lumiere_surface(f"L_Voute_roche{k}", (0, yy, H - 1.3), (0, yy, H), 260, 4.0, (0.85, 0.9, 1.0), 3.0)
     ETAT["col_pans"] = [((-XM + 0.22, 0, H / 2), (0.45, SPEC.profondeur, H)), ((XM - 0.22, 0, H / 2), (0.45, SPEC.profondeur, H))]
 
 

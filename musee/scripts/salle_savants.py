@@ -454,7 +454,7 @@ def etape_architecture():
     C.fenetres(SPEC, m, [(-6.0, 2.0), (6.0, 2.0)], 1.0, 5.1, m["bois"], o["vitre"],
                C.mat_fond_peint("Jardin_crepuscule", ciel, 1.4), meneaux=(1, 3), recul=5.0)
     # voute en berceau a verriere zenithale, posee sur les murs ; les solives restent en tirants
-    ETAT["plafond"] = C.voute_berceau(SPEC, m, 2.4, vitre=o["vitre_toit"], cadre=m["laiton"])
+    ETAT["plafond"] = C.voute_berceau(SPEC, m, 2.4, vitre=o["vitre_toit"], cadre=m["laiton"], tirants=False)
     # signaletique
     K.texte("Et_si", "Et si… ?", 0.46, (XM - 0.02, -6.0, 3.0), m["texte_laiton"],
             rot=(math.pi / 2, 0, -math.pi / 2), relief=0.02)

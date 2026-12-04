@@ -111,11 +111,11 @@ def poker(nom, m, o):
         for j in range(5):
             objs.append(K.cylindre(f"{nom}_jeton{k}_{j}", (x, y, 0.785 + j * 0.012), (x, y, 0.795 + j * 0.012), 0.035,
                                    o["jetons"][(k + j) % 5], n=20, col="Oeuvres"))
-    objs.append(K.boite(nom + "_holo", (0.62, 0.01, 0.30), (0, 0.15, 1.20), o["ecran"], 0.01, col="Oeuvres"))
+    objs.append(K.boite(nom + "_holo", (0.70, 0.01, 0.32), (0, 0.15, 1.20), o["noir"], 0.01, col="Oeuvres"))
     objs.append(K.cylindre(nom + "_holo_pied", (0, 0.16, 0.785), (0, 0.16, 1.05), 0.012, o["chrome"], n=12,
                            col="Oeuvres"))
-    objs.append(_ecran_texte(nom + "_chances", "Votre main gagne : 23 %", 0.05, (0, 0.14, 1.22), o["encre"]))
-    objs.append(_ecran_texte(nom + "_ia", "Conseil de l'IA : se coucher", 0.035, (0, 0.14, 1.13), o["encre"]))
+    objs.append(_ecran_texte(nom + "_chances", "Votre main gagne : 23 %", 0.055, (0, 0.144, 1.25), o["ecran_jaune"]))
+    objs.append(_ecran_texte(nom + "_ia", "IA : se coucher", 0.05, (0, 0.144, 1.14), o["ecran_jaune"]))
     return objs
 
 
@@ -131,12 +131,13 @@ def roulette(nom, m, o):
     objs.append(W.tour(nom + "_moyeu", [(0, 0.13), (0.15, 0.13), (0.06, 0.2), (0.02, 0.3), (0, 0.32)], o["or"], 32,
                        col="Oeuvres"))
     objs.append(K.cylindre(nom + "_bille", (0.45, 0.1, 0.18), (0.45, 0.1, 0.2), 0.02, o["blanc"], n=12, col="Oeuvres"))
-    objs.append(K.boite(nom + "_panneau", (0.7, 0.03, 0.22), (0, 0.55, 0.45), o["ecran"], 0.01, col="Oeuvres"))
+    objs.append(K.boite(nom + "_panneau", (0.8, 0.03, 0.24), (0, 0.55, 0.45), o["noir"], 0.01, col="Oeuvres"))
     objs.append(K.cylindre(nom + "_panneau_pied", (0, 0.56, 0.0), (0, 0.56, 0.34), 0.015, o["chrome"], n=12,
                            col="Oeuvres"))
     objs.append(K.cylindre(nom + "_panneau_semelle", (0, 0.56, 0.0), (0, 0.56, 0.015), 0.08, o["chrome"], n=20,
                            col="Oeuvres"))
-    objs.append(_ecran_texte(nom + "_chances", "Demain : soleil 40 %, pluie 35 %", 0.035, (0, 0.53, 0.45), o["encre"]))
+    objs.append(_ecran_texte(nom + "_chances", "Demain : soleil 40 %\npluie 35 %", 0.055, (0, 0.534, 0.45),
+                             o["ecran_jaune"]))
     return objs
 
 
@@ -153,9 +154,8 @@ def blackjack(nom, m, o):
                             rot=(0, a, 0), col="Oeuvres"))
     objs.append(K.cylindre(nom + "_quantique_pied", (0.115, -0.1, 0.786), (0.115, -0.1, 0.885), 0.008, o["chrome"],
                            n=10, col="Oeuvres"))
-    objs.append(K.boite(nom + "_plaque", (0.56, 0.02, 0.09), (0.0, 0.36, 0.835), o["noir"], 0.005, col="Oeuvres"))
-    objs.append(_ecran_texte(nom + "_texte", "10 ou as ? Regardez pour savoir", 0.035, (0.0, 0.3485, 0.835),
-                             o["ecran_jaune"]))
+    objs.append(K.boite(nom + "_plaque", (0.56, 0.02, 0.10), (-0.36, 0.30, 0.84), o["noir"], 0.005, col="Oeuvres"))
+    objs.append(_ecran_texte(nom + "_texte", "10 ou as ? Regardez", 0.045, (-0.36, 0.2885, 0.84), o["ecran_jaune"]))
     return objs
 
 
@@ -287,23 +287,24 @@ CFG = {
          "cartel": ("À cette table, une intelligence artificielle annonce à chaque joueur les vraies chances de sa "
                     "main, et le conseille. Le bluff devient un art de plus en plus difficile."),
          "alt": ("Sur une estrade, une table ronde en acajou au feutre vert porte cinq cartes et trois piles de "
-                 "jetons colorés. Au-dessus flotte un écran bleu lumineux : « Votre main gagne : 23 % » et "
-                 "« Conseil de l'IA : se coucher ».")},
+                 "jetons colorés. Au-dessus, sur un pied chromé, un écran noir affiche en jaune « Votre "
+                 "main gagne : 23 % » et « IA : se coucher ».")},
         {"id": "oeuvre_roulette_climatique", "court": "roulette_climatique", "annee": 2035,
          "titre": "La Roulette Climatique", "pos": (-3.3, 2.8), "hauteur": 0.6, "construire": roulette,
          "cartel": ("Ici, on ne parie pas sur un numéro mais sur le temps qu'il fera demain. Les chances affichées "
                     "viennent des prévisions météo : le hasard devient de la science."),
          "alt": ("Sur un socle laqué, une roulette en acajou dont les seize cases sont jaunes, bleues, blanches ou "
                  "grises comme le soleil, la pluie, la neige et les nuages, avec un moyeu doré et une bille blanche. "
-                 "Derrière, un écran : « Demain : soleil 40 %, pluie 35 % ».")},
+                 "Derrière, sur un pied chromé, un écran noir affiche en jaune « Demain : soleil 40 % » "
+                 "et « pluie 35 % ».")},
         {"id": "oeuvre_blackjack_quantique", "court": "blackjack_quantique", "annee": 2042,
          "titre": "Le Blackjack Quantique", "pos": (3.3, 2.8), "hauteur": 1.3, "socle": (1.6, 1.4, 0.12),
          "construire": blackjack,
          "cartel": ("Une carte quantique reste à la fois un dix et un as tant que personne ne la regarde. Le "
                     "croupier ne sait pas plus que vous ce que vous avez en main."),
-         "alt": ("Sur une estrade, une table en demi-lune au feutre vert porte deux cartes blanches. Au-dessus "
-                 "flottent deux cartes violettes lumineuses et translucides, inclinées l'une sur l'autre, et le "
-                 "texte jaune « 10 ou as ? Regardez pour savoir ».")},
+         "alt": ("Sur une estrade, une table en demi-lune au feutre vert porte deux cartes blanches. Au-dessus, sur une "
+                 "tige chromée, deux cartes violettes lumineuses et translucides sont inclinées l'une sur l'autre ; "
+                 "à gauche, une plaque noire porte en jaune « 10 ou as ? Regardez ».")},
         {"id": "oeuvre_pile_ou_face_martien", "court": "pile_ou_face_martien", "annee": 2046,
          "titre": "Le Pile ou Face Martien", "pos": (0.0, 6.3), "hauteur": 1.1, "construire": pile_ou_face,
          "cartel": ("Sur Mars, la pesanteur est presque trois fois plus faible : la pièce tombe lentement et l'on "
