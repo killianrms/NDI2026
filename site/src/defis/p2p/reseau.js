@@ -33,25 +33,91 @@ const ERREURS = {
  * Rend { partager(etat), envoyer(message), quitter() }.
  */
 export async function rejoindre(code, { surPersonnes, surMessage, surErreur = () => {} }) {
-  const { joinRoom } = await import('trystero');
+  const [{ joinRoom, getRelaySockets }, { ouvrirSecours, BATTEMENT_MS }] = await Promise.all([import('trystero'), import('./secours.js')]);
+  // `?secours` dans l'adresse coupe la liaison directe : sert à essayer le chemin de secours sur une machine.
+  const forcerSecours = new URLSearchParams(location.search).has('secours');
   // identity « none » : une identité neuve par onglet, rien n'est gardé dans le navigateur.
   const options = { appId: APP_ID, password: code, identity: 'none', maxUsers: MAX_PERSONNES };
   if (RELAIS_TURN.length) options.turnConfig = RELAIS_TURN;
+  if (forcerSecours) options.rtcConfig = { iceServers: [], iceTransportPolicy: 'relay' };
   const salon = joinRoom(options, code);
+
+  // ---- chemin de secours par les relais (voir secours.js)
+  const monId = Math.random().toString(36).slice(2, 10);
+  let dernierEtat = { pseudo: '', lieu: '#/' };
+  let secoursActif = false;
+  let battement = 0;
+  const parSecours = new Map(); // id -> { pseudo, lieu, vu }
+  const dejaRecus = new Set();
+  let relais = Object.keys(getRelaySockets());
+  if (!relais.length) {
+    await new Promise((r) => setTimeout(r, 800));
+    relais = Object.keys(getRelaySockets());
+  }
+  const publierEtat = () => secours.publier({ t: 'etat', id: monId, ...dernierEtat }).catch(() => {});
+  function activerSecours(annoncer) {
+    if (secoursActif) return;
+    secoursActif = true;
+    publierEtat();
+    battement = setInterval(() => {
+      publierEtat();
+      const limite = Date.now() - BATTEMENT_MS * 3;
+      for (const [id, p] of parSecours) if (p.vu < limite) parSecours.delete(id);
+      signaler();
+    }, BATTEMENT_MS);
+    if (annoncer) surErreur({ code: 'secours', texte: 'La liaison directe est bloquée par le réseau : vos positions et vos messages passent par les relais publics, chiffrés avec le code du salon.' });
+  }
+  function recevoirMessage(donnee) {
+    const m = messageValide(donnee);
+    if (!m) return;
+    const cle = `${m.auteur}|${m.quand}|${m.texte}`;
+    if (dejaRecus.has(cle)) return;
+    dejaRecus.add(cle);
+    surMessage(m);
+  }
+  const secours = await ouvrirSecours({
+    appId: APP_ID, code, relais,
+    surDonnee: (d) => {
+      if (!d || typeof d.id !== 'string' || d.id === monId) return;
+      activerSecours(true);
+      if (d.t === 'etat') {
+        const e = etatValide(d);
+        // Un nouvel appareil se présente : on lui répond aussitôt, sans attendre le battement.
+        if (e && !parSecours.has(d.id)) publierEtat();
+        if (e) parSecours.set(d.id, { ...e, vu: Date.now() });
+      } else if (d.t === 'depart') parSecours.delete(d.id);
+      else if (d.t === 'message') recevoirMessage(d.m);
+      signaler();
+    },
+  });
+
   salon.onError((e) => {
     console.warn('Visite à plusieurs :', e.code, e);
-    if (ERREURS[e.code]) surErreur({ code: e.code, texte: ERREURS[e.code], relais: Boolean(e.turnConfigured) });
+    if (e.code === 'peer-connect-failed' || e.code === 'handshake-failed') activerSecours(true);
+    else if (ERREURS[e.code]) surErreur({ code: e.code, texte: ERREURS[e.code], relais: Boolean(e.turnConfigured) });
   });
+  if (forcerSecours) activerSecours(true);
+  // Page fermée ou rechargée : on prévient les autres pour ne pas laisser de compagnon fantôme.
+  const auRevoir = () => {
+    if (secoursActif) secours.publier({ t: 'depart', id: monId }).catch(() => {});
+  };
+  addEventListener('pagehide', auRevoir);
   const etat = salon.makeUserState('etat', { pseudo: '', lieu: '#/' });
   const message = salon.makeAction('message');
 
-  const personnes = () => Object.entries(etat.getAll())
+  const directes = () => Object.entries(etat.getAll())
     .filter(([id]) => {
       const meta = etat.getMeta(id);
       return meta && !meta.self && meta.online;
     })
     .map(([id, valeur]) => ({ id, ...etatValide(valeur) }))
     .filter((p) => p.pseudo);
+  // Une personne jointe des deux façons n'apparaît qu'une fois : la liaison directe l'emporte.
+  const personnes = () => {
+    const liste = directes();
+    for (const [id, p] of parSecours) if (!liste.some((q) => q.pseudo === p.pseudo)) liste.push({ id: `secours-${id}`, pseudo: p.pseudo, lieu: p.lieu });
+    return liste;
+  };
   const signaler = () => surPersonnes(personnes());
 
   etat.onChange((valeur, { self }) => {
@@ -59,15 +125,26 @@ export async function rejoindre(code, { surPersonnes, surMessage, surErreur = ()
   });
   salon.onPeerJoin(signaler);
   salon.onPeerLeave(signaler);
-  message.onMessage((donnee) => {
-    const m = messageValide(donnee);
-    if (m) surMessage(m);
-  });
+  message.onMessage(recevoirMessage);
 
   return {
-    partager: (valeur) => etat.set(valeur),
-    envoyer: (m) => message.send(m),
-    quitter: () => salon.leave(),
+    partager: (valeur) => {
+      dernierEtat = valeur;
+      if (secoursActif) publierEtat();
+      return etat.set(valeur);
+    },
+    envoyer: async (m) => {
+      dejaRecus.add(`${m.auteur}|${m.quand}|${m.texte}`);
+      if (secoursActif) await secours.publier({ t: 'message', id: monId, m });
+      return message.send(m);
+    },
+    quitter: () => {
+      removeEventListener('pagehide', auRevoir);
+      clearInterval(battement);
+      if (secoursActif) secours.publier({ t: 'depart', id: monId }).catch(() => {});
+      setTimeout(() => secours.fermer(), 300);
+      salon.leave();
+    },
   };
 }
 
