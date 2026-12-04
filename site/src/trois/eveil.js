@@ -61,6 +61,64 @@ export function phases(t) {
   };
 }
 
+// Descente du socle (instants en secondes) : deux petits pas jusqu'au bord, regard vers le sol, genoux
+// fléchis, petit saut, réception genoux fléchis, redressement, puis deux pas au sol.
+const PAS_BORD = [[13.4, 13.8], [13.85, 14.25]]; // pied gauche puis droit
+const BORD = 0.3; // avancée des pieds sur le dessus du socle (le rebord est à 0,55 m)
+const ENVOL = [14.78, 15.23]; // 0,45 s de vol : chute de 0,7 m sous la gravité, élan de 0,65 m/s
+const POSE = 0.9; // point de réception
+const PAS_SOL = [[15.95, 16.35], [16.35, 16.75]]; // pied droit puis gauche
+const ACCROUPI = 0.13; // abaissement du bassin avant le saut
+const AMORTI = 0.16; // abaissement à la réception (toge au genou : flexion limitée)
+const GRAVITE = 9.8;
+
+/**
+ * Trajectoire de la descente à l'instant t : avancée et hauteur (au-dessus du sol de la nef) du corps,
+ * puis de chaque pied [gauche, droit] (hauteur de la plante), et attitudes (penche, bras, tête). Pure, testée.
+ */
+export function descente(t) {
+  const pas = ([a, b], d0, d1, h) => ({ f: d0 + (d1 - d0) * lisse(a, b, t), lever: impulsion(a, b, t) * h });
+  const [e0, e1] = ENVOL;
+  const enVol = t > e0 && t < e1;
+  let pieds;
+  let f;
+  let y;
+  if (t <= e0) {
+    pieds = PAS_BORD.map((p) => pas(p, 0, BORD, 0.09));
+    f = (pieds[0].f + pieds[1].f) / 2;
+    const c = ACCROUPI * (lisse(14.25, 14.6, t) - lisse(14.62, e0, t));
+    y = HAUTEUR_SOCLE - c;
+    pieds = pieds.map((p) => ({ f: p.f, y: HAUTEUR_SOCLE + p.lever }));
+  } else if (enVol) {
+    const tau = t - e0;
+    const T = e1 - e0;
+    const v0 = (-HAUTEUR_SOCLE + 0.5 * GRAVITE * T * T) / T;
+    f = BORD + ((POSE - BORD) * tau) / T;
+    y = HAUTEUR_SOCLE + v0 * tau - 0.5 * GRAVITE * tau * tau;
+    const replie = 0.15 * Math.sin((Math.PI * tau) / T); // genoux repliés en vol
+    pieds = [0, 1].map(() => ({ f, y: y + replie }));
+  } else {
+    pieds = PAS_SOL.map((p) => pas(p, POSE, RECUL_SOCLE, 0.07)).reverse(); // [gauche, droit]
+    f = (pieds[0].f + pieds[1].f) / 2;
+    const x = Math.min(1, (t - e1) / 0.22);
+    const c = AMORTI * (Math.sin((Math.PI / 2) * x) - lisse(15.42, 15.95, t)) + 0.025 * (impulsion(...PAS_SOL[0], t) + impulsion(...PAS_SOL[1], t));
+    y = 0 - c; // et non -c : -0 à la fin
+    pieds = pieds.map((p) => ({ f: p.f, y: p.lever }));
+  }
+  return {
+    f,
+    y,
+    pieds,
+    enVol,
+    impact: t >= e1,
+    penche: 0.28 * (lisse(14.15, 14.6, t) - lisse(14.7, 14.95, t)) + 0.3 * (lisse(15.1, 15.3, t) - lisse(15.4, 16, t)),
+    bras: 0.55 * (lisse(14.3, 14.7, t) - lisse(15.5, 16.2, t)),
+    ecart: 0.35 * (lisse(14.5, 14.8, t) - lisse(15.3, 15.9, t)),
+    tete: 0.38 * (lisse(13.95, 14.35, t) - lisse(14.85, 15.2, t)) + 0.18 * (lisse(15.2, 15.4, t) - lisse(15.6, 16.1, t)),
+    ik: 1 - lisse(16.8, 17.3, t),
+  };
+}
+
 // Clés de caméra : instant, angle autour de la statue (0 = de face, en degrés), distance, hauteur et
 // point visé au-dessus des pieds de la statue.
 const CLES = [
@@ -230,9 +288,11 @@ export function creerEveil({ scene, camera, personnage, conteneur, arrivee, ambi
     clavicules: [os('R Clavicle'), os('L Clavicle')], cuisse: os('L Thigh'), mollet: os('L Calf'),
     doigts: ['R', 'L'].flatMap((c) => [1, 2, 3, 4].flatMap((d) => [os(`${c} Finger${d}`), os(`${c} Finger${d}1`)])),
   };
+  OS.jambes = ['L', 'R'].map((c) => ({ cuisse: os(`${c} Thigh`), mollet: os(`${c} Calf`), pied: os(`${c} Foot`) }));
+  const os_jambes = OS.jambes.flatMap((j) => [j.cuisse, j.mollet, j.pied]);
   const points = [OS.tete, OS.buste, OS.bassin, ...OS.bras, ...OS.avantBras, OS.cuisse, OS.mollet].filter(Boolean);
   const tmp = new THREE.Vector3();
-  const memoire = memoireOs(Object.values(OS).flat());
+  const memoire = memoireOs([...Object.values(OS).flat().filter((x) => x?.isObject3D), ...os_jambes]);
 
   /** Pose sculptée (bras droit levé, comme l'Auguste de Prima Porta) et mouvements de l'éveil. */
   function poser(ph, temps) {
@@ -258,6 +318,78 @@ export function creerEveil({ scene, camera, personnage, conteneur, arrivee, ambi
     }
   }
 
+  // Jambes : cinématique inverse à deux os (cuisse, mollet), genou vers l'avant, pied gardé à plat.
+  // `ref` : position de chaque cheville dans la pose de repos, relative à la racine (mesurée une fois).
+  let ref = null;
+  const vH = new THREE.Vector3();
+  const vK = new THREE.Vector3();
+  const vA = new THREE.Vector3();
+  const vD = new THREE.Vector3();
+  const vP = new THREE.Vector3();
+  const vC = new THREE.Vector3();
+  const vU = new THREE.Vector3();
+  const qP = new THREE.Quaternion();
+  const qR = new THREE.Quaternion();
+  function tournerQ(o2, de, vers) {
+    qc.setFromUnitVectors(de.normalize(), vers.normalize());
+    o2.getWorldQuaternion(qa);
+    o2.parent.getWorldQuaternion(qb);
+    o2.quaternion.copy(qb.invert().multiply(qc.multiply(qa)));
+    o2.updateMatrixWorld(true);
+  }
+  function ik(j, cible, poids) {
+    if (!j.cuisse || !j.mollet || !j.pied || poids <= 0) return;
+    j.cuisse.getWorldPosition(vH);
+    j.mollet.getWorldPosition(vK);
+    j.pied.getWorldPosition(vA);
+    j.pied.getWorldQuaternion(qP);
+    vC.copy(vA).lerp(cible, poids);
+    const l1 = vH.distanceTo(vK);
+    const l2 = vK.distanceTo(vA);
+    vD.subVectors(vC, vH);
+    const D = THREE.MathUtils.clamp(vD.length(), Math.abs(l1 - l2) + 1e-3, (l1 + l2) * 0.999);
+    vD.normalize();
+    const a = (l1 * l1 - l2 * l2 + D * D) / (2 * D);
+    const h = Math.sqrt(Math.max(0, l1 * l1 - a * a));
+    vP.copy(avant).addScaledVector(vD, -avant.dot(vD)).normalize();
+    const genou = vU.copy(vH).addScaledVector(vD, a).addScaledVector(vP, h);
+    tournerQ(j.cuisse, vK.clone().sub(vH), genou.clone().sub(vH));
+    j.mollet.getWorldPosition(vK);
+    j.pied.getWorldPosition(vA);
+    tournerQ(j.mollet, vA.clone().sub(vK), vC.copy(vH).addScaledVector(vD, D).sub(vK));
+    j.pied.parent.getWorldQuaternion(qR);
+    j.pied.quaternion.copy(qR.invert().multiply(qP));
+    j.pied.updateMatrixWorld(true);
+  }
+  /** Cible de la cheville d'un pied : position au sol (avancée f, hauteur y de la plante) plus son décalage de repos. */
+  const cibleCheville = (i, p, cible) =>
+    cible.set(ref[i].x, 0, ref[i].z).applyAxisAngle(haut, o).add(centre).addScaledVector(avant, p.f).setY(base + p.y + ref[i].y);
+
+  function descendre(d) {
+    const r = personnage.racine;
+    r.updateMatrixWorld(true);
+    if (!ref) {
+      ref = OS.jambes.map((j) => (j.pied ? r.worldToLocal(j.pied.getWorldPosition(new THREE.Vector3())) : new THREE.Vector3()));
+    }
+    tournerMonde(OS.buste, droite, -d.penche);
+    tournerMonde(OS.tete, droite, -d.tete);
+    for (const [i, b] of OS.bras.entries()) {
+      tournerMonde(b, droite, d.bras);
+      tournerMonde(b, avant, (i ? 1 : -1) * d.ecart);
+    }
+    const cible = new THREE.Vector3();
+    for (const [i, j] of OS.jambes.entries()) ik(j, cibleCheville(i, d.pieds[i], cible), d.ik);
+  }
+
+  /** Diagnostic : hauteur de la plante de chaque pied au-dessus de son support (socle ou sol), en m. */
+  function hauteurPieds() {
+    if (!ref) return null;
+    return OS.jambes.map((j, i) => {
+      const p = j.pied.getWorldPosition(new THREE.Vector3());
+      return Math.round((p.y - ref[i].y - solA(p)) * 1000) / 1000;
+    });
+  }
+
   // Reflet de lune sur le marbre : la statue reste lisible la nuit sans lumière supplémentaire (pas de
   // recompilation en cours de jeu). La texture sert aussi de carte émissive : veines et creux conservés.
   const marbres = [];
@@ -279,16 +411,17 @@ export function creerEveil({ scene, camera, personnage, conteneur, arrivee, ambi
   let fini = false;
   let reserve = { eclats: 0, poussiere: 0 };
   let eclatement = false;
+  let impact = false;
+  let vue = null; // diagnostic : vue fixe de profil ou de face
   const depart = new THREE.Vector3();
   const regard = new THREE.Vector3();
   const pose = new THREE.PerspectiveCamera(); // lookAt d'une caméra : regard selon -Z
 
   function placerStatue(ph) {
     const r = personnage.racine;
-    const pas = ph.descente;
-    r.position.copy(centre).addScaledVector(avant, RECUL_SOCLE * pas);
-    // Reste sur le socle jusqu'au bord, puis descend la marche.
-    r.position.y = base + HAUTEUR_SOCLE * (1 - lisse(0.3, 0.7, pas));
+    const d = descente(t);
+    r.position.copy(centre).addScaledVector(avant, d.f);
+    r.position.y = base + d.y;
     personnage.orienter(o);
     r.rotation.y = o;
     if (ph.tremble && !reduit) {
@@ -299,11 +432,16 @@ export function creerEveil({ scene, camera, personnage, conteneur, arrivee, ambi
   }
 
   function cameraEn(ph, dt) {
-    const [angle, dist, h, vise] = cle(t);
+    const [angle, dist, h, vise] = vue ? [vue === 'profil' ? -90 : 0, 3.6, 0, 0] : cle(t);
     const a = o + THREE.MathUtils.degToRad(angle);
     const r = personnage.racine.position;
     depart.set(r.x + Math.sin(a) * dist, r.y + h, r.z + Math.cos(a) * dist);
     regard.set(r.x, r.y + vise, r.z);
+    if (vue) {
+      depart.copy(centre).addScaledVector(avant, 0.7).addScaledVector(droite, 0).setY(base + 1.1);
+      depart.add(new THREE.Vector3(Math.sin(a) * 3.8, 0, Math.cos(a) * 3.8));
+      regard.copy(centre).addScaledVector(avant, 0.7).setY(base + 0.95);
+    }
     if (ph.tremble && !reduit) {
       const k = ph.tremble * 0.018;
       depart.x += (Math.random() - 0.5) * k;
@@ -311,7 +449,7 @@ export function creerEveil({ scene, camera, personnage, conteneur, arrivee, ambi
     }
     pose.position.copy(depart);
     pose.lookAt(regard);
-    if (ph.jeu > 0) {
+    if (ph.jeu > 0 && !vue) {
       const jeu = poseJeu();
       pose.position.lerp(jeu.position, ph.jeu);
       pose.quaternion.slerp(jeu.quaternion, ph.jeu);
@@ -360,9 +498,12 @@ export function creerEveil({ scene, camera, personnage, conteneur, arrivee, ambi
     passer: finir,
     temps: () => t,
     /** Diagnostic (captures) : fige ou relance le temps de la séquence. */
-    figer(oui) {
+    figer(oui, angle = null) {
       fige = Boolean(oui);
+      vue = angle;
     },
+    /** Diagnostic : hauteur des pieds au-dessus du socle ou du sol. */
+    pieds: () => ({ t, pieds: hauteurPieds(), descente: descente(t) }),
     /** Une image : statue, particules, ambiance et caméra. */
     animer(dt) {
       if (fini) return;
@@ -383,10 +524,22 @@ export function creerEveil({ scene, camera, personnage, conteneur, arrivee, ambi
       calque.classList.toggle('nuit', ph.nuit > 0.5 && t < 7.5);
       placerStatue(ph);
       memoire.rendre();
-      if (ph.descente > 0 && ph.descente < 1) personnage.jouerSeul('marche', dt, 0.8);
-      else personnage.jouerSeul('repos', dt, ph.statue > 0.98 ? 0 : 1);
+      // Pas de cycle de marche : la descente est pilotée pied par pied (descendre).
+      personnage.jouerSeul('repos', dt, ph.statue > 0.98 ? 0 : 1);
       memoire.retenir();
       poser(ph, t);
+      if (t >= PAS_BORD[0][0]) descendre(descente(t));
+      if (!impact && t >= ENVOL[1]) {
+        impact = true;
+        for (let i = 0; i < 70; i++) {
+          tmp.copy(personnage.racine.position).add(new THREE.Vector3((Math.random() - 0.5) * 0.7, 0.02, (Math.random() - 0.5) * 0.7));
+          poussiere.emettre(tmp, 0.9);
+        }
+        for (let i = 0; i < 12; i++) {
+          tmp.copy(personnage.racine.position).add(new THREE.Vector3((Math.random() - 0.5) * 0.4, 0.03, (Math.random() - 0.5) * 0.4));
+          eclats.emettre(tmp, 1.2);
+        }
+      }
 
       // Poussière et éclats, de plus en plus nombreux ; gerbe au moment où elle se libère.
       reserve.eclats += dt * ph.tremble * 22;

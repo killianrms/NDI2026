@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ambianceDe, creerAmbiance, JOUR, NUIT } from '../src/trois/ambiance.js';
-import { DUREE, doitEveiller, phases, memoireOs } from '../src/trois/eveil.js';
+import { DUREE, HAUTEUR_SOCLE, descente, doitEveiller, phases, memoireOs } from '../src/trois/eveil.js';
 import { Object3D } from 'three';
 
 const stockage = (valeur = null) => ({ getItem: () => valeur, setItem() {} });
@@ -32,6 +32,21 @@ test('éveil : jour, nuit, tremblement, descente, puis la main au visiteur', () 
   for (let t = 0; t <= DUREE; t += 0.25) {
     for (const [nom, v] of Object.entries(phases(t))) if (typeof v === 'number') assert.ok(v >= 0 && v <= 1, `${nom} à ${t} s`);
   }
+});
+
+test('descente : pieds jamais sous le socle ni sous le sol, pas de marche en l’air, fin à la pose de jeu', () => {
+  for (let t = 13; t <= DUREE; t += 0.01) {
+    const d = descente(t);
+    for (const p of d.pieds) {
+      const support = p.f + 0.08 < 0.55 ? HAUTEUR_SOCLE : 0; // talon encore au-dessus du socle
+      assert.ok(p.y >= support - 1e-9, `pied à ${p.y.toFixed(3)} m sous son support à ${t.toFixed(2)} s`);
+    }
+    if (!d.enVol) assert.ok(d.pieds.some((p) => Math.abs(p.y - (p.f + 0.08 < 0.55 ? HAUTEUR_SOCLE : 0)) < 1e-9), `un pied au moins posé à ${t.toFixed(2)} s`);
+  }
+  const fin = descente(DUREE);
+  assert.equal(fin.y, 0);
+  assert.equal(fin.ik, 0);
+  assert.ok(fin.pieds.every((p) => p.y === 0 && Math.abs(p.f - fin.f) < 1e-9));
 });
 
 test('ambiance : 0 jour, 1 nuit, valeur bornée et appliquée au rendu', () => {

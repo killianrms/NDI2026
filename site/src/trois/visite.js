@@ -1010,7 +1010,8 @@ async function monterVisite({
     },
     /** `charge`, `fondu` ou null une fois la visite visible. */
     chargement: () => chargement,
-    figerEveil: (oui) => eveil?.figer(oui),
+    figerEveil: (oui, vue) => eveil?.figer(oui, vue),
+    piedsEveil: () => eveil?.pieds() ?? null,
   };
 
   return {
