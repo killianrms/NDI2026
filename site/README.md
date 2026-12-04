@@ -68,11 +68,13 @@ Jetons fictifs uniquement (100 au départ, rechargeables, mémorisés sur l’ap
   - *La maison apprend de vous* : un modèle bêta par salle et par nature (fait réel ou imaginé) estime vos chances de trouver. Elle fixe sa cote à partir de ces chances (juste, moins 10 % de marge) et tire plus souvent les cartes qui vous piègent. Le tableau « Ce que la maison sait de vous » montre ce qu’elle a retenu, et un bouton l’efface.
   - *Le croupier IA* : un classifieur bayésien naïf, entraîné sur les titres des autres œuvres et jamais sur la carte jouée (validation croisée), donne son avis contre 2 jetons. Il voit juste 34 fois sur 36 et se trompe sur des noms propres (« Le boson de Higgs », « L’Accord de Paris »). Après 3 bonnes réponses d’affilée, il bluffe une fois sur 4 ; le bluff est toujours révélé avec la réponse.
 - `#/jeux/casino` : quatre machines aux vraies chances affichées (bandit manchot solaire, roulette climatique, pile ou face martien, blackjack quantique dont l’IA simule 3 000 parties par tour).
+- **Jouer dans le musée** : en visite 3D, la fiche d’une machine du Casino propose d’y jouer sur place (« Tirer le levier de cette machine », « S’asseoir à cette table »…). Le jeu s’ouvre dans une table par-dessus la salle, qui reste visible, et Échap ramène devant la machine. Même chose pour le Cyber Escape Challenge dans la Salle Forte et pour « Fait réel ou imaginé ? » depuis n’importe quelle œuvre. Hors 3D, ces boutons ouvrent la page du jeu.
+- Animations : rouleaux qui défilent puis se calent un par un, roue partagée selon la prévision qui tourne jusqu’au temps tiré, cartes qui se retournent et carte quantique qui hésite, carte du pari distribuée face cachée, jetons qui montent vers le solde. Uniquement des transformations et de l’opacité en CSS, coupées si les animations sont réduites ; les pages de jeu n’ont pas de 3D et ne chargent ni Three.js ni Trystero.
 - Bonus casino : la page introuvable est une roulette tombée sur le zéro (« Rien ne va plus »).
 
 ## Cyber Escape Challenge (défi AMAN Technologies)
 
-Adresse : `#/jeux/cyber`, proposée dans la fiche des œuvres de la Salle Forte et sur l’accueil. Mission : retrouver le Lien Neuronal 1 volé dans la Salle Forte, en trouvant les trois failles empruntées par le voleur. Chaque énigme se vérifie à part, puis le coffre se rouvre et les trois leçons s’affichent.
+Adresse : `#/jeux/cyber`, sur l’accueil et dans la fiche des œuvres de la Salle Forte (en 3D, la mission s’ouvre par-dessus la salle). Mission : retrouver le Lien Neuronal 1 volé dans la Salle Forte, en trouvant les trois failles empruntées par le voleur. Chaque énigme se vérifie à part, puis le coffre se rouvre et les trois leçons s’affichent.
 
 | Énigme | Catégorie | Ce que fait le joueur |
 |---|---|---|

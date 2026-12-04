@@ -638,3 +638,63 @@ body.en-3d .compagnon, body.en-cine .compagnon { bottom: 0.75rem; }
 }
 .introuvable .boutons { justify-content: center; }
 .cyber-categorie { margin: 0 0 0.6rem; color: var(--accent-clair); font-size: 0.92rem; }
+
+/* Table de jeu par-dessus la visite 3D : la salle reste visible autour */
+dialog.table-jeu {
+  width: min(52rem, calc(100vw - 1.5rem)); max-height: calc(100dvh - 2rem); margin: auto; padding: 0;
+  color: var(--texte); background: rgb(27 47 42 / 0.96); border: 1px solid var(--accent); border-radius: var(--rayon); box-shadow: var(--ombre);
+  display: none; flex-direction: column;
+}
+dialog.table-jeu[open] { display: flex; animation: entrer 0.3s var(--courbe); }
+dialog.table-jeu::backdrop { background: rgb(10 18 16 / 0.35); }
+.table-entete { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.6rem; padding: 0.7rem 1rem; border-bottom: 1px solid var(--filet); }
+.table-entete h2 { margin: 0; font-size: 1.3rem; color: var(--accent-clair); }
+.table-corps { overflow: auto; padding: 0 0.4rem; }
+.table-corps .page { padding: 1rem 0.8rem 1.5rem; max-width: none; }
+.table-corps .page > h1 { font-size: 1.5rem; }
+.casino-seule .jeu { margin-top: 0.8rem; }
+
+/* Animations du casino : transformations et opacité uniquement, rien à recalculer pour le navigateur */
+.rouleau { overflow: hidden; }
+.rouleau.tourne { color: var(--doux); text-shadow: 0 -0.9em 0 rgb(183 193 184 / 0.35), 0 0.9em 0 rgb(183 193 184 / 0.35); }
+.rouleau.arret { animation: caler 0.3s var(--courbe); }
+@keyframes caler { 0% { text-shadow: 0 -0.5em 0 rgb(229 200 143 / 0.4); } 60% { text-shadow: 0 0.15em 0 rgb(229 200 143 / 0.2); } 100% { text-shadow: none; } }
+.rouleau.gagne { animation: briller 0.4s ease-in-out 3; }
+@keyframes briller { 50% { transform: scale(1.12); box-shadow: 0 0 1.2rem var(--accent); } }
+
+.roue-cadre { position: relative; width: 11rem; height: 11rem; margin: 1rem auto 0.6rem; }
+.roue {
+  width: 100%; height: 100%; border-radius: 50%; border: 0.45rem solid #5a3b22;
+  box-shadow: inset 0 0 0 0.25rem var(--accent), var(--ombre); transition: transform 2.5s cubic-bezier(0.15, 0.7, 0.2, 1);
+}
+.roue::after { content: ''; position: absolute; inset: 40%; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 0.2rem #5a3b22; }
+.roue-repere { position: absolute; top: -0.35rem; left: 50%; translate: -50% 0; width: 0; height: 0; border: 0.6rem solid transparent; border-top: 1rem solid var(--papier); filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.5)); }
+.pastille-meteo { width: 0.9rem; height: 0.9rem; border-radius: 50%; flex: none; border: 1px solid var(--bord); }
+
+.bj-tapis { display: flex; gap: 0.5rem; min-height: 5.2rem; margin: 0.6rem 0 0.2rem; perspective: 40rem; }
+.bj-carte {
+  width: 3.6rem; height: 5rem; display: grid; place-items: center; border-radius: 0.4rem;
+  background: var(--papier); color: var(--encre-papier); font-family: var(--titre); font-size: 1.5rem; font-weight: 700;
+  box-shadow: 0 0.3rem 0.8rem rgb(0 0 0 / 0.45); transition: transform 0.35s var(--courbe), opacity 0.35s; transform-style: preserve-3d;
+}
+.bj-carte.retourne { transform: rotateY(90deg) translateY(-0.6rem); opacity: 0.4; }
+.bj-carte.dos { background: repeating-linear-gradient(45deg, #1f5a36 0 0.4rem, #2a6e45 0.4rem 0.8rem); color: transparent; border: 2px solid var(--accent); }
+.bj-carte.quantique { color: #7b4fd6; animation: hesiter 1.6s ease-in-out infinite; }
+@keyframes hesiter { 0%, 100% { box-shadow: -0.25rem 0 0 rgb(123 79 214 / 0.55), 0.25rem 0 0 rgb(123 79 214 / 0.25); } 50% { box-shadow: 0.25rem 0 0 rgb(123 79 214 / 0.55), -0.25rem 0 0 rgb(123 79 214 / 0.25); } }
+
+.pari-carte { transition: transform 0.45s var(--courbe), opacity 0.45s; transform-origin: 50% 60%; }
+.pari-carte.distribuee { transform: translateY(-1.2rem) rotateY(80deg); opacity: 0; transition: none; }
+.pari-carte.gagnee { box-shadow: var(--ombre), inset 0 0 0 0.45rem var(--papier), inset 0 0 0 0.55rem #3f8f5a; }
+.pari-carte.perdue { box-shadow: var(--ombre), inset 0 0 0 0.45rem var(--papier), inset 0 0 0 0.55rem #a8483a; }
+
+.jetons { position: relative; }
+.jetons-vol {
+  position: absolute; left: 7.5rem; top: 0; pointer-events: none; font-weight: 800; color: var(--encre);
+  background: var(--accent); border-radius: 1rem; padding: 0.05rem 0.55rem; animation: envol 1.1s var(--courbe) forwards;
+}
+@keyframes envol { from { transform: translateY(1.2rem) scale(0.7); opacity: 0; } 25% { opacity: 1; } to { transform: translateY(-1.6rem); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .rouleau.arret, .rouleau.gagne, .bj-carte.quantique, dialog.table-jeu[open] { animation: none; }
+  .roue, .bj-carte, .pari-carte { transition: none; }
+}
