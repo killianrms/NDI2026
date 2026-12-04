@@ -2,6 +2,8 @@ import './style.css';
 import { creerChrono } from './chrono/affichage.js';
 import { pageCasino } from './defis/casino/page.js';
 import { pageCyber } from './defis/cyber/page.js';
+import { reprendre } from './defis/p2p/compagnon.js';
+import { pageEnsemble } from './defis/p2p/page.js';
 import { cleDecouverte, comparer, derniereDecision, etatResultat, lireJournal } from './enquete/logique.js';
 import { creerHubert } from './mascotte/hubert.js';
 import { palierChrono } from './mascotte/logique.js';
@@ -265,6 +267,9 @@ async function afficher() {
   } else if (section === 'jeux' && (id === 'cyber' || id === 'casino')) {
     poser(id === 'cyber' ? pageCyber() : pageCasino(), id === 'cyber' ? 'Mission cyber' : 'Les machines du casino');
     accueillir('menu');
+  } else if (section === 'ensemble') {
+    poser(pageEnsemble(id), 'Visiter à plusieurs');
+    accueillir('menu');
   } else if (section === 'salles' || section === 'accessible') {
     poser(pageMenu(chrono, base), 'Les salles');
     accueillir('menu');
@@ -280,6 +285,7 @@ document.querySelector('[data-evitement]').addEventListener('click', (e) => {
   principal.focus();
 });
 window.addEventListener('hashchange', afficher);
+reprendre();
 // Touche H : appeler Hubert (event.code, comme les déplacements).
 window.addEventListener('keydown', (e) => {
   if (e.code !== 'KeyH' || e.ctrlKey || e.metaKey || e.altKey || e.repeat || fiche.estOuverte()) return;

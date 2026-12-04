@@ -566,3 +566,47 @@ html.calme .piece.tombe { animation: none; }
 .jeux-accueil li { padding: 0.8rem 0.4rem; border-bottom: 1px solid var(--filet); color: var(--doux); }
 .jeux-accueil a { color: var(--accent-clair); font-family: var(--titre); font-weight: 600; font-size: 1.2rem; }
 .accueil #titre-jeux { margin-top: 2.2rem; }
+
+/* Visite à plusieurs : page du salon et panneau Compagnons */
+.ensemble-choix { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1rem; margin: 1.25rem 0 0.5rem; }
+.ensemble-choix section { background: var(--surface); border: 1px solid var(--filet); border-radius: var(--rayon); padding: 1rem 1.2rem; }
+.ensemble-choix h2 { margin: 0 0 0.4rem; font-size: 1.3rem; }
+.ensemble-formulaire label { display: block; margin: 0.6rem 0 0.3rem; font-weight: 600; }
+.ensemble-formulaire input[type='text'], .compagnon-saisie input {
+  font: inherit; width: 100%; min-height: 2.75rem; padding: 0.4rem 0.7rem; color: var(--texte);
+  background: var(--fond); border: 1px solid var(--bord); border-radius: var(--rayon);
+}
+.ensemble-formulaire > input { max-width: 22rem; }
+.ensemble-formulaire section .bouton { margin-top: 0.8rem; }
+.ensemble-salon { background: var(--surface); border: 1px solid var(--accent); border-radius: var(--rayon); padding: 1.2rem 1.4rem; margin: 1.25rem 0; }
+.ensemble-salon h2 { margin: 0; font-size: 1.2rem; color: var(--doux); }
+.ensemble-code { font-family: var(--titre); font-size: clamp(2rem, 7vw, 3rem); color: var(--accent-clair); margin: 0.2rem 0 0.6rem; overflow-wrap: anywhere; }
+.ensemble-retour { align-self: center; color: var(--doux); }
+.ensemble-fin { margin-top: 1rem; }
+.ensemble-comment ul { color: var(--doux); padding-left: 1.2rem; }
+
+.compagnon { position: fixed; left: 0.5rem; bottom: 0.5rem; z-index: 4; width: min(20rem, calc(100vw - 6rem)); }
+body.en-3d .compagnon, body.en-cine .compagnon { bottom: 0.75rem; }
+.compagnon details { background: var(--surface); border: 1px solid var(--accent); border-radius: var(--rayon); box-shadow: var(--ombre); }
+.compagnon summary { display: flex; justify-content: space-between; gap: 0.6rem; align-items: baseline; padding: 0.6rem 0.9rem; cursor: pointer; min-height: 2.75rem; }
+.compagnon-titre { font-family: var(--titre); color: var(--accent); font-size: 1.05rem; }
+.compagnon-compte { color: var(--doux); font-size: 0.88rem; }
+.compagnon-corps { padding: 0 0.9rem 0.8rem; font-size: 0.92rem; max-height: min(55dvh, 26rem); overflow: auto; }
+.compagnon-code { margin: 0 0 0.4rem; color: var(--doux); }
+.compagnon-code strong { color: var(--texte); }
+.compagnon-personnes { list-style: none; margin: 0; padding: 0; }
+.compagnon-personnes li { display: grid; gap: 0.35rem; padding: 0.45rem 0; border-top: 1px solid var(--filet); }
+.compagnon-personnes .bouton { justify-self: start; min-height: 2.4rem; padding: 0.3rem 0.8rem; font-size: 0.88rem; }
+.compagnon-vide { color: var(--doux); }
+.compagnon .reglage { margin: 0.5rem 0; }
+.compagnon-fil { list-style: none; margin: 0.3rem 0; padding: 0.4rem 0.5rem; max-height: 11rem; overflow: auto; background: var(--fond); border-radius: var(--rayon); }
+.compagnon-fil:empty { display: none; }
+.compagnon-fil li { margin: 0.3rem 0; }
+.compagnon-fil li span { color: var(--doux); font-size: 0.82rem; }
+.compagnon-fil li span strong { color: var(--accent-clair); }
+.compagnon-fil li.moi span strong { color: var(--texte); }
+.compagnon-fil li.systeme { color: var(--doux); font-style: italic; font-size: 0.85rem; }
+.compagnon-fil p { margin: 0.1rem 0 0; overflow-wrap: anywhere; }
+.compagnon-saisie { display: flex; gap: 0.4rem; margin: 0.4rem 0 0.6rem; }
+.compagnon-saisie .bouton { padding: 0.4rem 0.8rem; }
+.compagnon .boutons .bouton { min-height: 2.4rem; padding: 0.3rem 0.8rem; font-size: 0.88rem; }

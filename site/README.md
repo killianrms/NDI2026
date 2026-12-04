@@ -60,6 +60,26 @@ Il se réduit, se met en silence (aucune intervention spontanée) et sa fréquen
 
 Adresse : `#/enquete/hasards-heureux`, accessible depuis la salle accessible, la 3D et Hubert. Un seul résultat, le total des découvertes de la salle : 3 affiché, une fiche recopiée étant comptée deux fois. On consulte les fiches et la règle, on rejoue le calcul, on compare avec le résultat corrigé (2), puis on accepte la correction ou on laisse l’anomalie à vérifier, motif obligatoire. Le journal des décisions (date, choix, motif, valeurs) reste consultable sur l’appareil ; les fiches sources ne sont jamais modifiées. Les données sont dans `enquete`, dans le registre des salles.
 
+## Visiter à plusieurs (pair à pair, défi « Débranchez le serveur ! »)
+
+Adresse : `#/ensemble` (lien d’invitation : `#/ensemble/<code>`). Une personne ouvre un salon, le musée lui donne un code facile à dicter (`vitrine-1244`), l’autre le saisit. Ensuite, sur toutes les pages, le panneau **Compagnons** montre où se trouve chacun (salle, visite 3D ou cinématique, jeu), propose « Rejoindre », permet de **suivre** son compagnon automatiquement et de discuter. Jusqu’à 6 personnes par salon.
+
+**Comment l’information circule.** Les navigateurs se connectent directement en WebRTC (bibliothèque [Trystero](https://github.com/dmotz/trystero) 0.27.0, MIT). Pour se trouver, ils publient leur offre de connexion sur des relais Nostr publics : c’est la seule étape qui passe par un tiers, et elle est chiffrée avec le code du salon (option `password`). Une fois connectés, le lieu de chacun (un état par personne) et les messages vont de navigateur à navigateur. Nous n’avons écrit ni hébergé aucun serveur.
+
+**Pourquoi pas de serveur.**
+
+- *Code économisé* : pas d’API, de base de données, de comptes ni de WebSocket à maintenir. Toute la fonction tient dans `src/defis/p2p/` (logique pure testée, module réseau d’une quarantaine de lignes, panneau et page).
+- *Coût d’infrastructure* : 0 €. Le site reste statique (même hébergement que le reste), les relais de signalisation sont publics et gratuits, et les données ne transitent par aucune machine à nous. La bibliothèque (53 ko compressés) n’est téléchargée qu’à l’ouverture d’un salon : un visiteur seul ne la charge jamais.
+- *Pouvoir rendu aux visiteurs* : aucun compte, aucune trace côté musée. La discussion est enregistrée **dans le navigateur de chacun** (local-first, `localStorage`, 200 derniers messages par salon) et chacun l’efface d’un bouton. Le pseudo est mémorisé sur l’appareil, l’identité réseau est neuve à chaque onglet.
+
+**Limites, assumées.**
+
+- *Modération* : aucune. Rien ne filtre les messages ; seule la connaissance du code donne accès. La page le dit et conseille de ne le partager qu’avec des personnes de confiance. Toutes les données reçues sont validées et nettoyées (longueur, caractères de contrôle, adresses limitées aux pages du musée) et affichées comme du texte, jamais comme du HTML.
+- *Persistance* : quand tout le monde a quitté le salon, il n’existe plus. Un absent ne reçoit pas les messages envoyés sans lui ; chacun n’a que l’historique de ce qu’il a vu.
+- *Confiance* : chacun déclare lui-même son pseudo et son lieu, rien ne les certifie. Les relais publics voient qu’un salon existe (sans pouvoir lire son contenu) et peuvent être indisponibles. Certains réseaux d’entreprise bloquent WebRTC sans serveur TURN : la connexion directe échoue alors et le panneau reste « en attente ».
+
+**Essai sur une seule machine** : deux onglets suffisent (chaque onglet a sa propre identité). Les deux partagent le stockage local, le journal évite donc d’enregistrer deux fois le même message.
+
 ## Visite cinématique
 
 `#/visite` (ou `#/visite/<salle>`, et l'ancien `#/accessible/<salle>`) : une page fixe, une scène plein écran. Chaque geste (molette, glissement, flèches, PageUp et PageDown, Espace, boutons) mène au point de vue suivant : hall, entrée de salle, œuvres, épilogue. Origine et Fin vont aux extrémités, M ouvre le sommaire, « Passer la salle » saute à la suivante.
@@ -92,7 +112,7 @@ Textes alternatifs : un titre `## hasards/it2/ensemble.png` suivi du texte, dans
 
 ```
 scripts/copier-salles.mjs     copie des fichiers de salles
-src/main.js                   navigation (#/, #/visite/<salle>, #/3d/<salle>, #/salles, #/enquete/<salle>)
+src/main.js                   navigation (#/, #/visite/<salle>, #/3d/<salle>, #/salles, #/enquete/<salle>, #/jeux/<jeu>, #/ensemble)
 src/salles/registre.js        registre des salles, parcours
 src/salles/disposition.js     dimensions et positions du musée (données pures)
 src/salles/contenus.js        textes et palettes des salles provisoires
@@ -103,6 +123,7 @@ src/cinematique/              parcours, trajet et gestes (purs), caméra 3D
 src/visite-guidee/            images fixes de repli, préférence d’animation
 scripts/preparer-images.mjs   images de la visite guidée (outils/capture.* pour les captures)
 src/enquete/                  détective de données : calcul et journal
+src/defis/                    jeux (cyber, casino) et visite à plusieurs en pair à pair (p2p)
 src/mascotte/                 Hubert : conseils, préférences, panneau, dessin
 src/trois/                    visite 3D, monde continu (plan-monde.js pur, monde.js), collisions, salle provisoire,
                               déplacement et sols (purs), personnage, rendu (WebGPU, repli WebGL 2)

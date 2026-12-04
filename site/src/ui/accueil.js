@@ -110,6 +110,10 @@ export function pageAccueil(chrono, base) {
           el('span', {}, ' : retrouver une œuvre volée en déjouant trois failles, d’aujourd’hui et de 2044.')),
         el('li', {}, el('a', { href: '#/jeux/casino' }, 'Machines du Casino du Futur'),
           el('span', {}, ' : quatre jeux à jetons fictifs, dont un blackjack quantique conseillé par une IA.'))),
+      el('h2', { id: 'titre-ensemble' }, 'Venir à plusieurs'),
+      el('ul', { class: 'jeux-accueil' },
+        el('li', {}, el('a', { href: '#/ensemble' }, 'Visiter à plusieurs'),
+          el('span', {}, ' : chacun sur son écran, on voit où est l’autre, on le rejoint et on discute, de navigateur à navigateur.'))),
     ),
   );
 }
