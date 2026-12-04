@@ -68,9 +68,6 @@ export function eclairageDe(nuit) {
 
 /** Direction (normée) de la lumière du soleil et de la lune : basse, de l'ouest-sud-ouest. */
 export const DIRECTION_SOLEIL = new THREE.Vector3(34, -21, -12).normalize();
-/** Rayon du dôme : presque vertical, il tombe au centre de la croisée. */
-const DIRECTION_DOME = new THREE.Vector3(0.28, -1, -0.12).normalize();
-
 // --- Textures dessinées une fois ---------------------------------------------------------------
 
 function toile(taille, dessiner) {
@@ -553,14 +550,6 @@ export function creerEclairage(scene, { reduit = animationsReduites } = {}) {
         }
         ajouterRayon(coins, DIRECTION_SOLEIL, { grains: 70, dansPiece: dansNef });
       }
-      // Dôme : colonne octogonale sous l'oculus.
-      const dome = [];
-      for (let i = 0; i < 8; i++) {
-        const a = (i / 8) * Math.PI * 2;
-        dome.push(new THREE.Vector3(Math.cos(a) * 3.2, 24, Math.sin(a) * 3.2));
-      }
-      prisme(dome, DIRECTION_DOME, 26, sommetsRayons, 0.4);
-      semer([dome[0], dome[2], dome[4], dome[6]], DIRECTION_DOME, 26, 260);
       for (const o of objets) lampePres(new THREE.Box3().setFromObject(o), new THREE.Vector3(0, 0, o.getWorldPosition(new THREE.Vector3()).z), dedans);
       reconstruireRayons();
     },
@@ -604,16 +593,8 @@ export function creerEclairage(scene, { reduit = animationsReduites } = {}) {
       };
       for (const v of vitres) {
         const { coins, normale } = ouverture(v, centre);
+        // Un seul astre, donc une seule direction : une fenêtre qui ne lui fait pas face ne reçoit rien.
         if (normale.dot(DIRECTION_SOLEIL) > 0.25) ajouterRayon(coins, DIRECTION_SOLEIL, { motif: true, grains: 90, dansPiece });
-        else {
-          // Le soleil n'entre pas de ce côté : rayon rasant inventé, motif de la croisée au sol,
-          // légèrement tourné vers le milieu de la salle.
-          const milieu = coins[0].clone().lerp(coins[2], 0.5);
-          const lateral = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), normale);
-          lateral.multiplyScalar(0.22 * Math.sign(lateral.dot(new THREE.Vector3().subVectors(centre, milieu)) || 1));
-          const d = normale.clone().add(lateral).add(new THREE.Vector3(0, -0.55, 0)).normalize();
-          ajouterRayon(coins, d, { motif: true, grains: 90, dansPiece });
-        }
       }
       for (const l of lumieres) {
         if (l.position.y > 3) halos.ajouter(l.position.x, l.position.y - 0.08, l.position.z, 0.45, [1.3, 1.15, 0.95]);
