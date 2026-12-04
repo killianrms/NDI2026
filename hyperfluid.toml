@@ -2,4 +2,4 @@
 
 [containers.ndi-musee.image]
 repository = "ghcr.io/killianrms/ndi2026"
-tag = "1e711623c685d81dd6fb40ba05f30cbcb10bb839"
+tag = "f0a49b9593f4bbb13d938a59e56dd31e8861d3e7"
