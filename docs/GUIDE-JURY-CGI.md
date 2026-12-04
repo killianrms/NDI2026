@@ -55,7 +55,7 @@ aucun service externe, aucune clé d'API, aucune donnée envoyée.
 ## 4. Références casino supplémentaires
 
 1. **Page introuvable** : essayez https://ndi-musee-default-dotiste.ndi.doit-mtp.fr/#/zero : « Rien ne va plus », la bille est tombée sur le zéro.
-2. **Le Casino du Futur**, une des six salles du musée, avec sa moquette à carreaux, ses néons et son mur de jetons.
+2. **Le Casino du Futur**, une des six salles du musée, avec sa moquette à carreaux et ses néons.
 3. **Le Bandit Manchot Solaire** (2028), jouable.
 4. **La Roulette Climatique** (2035), jouable.
 5. **Le Blackjack Quantique** (2042), jouable, avec sa carte à la fois dix et as.
