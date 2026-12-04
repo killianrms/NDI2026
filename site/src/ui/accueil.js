@@ -108,6 +108,8 @@ export function pageAccueil(chrono, base) {
       el('ul', { class: 'jeux-accueil' },
         el('li', {}, el('a', { href: '#/jeux/cyber' }, 'Mission cyber de la Salle Forte'),
           el('span', {}, ' : retrouver une œuvre volée en déjouant trois failles, d’aujourd’hui et de 2044.')),
+        el('li', {}, el('a', { href: '#/enquete/hasards-heureux' }, 'Enquête des Hasards Heureux'),
+          el('span', {}, ' : le registre annonce 5 découvertes, la salle en expose 4. Retrouvez le doublon et décidez.')),
         el('li', {}, el('a', { href: '#/jeux/casino' }, 'Machines du Casino du Futur'),
           el('span', {}, ' : quatre jeux à jetons fictifs, dont un blackjack quantique conseillé par une IA.'))),
       el('h2', { id: 'titre-ensemble' }, 'Venir à plusieurs'),

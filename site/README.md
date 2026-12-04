@@ -58,7 +58,7 @@ Il se réduit, se met en silence (aucune intervention spontanée) et sa fréquen
 
 ## Détective de données
 
-Adresse : `#/enquete/hasards-heureux`, accessible depuis la salle accessible, la 3D et Hubert. Un seul résultat, le total des découvertes de la salle : 3 affiché, une fiche recopiée étant comptée deux fois. On consulte les fiches et la règle, on rejoue le calcul, on compare avec le résultat corrigé (2), puis on accepte la correction ou on laisse l’anomalie à vérifier, motif obligatoire. Le journal des décisions (date, choix, motif, valeurs) reste consultable sur l’appareil ; les fiches sources ne sont jamais modifiées. Les données sont dans `enquete`, dans le registre des salles.
+Adresse : `#/enquete/hasards-heureux`, accessible depuis l’accueil, la visite cinématique, la 3D et Hubert. Défi BGH « Data Detective ». Un seul résultat, le total des découvertes de la salle : 5 affiché, une fiche recopiée (F-05, copie de F-04 sans majuscules ni trait d’union) étant comptée deux fois. On consulte les fiches et la règle, on rejoue le calcul fiche par fiche, on compare avec le résultat corrigé (4), puis on accepte la correction ou on laisse l’anomalie à vérifier, motif obligatoire. Le journal des décisions (date, choix, motif, valeurs) reste consultable sur l’appareil ; les fiches sources ne sont jamais modifiées. Les données sont dans `enquete`, dans le registre des salles.
 
 ## Visiter à plusieurs (pair à pair, défi « Débranchez le serveur ! »)
 
