@@ -10,13 +10,28 @@ import { el, fleche } from './dom.js';
 const CARACTERES_PAR_SECONDE = 55;
 /** Le temps du vol vers l'œuvre, pendant lequel on attend le hibou avant de proposer le bouton de repli. */
 const ATTENTE_HIBOU = 1600;
-/** Salles qui ont un jeu interactif : la fiche de chaque œuvre y mène. */
-const JEUX = {
-  'salle-forte': { adresse: '#/jeux/cyber', libelle: 'Lancer le Cyber Escape Challenge' },
-  'casino-futur': { adresse: '#/jeux/casino', libelle: 'Jouer aux machines du casino' },
+/** Œuvres qui sont des machines jouables : on y joue sur place, par-dessus la salle. */
+const MACHINES = {
+  oeuvre_bandit_manchot_solaire: { jeu: 'bandit', libelle: 'Tirer le levier de cette machine' },
+  oeuvre_roulette_climatique: { jeu: 'roulette', libelle: 'Jouer à cette roulette' },
+  oeuvre_pile_ou_face_martien: { jeu: 'piece', libelle: 'Lancer cette pièce' },
+  oeuvre_blackjack_quantique: { jeu: 'blackjack', libelle: 'S’asseoir à cette table' },
+  oeuvre_poker_transparent: { jeu: 'pari', libelle: 'Parier contre l’IA de la maison' },
+};
+/** Jeu proposé par défaut selon la salle. */
+const JEUX_SALLE = {
+  'salle-forte': { jeu: 'cyber', libelle: 'Lancer le Cyber Escape Challenge' },
+  'casino-futur': { jeu: 'casino', libelle: 'Toutes les machines du casino' },
 };
 
-export function creerPlan(dialogue, { surAction = () => {} } = {}) {
+/** Jeux proposés dans la fiche d'une œuvre, le plus proche d'elle en premier. */
+export function jeuxDe(oeuvre, salle) {
+  const liste = [MACHINES[oeuvre?.id], JEUX_SALLE[salle?.id]].filter(Boolean);
+  if (!liste.some((j) => j.jeu === 'pari')) liste.push({ jeu: 'pari', libelle: 'Fait réel ou imaginé ? Parier' });
+  return liste;
+}
+
+export function creerPlan(dialogue, { surAction = () => {}, surJeu = () => {} } = {}) {
   let retour = null;
   let surFermeture = null;
   let lignes = [];
@@ -232,13 +247,20 @@ export function creerPlan(dialogue, { surAction = () => {} } = {}) {
           return b;
         }),
       );
-      const jeu = JEUX[salle?.id];
-      const lienJeu = () => el('a', { class: 'bouton', 'data-jeu': true, href: jeu.adresse }, jeu.libelle);
-      // Le jeu de la salle reste proposé sans Hubert, et dans son dialogue.
+      // Les jeux s'ouvrent par-dessus la salle : on joue devant l'œuvre, sans quitter le musée.
+      const boutonJeu = (j, i) => {
+        const b = el('button', { type: 'button', class: i === 0 && j.jeu !== 'pari' ? 'bouton' : 'bouton secondaire', 'data-jeu': j.jeu }, j.libelle);
+        b.addEventListener('click', () => {
+          dialogue.close();
+          surJeu(j.jeu);
+        });
+        return b;
+      };
+      const jeux = jeuxDe(oeuvre, salle);
+      // Le jeu le plus proche de l'œuvre reste proposé sans Hubert ; tous figurent dans son dialogue.
       commandes.querySelector('[data-jeu]')?.remove();
-      if (jeu) commandes.prepend(lienJeu());
-      // Dans toutes les salles : la table du casino qui met à l'épreuve ce qu'on vient de voir.
-      liens.replaceChildren(...(jeu ? [lienJeu()] : []), el('a', { class: 'bouton secondaire', href: '#/jeux/pari' }, 'Fait réel ou imaginé ? Parier'));
+      if (jeux[0].jeu !== 'pari') commandes.prepend(boutonJeu(jeux[0], 0));
+      liens.replaceChildren(...jeux.map(boutonJeu));
       tout.open = false;
       complet.replaceChildren(
         el('p', {}, `${oeuvre.titre}${oeuvre.annee ? `, ${oeuvre.annee}` : ''}. ${mentionDe(oeuvre)}.`),

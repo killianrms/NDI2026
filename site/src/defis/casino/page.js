@@ -3,7 +3,7 @@
 import { el } from '../../ui/dom.js';
 import { animationsReduites } from '../../visite-guidee/preference.js';
 import {
-  CARTE_QUANTIQUE, FENETRE_CHANGEMENT, GAINS_BANDIT, MARGE_ROULETTE, METEOS, MULTIPLICATEUR_PIECE, SOLDE_INITIAL,
+  CARTE_QUANTIQUE, FENETRE_CHANGEMENT, GAINS_BANDIT, MARGE_ROULETTE, METEOS, MULTIPLICATEUR_PIECE, SOLDE_INITIAL, SYMBOLES,
   chancesBandit, conseilIA, dureeChute, ecrireSolde, effondrer, issue, jeuCroupier, jouerMeteo, lancerPiece,
   lireSolde, multiplicateurMeteo, prevoir, tirerBandit, tirerCarte, total,
 } from './logique.js';
@@ -11,16 +11,21 @@ import {
 const pct = (p) => `${Math.round(p * 100)} %`;
 const pause = (ms) => new Promise((r) => setTimeout(r, animationsReduites() ? 0 : ms));
 
-export function pageCasino() {
+/** Machines jouables une à une depuis la salle en 3D (identifiants utilisés par la fiche des œuvres). */
+export const MACHINES = ['bandit', 'roulette', 'piece', 'blackjack'];
+
+export function pageCasino({ seule = null } = {}) {
   let solde = lireSolde();
   const affichageSolde = el('strong', { class: 'jetons-valeur' });
   const recharger = el('button', { type: 'button', class: 'bouton secondaire' }, `Reprendre ${SOLDE_INITIAL} jetons`);
+  const blocSolde = el('div', { class: 'jetons' }, el('span', {}, 'Votre solde : '), affichageSolde, recharger);
 
   function majSolde(delta = 0) {
     solde = Math.max(0, solde + delta);
     ecrireSolde(solde);
     affichageSolde.textContent = `${solde} jetons`;
     recharger.hidden = solde >= 5;
+    if (delta > 0) envolerJetons(blocSolde, delta);
   }
   recharger.addEventListener('click', () => majSolde(SOLDE_INITIAL - solde));
 
@@ -50,10 +55,21 @@ export function pageCasino() {
     levier.disabled = true;
     sortieBandit.textContent = 'Les rouleaux tournent…';
     const { rouleaux: r, gain } = tirerBandit(mise);
+    // Les rouleaux défilent puis s'arrêtent un par un, de gauche à droite.
+    const defile = animationsReduites() ? 0 : setInterval(() => {
+      for (const x of rouleaux) if (x.classList.contains('tourne')) x.textContent = SYMBOLES[Math.floor(Math.random() * SYMBOLES.length)].signe;
+    }, 70);
+    for (const x of rouleaux) x.classList.add('tourne');
     for (let i = 0; i < 3; i++) {
-      await pause(350);
+      await pause(500 + i * 250);
+      rouleaux[i].classList.remove('tourne');
       rouleaux[i].textContent = r[i].signe;
+      rouleaux[i].classList.add('arret');
+      setTimeout(() => rouleaux[i].classList.remove('arret'), 300);
     }
+    clearInterval(defile);
+    if (gain) for (const x of rouleaux) x.classList.add('gagne');
+    setTimeout(() => rouleaux.forEach((x) => x.classList.remove('gagne')), 1200);
     majSolde(gain);
     sortieBandit.textContent = `${r.map((s) => s.nom).join(', ')}. ${gain ? `Gagné : ${gain} jetons.` : 'Perdu.'}`;
     levier.disabled = false;
@@ -71,13 +87,44 @@ export function pageCasino() {
   // ------------------------------------------------ roulette climatique
   let prevision = prevoir();
   const listePrevision = el('fieldset', { class: 'meteo-choix' });
+  const COULEURS = { soleil: '#e5b84a', pluie: '#4f7fa8', nuages: '#9aa5a0', neige: '#eef0ec' };
+  const roue = el('div', { class: 'roue', 'aria-hidden': 'true' });
+  const bille = el('div', { class: 'roue-repere', 'aria-hidden': 'true' });
+  let angleRoue = 0;
+  /** La roue est partagée selon la prévision : chaque temps occupe sa part de chances. */
+  function dessinerRoue() {
+    let debut = 0;
+    const parts = METEOS.map((m) => {
+      const fin = debut + prevision[m.id] * 360;
+      const part = `${COULEURS[m.id]} ${debut}deg ${fin}deg`;
+      debut = fin;
+      return part;
+    });
+    roue.style.background = `conic-gradient(${parts.join(', ')})`;
+  }
+  /** Tourne pour amener le temps tiré sous le repère (en haut). */
+  function tournerVers(temps, previsionTirage) {
+    let debut = 0;
+    for (const m of METEOS) {
+      const largeur = previsionTirage[m.id] * 360;
+      if (m.id === temps) {
+        const cible = debut + largeur * (0.2 + Math.random() * 0.6);
+        angleRoue += 360 * 4 + ((360 - cible - (angleRoue % 360)) + 360) % 360;
+        roue.style.transform = `rotate(${angleRoue}deg)`;
+        return;
+      }
+      debut += largeur;
+    }
+  }
   const sortieMeteo = el('p', { class: 'jeu-sortie', role: 'status' });
   const miseMeteo = choixMise('mise-meteo');
   function afficherPrevision() {
     listePrevision.replaceChildren(el('legend', {}, 'Votre pari pour demain'),
       ...METEOS.map((m, i) => el('label', { class: 'reglage' },
         el('input', { type: 'radio', name: 'pari-meteo', value: m.id, checked: i === 0 }),
+        el('span', { class: 'pastille-meteo', style: `background:${COULEURS[m.id]}`, 'aria-hidden': 'true' }),
         el('span', {}, `${m.nom} : ${pct(prevision[m.id])} de chances, gain ${String(multiplicateurMeteo(prevision[m.id])).replace('.', ',')} fois la mise`))));
+    dessinerRoue();
   }
   afficherPrevision();
   const parier = el('button', { type: 'button', class: 'bouton' }, 'Parier');
@@ -86,11 +133,13 @@ export function pageCasino() {
     if (!miser(mise, sortieMeteo)) return;
     const pari = listePrevision.querySelector('input:checked').value;
     parier.disabled = true;
-    sortieMeteo.textContent = 'La nuit passe…';
-    await pause(900);
+    sortieMeteo.textContent = 'La roue tourne, la nuit passe…';
     const { temps, gain } = jouerMeteo(pari, mise, prevision);
+    tournerVers(temps, prevision);
+    await pause(2600);
     majSolde(gain);
     sortieMeteo.textContent = `Le lendemain : ${METEOS.find((m) => m.id === temps).nom.toLowerCase()}. ${gain ? `Gagné : ${gain} jetons.` : 'Perdu.'} Nouvelle prévision affichée.`;
+    await pause(1600); // le résultat reste sous le repère avant la nouvelle prévision
     prevision = prevoir();
     afficherPrevision();
     parier.disabled = false;
@@ -99,6 +148,7 @@ export function pageCasino() {
     el('h2', { id: 'jeu-meteo' }, 'La Roulette Climatique'),
     el('p', {}, 'On ne parie pas sur un numéro mais sur le temps de demain. Les chances viennent de la prévision du jour.'),
     el('p', { class: 'jeu-chances' }, `Chaque gain est calculé sur les vraies chances, moins ${Math.round(MARGE_ROULETTE * 100)} % gardés par la maison.`),
+    el('div', { class: 'roue-cadre' }, roue, bille),
     listePrevision,
     el('div', { class: 'jeu-commandes' }, miseMeteo, parier),
     sortieMeteo,
@@ -158,6 +208,27 @@ export function pageCasino() {
   let miseBJ = 0;
   const zoneJoueur = el('p', { class: 'bj-main' });
   const zoneCroupier = el('p', { class: 'bj-main' });
+  const tapisJoueur = el('div', { class: 'bj-tapis', 'aria-hidden': 'true' });
+  const tapisCroupier = el('div', { class: 'bj-tapis', 'aria-hidden': 'true' });
+  /** Cartes dessinées : seules les nouvelles se retournent, la carte quantique scintille. */
+  function poserCartes(tapis, cartes, cachee = false) {
+    const valeurs = [...cartes.map((c) => (c === CARTE_QUANTIQUE ? 'Q?' : c === 11 ? 'A' : String(c))), ...(cachee ? ['?'] : [])];
+    while (tapis.children.length > valeurs.length) tapis.lastChild.remove();
+    valeurs.forEach((v, i) => {
+      let carte = tapis.children[i];
+      if (!carte) {
+        carte = el('span', { class: 'bj-carte retourne' });
+        tapis.append(carte);
+        requestAnimationFrame(() => requestAnimationFrame(() => carte.classList.remove('retourne')));
+      } else if (carte.textContent !== v && carte.textContent !== '') {
+        carte.classList.add('retourne');
+        setTimeout(() => carte.classList.remove('retourne'), 180);
+      }
+      carte.textContent = v;
+      carte.classList.toggle('quantique', v === 'Q?');
+      carte.classList.toggle('dos', v === '?');
+    });
+  }
   const conseil = el('div', { class: 'bj-conseil', 'aria-live': 'polite' });
   const sortieBJ = el('p', { class: 'jeu-sortie', role: 'status' });
   const miseBlackjack = choixMise('mise-bj');
@@ -173,6 +244,8 @@ export function pageCasino() {
     zoneCroupier.textContent = croupier
       ? `Croupier : ${croupier.map(nomCarte).join(', ')}. Total : ${total(croupier)}.`
       : `Croupier : ${nomCarte(visible)} et une carte cachée.`;
+    poserCartes(tapisJoueur, main);
+    poserCartes(tapisCroupier, croupier ?? [visible], !croupier);
   }
   function afficherConseil() {
     const c = conseilIA(main, visible, 3000);
@@ -225,20 +298,33 @@ export function pageCasino() {
     el('p', { class: 'mention' }, 'Jeu imaginé'),
     el('p', {}, 'Approchez de 21 sans le dépasser, contre le croupier qui tire jusqu’à 17. Une de vos cartes reste à la fois un 10 et un as tant que vous ne l’observez pas : elle ne choisit qu’à la fin, une chance sur deux.'),
     el('p', { class: 'jeu-chances' }, 'Une IA simule des milliers de parties à chaque tour et affiche vos chances pour chaque décision.'),
-    zoneCroupier, zoneJoueur,
+    tapisCroupier, zoneCroupier, tapisJoueur, zoneJoueur,
     el('div', { class: 'jeu-commandes' }, miseBlackjack, distribuer, tirer, observer, rester),
     sortieBJ,
     conseil,
   );
 
   majSolde(0);
+  const machines = { bandit, roulette, piece: pile, blackjack };
+  if (seule && machines[seule]) {
+    return el('div', { class: 'page casino casino-seule' }, blocSolde, machines[seule],
+      el('p', { class: 'jeu-chances' }, 'Jetons fictifs, jamais d’argent réel. Votre solde est le même à toutes les tables.'));
+  }
   return el('div', { class: 'page large casino' },
     el('h1', { tabindex: '-1' }, 'Le Casino du Futur'),
     el('p', { class: 'chapeau' }, 'Ici, on joue avec des jetons fictifs, jamais avec de l’argent. Chaque machine affiche ses vraies chances : à la longue, la maison gagne toujours.'),
-    el('div', { class: 'jetons' }, el('span', {}, 'Votre solde : '), affichageSolde, recharger),
+    blocSolde,
     el('p', { class: 'casino-pari' }, el('a', { class: 'bouton', href: '#/jeux/pari' }, 'Fait réel ou imaginé ?'),
       el('span', {}, ' La table du musée : misez sur la nature d’une œuvre, contre une maison qui apprend de vous.')),
     el('div', { class: 'jeux' }, bandit, roulette, pile, blackjack),
     el('p', {}, el('a', { href: '#/visite/casino-futur' }, 'Revenir à la salle du Casino')),
   );
+}
+
+/** Petits jetons qui montent vers le solde après un gain (rien si les animations sont réduites). */
+export function envolerJetons(cible, gain) {
+  if (animationsReduites() || !cible.isConnected) return;
+  const vol = el('span', { class: 'jetons-vol', 'aria-hidden': 'true' }, `+${gain}`);
+  cible.append(vol);
+  vol.addEventListener('animationend', () => vol.remove());
 }

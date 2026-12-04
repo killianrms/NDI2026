@@ -17,6 +17,7 @@ import { pageEnquete } from './ui/enquete.js';
 import { pageFin } from './ui/fin.js';
 import { pageIntrouvable } from './ui/introuvable.js';
 import { creerPlan } from './ui/plan.js';
+import { creerTable } from './ui/table.js';
 import { majVisite3d, pageVisite3d } from './ui/visite3d.js';
 import { animationsReduites, appliquerAnimations } from './visite-guidee/preference.js';
 
@@ -28,11 +29,27 @@ const JEUX = {
 };
 const base = import.meta.env.BASE_URL;
 const principal = document.querySelector('main');
+const table = creerTable(document.querySelector('dialog.table-jeu'));
 const fiche = creerPlan(document.querySelector('dialog.plan'), {
   surAction: (id) => {
     if (id === 'enquete') location.hash = `#/enquete/${salleEnquete().id}`;
   },
+  surJeu: ouvrirJeu,
 });
+
+/** Ouvre un jeu par-dessus la visite (en 3D), sinon sur sa page. */
+function ouvrirJeu(jeu) {
+  const page = { cyber: 'cyber', pari: 'pari', casino: 'casino' }[jeu] ?? 'casino';
+  if (!visite) {
+    location.hash = `#/jeux/${page}`;
+    return;
+  }
+  if (document.pointerLockElement) document.exitPointerLock();
+  const contenu = jeu === 'cyber' ? pageCyber() : jeu === 'pari' ? pagePari() : pageCasino({ seule: jeu === 'casino' ? null : jeu });
+  const noms = { bandit: 'Le Bandit Manchot Solaire', roulette: 'La Roulette Climatique', piece: 'Le Pile ou Face Martien', blackjack: 'Le Blackjack Quantique' };
+  table.ouvrir(contenu, noms[jeu] ?? JEUX[page].titre, { focusRetour: visite ? document.querySelector('canvas') : undefined });
+}
+const enJeu = () => fiche.estOuverte() || table.estOuverte();
 let visite = null;
 let cine = null;
 let generation = 0;
@@ -124,7 +141,7 @@ function ouvrirFiche(oeuvre, canvas, salle = salleCourante) {
 
 function surveillerChrono(reste) {
   const palier = palierChrono(reste);
-  if (!palier || palier === palierSignale || !pagePrete || fiche.estOuverte()) return;
+  if (!palier || palier === palierSignale || !pagePrete || enJeu()) return;
   palierSignale = palier;
   hubert.intervenir('chrono', { palier }, { urgent: true });
 }
@@ -194,7 +211,7 @@ async function ouvrir3d(salle, courante) {
         if (document.pointerLockElement) document.exitPointerLock();
         hubert.parler();
       },
-      estSuspendue: () => fiche.estOuverte(),
+      estSuspendue: enJeu,
     });
     if (courante !== generation) nouvelle.arreter();
     else visite = nouvelle;
@@ -236,6 +253,7 @@ async function afficher() {
   // Déjà dans le musée en 3D : le menu ou un lien déplace le visiteur sans recharger.
   if (section === '3d' && visite && !chrono.estTermine()) {
     fiche.fermer();
+    table.fermer();
     const salle = salleDemandee(id);
     suivre3d(salle);
     visite.allerA(salle?.id ?? 'hall').catch((erreur) => console.error(erreur));
@@ -304,7 +322,7 @@ window.addEventListener('hashchange', afficher);
 reprendre();
 // Touche H : appeler Hubert (event.code, comme les déplacements).
 window.addEventListener('keydown', (e) => {
-  if (e.code !== 'KeyH' || e.ctrlKey || e.metaKey || e.altKey || e.repeat || fiche.estOuverte()) return;
+  if (e.code !== 'KeyH' || e.ctrlKey || e.metaKey || e.altKey || e.repeat || enJeu()) return;
   if (e.target instanceof Element && e.target.closest('textarea, select, input:not([type=checkbox]):not([type=radio])')) return;
   e.preventDefault();
   if (document.pointerLockElement) document.exitPointerLock();
@@ -312,7 +330,7 @@ window.addEventListener('keydown', (e) => {
 });
 // Touche M : liste des salles en 3D (e.key : la lettre change de place selon le clavier).
 window.addEventListener('keydown', (e) => {
-  if (e.key?.toLowerCase() !== 'm' || e.ctrlKey || e.metaKey || e.altKey || e.repeat || fiche.estOuverte()) return;
+  if (e.key?.toLowerCase() !== 'm' || e.ctrlKey || e.metaKey || e.altKey || e.repeat || enJeu()) return;
   const sommaire = principal.querySelector('[data-sommaire]');
   if (sommaire && !(e.target instanceof Element && e.target.closest('input, select, textarea'))) {
     e.preventDefault();

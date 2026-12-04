@@ -2,6 +2,7 @@
 import { SALLES } from '../../salles/registre.js';
 import { el } from '../../ui/dom.js';
 import { SOLDE_INITIAL, ecrireSolde, lireSolde } from '../casino/logique.js';
+import { envolerJetons } from '../casino/page.js';
 import {
   CHANCE_BLUFF, SERIE_BLUFF, annonceCroupier, bilanParSalle, cartes, chanceJuste, cote, ecrireProfil, jouer, lireProfil,
   oublierProfil, profilVide, tirer,
@@ -24,9 +25,11 @@ export function pagePari() {
 
   const affichageSolde = el('strong', { class: 'jetons-valeur' });
   const recharger = el('button', { type: 'button', class: 'bouton secondaire' }, `Reprendre ${SOLDE_INITIAL} jetons`);
+  const blocSolde = el('div', { class: 'jetons' }, el('span', {}, 'Votre solde : '), affichageSolde, recharger);
   const mise = el('select', { name: 'pari-mise' }, ...[5, 10, 20].map((v) => el('option', { value: String(v) }, `${v} jetons`)));
   const salleCarte = el('p', { class: 'pari-salle' });
   const titreCarte = el('p', { class: 'pari-titre' });
+  const carteVue = el('section', { class: 'pari-carte', 'aria-labelledby': 'pari-carte-titre' });
   const coteTexte = el('p', { class: 'jeu-chances' });
   const boutonReel = el('button', { type: 'button', class: 'bouton' }, 'Miser : fait réel');
   const boutonImagine = el('button', { type: 'button', class: 'bouton' }, 'Miser : découverte imaginée');
@@ -41,6 +44,7 @@ export function pagePari() {
     ecrireSolde(solde);
     affichageSolde.textContent = `${solde} jetons`;
     recharger.hidden = solde >= 5;
+    if (delta > 0) envolerJetons(blocSolde, delta);
   }
   recharger.addEventListener('click', () => majSolde(SOLDE_INITIAL - solde));
 
@@ -49,6 +53,10 @@ export function pagePari() {
     coteCarte = cote(chanceJuste(profil, carte));
     avis = null;
     jouee = false;
+    // La carte arrive face cachée puis se retourne (classe retirée à l'image suivante).
+    carteVue.classList.remove('jouee', 'perdue', 'gagnee');
+    carteVue.classList.add('distribuee');
+    requestAnimationFrame(() => requestAnimationFrame(() => carteVue.classList.remove('distribuee')));
     salleCarte.textContent = carte.salleNom;
     titreCarte.textContent = carte.titre;
     coteTexte.textContent = `Cote de la maison : ${String(coteCarte).replace('.', ',')} contre 1. Elle estime que vous avez ${pct(chanceJuste(profil, carte))} de chances de trouver.`;
@@ -88,6 +96,7 @@ export function pagePari() {
     majSolde(r.gain);
     for (const b of [boutonReel, boutonImagine, boutonAvis]) b.disabled = true;
     const verdict = carte.reel ? 'reel' : 'imagine';
+    carteVue.classList.add('jouee', r.juste ? 'gagnee' : 'perdue');
     sortie.replaceChildren(
       el('p', { class: r.juste ? 'ok' : 'ko' }, r.juste ? `Gagné : ${r.gain} jetons.` : `Perdu : c’était une ${NOMS[verdict].toLowerCase()}.`.replace('une fait réel', 'un fait réel')),
       el('div', { class: 'pari-revers' },
@@ -133,17 +142,17 @@ export function pagePari() {
     );
   }
 
+  carteVue.append(el('h2', { id: 'pari-carte-titre', class: 'hors-ecran' }, 'La carte tirée'),
+    salleCarte, el('div', { tabindex: '-1' }, titreCarte), coteTexte);
   majSolde(0);
   nouvelleCarte();
   majBilan();
   return el('div', { class: 'page large pari' },
     el('h1', { tabindex: '-1' }, 'Fait réel ou imaginé ?'),
     el('p', { class: 'chapeau' }, `Le musée mêle de vraies réussites (2006 à 2026) et des découvertes imaginées (2027 à 2046). Une carte, un titre : misez sur sa nature. Jetons fictifs, aucun argent réel.`),
-    el('div', { class: 'jetons' }, el('span', {}, 'Votre solde : '), affichageSolde, recharger),
+    blocSolde,
     el('div', { class: 'pari-table' },
-      el('section', { class: 'pari-carte', 'aria-labelledby': 'pari-carte-titre' },
-        el('h2', { id: 'pari-carte-titre', class: 'hors-ecran' }, 'La carte tirée'),
-        salleCarte, el('div', { tabindex: '-1' }, titreCarte), coteTexte),
+      carteVue,
       el('section', { class: 'pari-commandes', 'aria-label': 'Votre mise' },
         el('label', { class: 'jeu-mise' }, 'Mise ', mise),
         el('div', { class: 'boutons' }, boutonReel, boutonImagine),
