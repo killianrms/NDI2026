@@ -797,3 +797,10 @@ dialog.table-jeu::backdrop { background: rgb(10 18 16 / 0.35); }
 .ensemble-diagnostic { padding-left: 1.2rem; }
 .ensemble-diagnostic .ok { color: var(--texte); }
 .ensemble-diagnostic .ko { color: var(--erreur); font-weight: 700; }
+
+/* Mode Clippy d'Hubert : volontairement insistant (bonus du défi CESI) */
+.hubert-clippy { margin: 0 0 0.6rem; padding: 0.5rem 0.6rem; border: 1px dashed var(--accent); border-radius: var(--rayon); font-size: 0.86rem; color: var(--doux); }
+.hubert-clippy p { margin: 0 0 0.4rem; }
+body.hubert-mode-clippy .hubert-bouton { animation: sautiller 1.2s ease-in-out infinite; }
+@keyframes sautiller { 0%, 60%, 100% { transform: translateY(0) rotate(0); } 70% { transform: translateY(-0.5rem) rotate(-6deg); } 80% { transform: translateY(0) rotate(4deg); } 90% { transform: translateY(-0.2rem) rotate(0); } }
+@media (prefers-reduced-motion: reduce) { body.hubert-mode-clippy .hubert-bouton { animation: none; } }
