@@ -210,8 +210,8 @@ def etape_architecture():
     K.texte("Fiction", "Jusqu'en 2026 : faits réels.  Après 2026 : découvertes imaginées.", 0.165, (0, y - 0.004, 2.53),
             m["texte"], relief=0.004)
     # annees au-dessus de chaque oeuvre
-    for nom, x, an, t in (("2030", X1 - 0.35, "2030", "Le Plastique Mangeable"),
-                          ("2038", X2 + 0.35, "2038", "La Super-Batterie au Sel")):
+    for nom, x, an, t in (("2030", -2.7, "2030", "Le Plastique Mangeable"),
+                          ("2038", 2.7, "2038", "La Super-Batterie au Sel")):
         K.texte("Annee_" + nom, an, 0.56, (x, y - 0.03, 1.98), m["bandeau"], relief=0.03)
         K.texte("Annee_" + nom + "_titre", t, 0.15, (x, y - 0.004, 1.60), m["texte"], relief=0.004)
     # signaletique et clin d'oeil
@@ -280,7 +280,7 @@ def etape_reelles():
     m, o = ETAT["m"], ETAT["o"]
     for oe in REELLES:
         c = oe["court"]
-        objs, inter, col = C.vitrine_murale("Vitrine_" + c, SPEC, oe["mur"], oe["u"], m, o["vitre"], m["panneau"],
+        objs, inter, col = C.vitrine_murale("Vitrine_" + c, SPEC, oe["mur"], oe["u"], m, o["vitre"], m["cartel"],
                                             m["lisere"])
         objs += C.dans(CONSTRUIRE_REELLE[c]("Reel_" + c, m, o), inter)
         ETAT["groupe_" + c] = objs
@@ -451,7 +451,12 @@ def etape_plastique():
     r_i = Rt - th - 0.0015
     bas = mw @ Vector((r_i, 0, th + 0.011))
     reste = _fond_de_cafe(mw, r_i, th + 0.0105, Ht - 0.006, bas.z + 0.052, o["cafe"])
-    pieces += [tasse, an, reste]
+    # potence de laiton qui tient la tasse par son fond
+    fond_t = mw @ Vector((0, 0, 0.004))
+    potence = K.cylindre("Tasse_potence", (fond_t.x, fond_t.y, ZS), fond_t, 0.006, m["metal"], n=10, col="Oeuvres")
+    semelle = K.cylindre("Tasse_potence_pied", (fond_t.x, fond_t.y, ZS), (fond_t.x, fond_t.y, ZS + 0.01), 0.035,
+                         m["metal"], n=20, col="Oeuvres")
+    pieces += [tasse, an, reste, potence, semelle]
     # dernier filet de cafe : de la levre, par-dessus le bord, jusqu'a la gelose
     levre = mw @ Vector((Rt - 0.004, 0, Ht - 0.004))
     bord = Vector((levre.x, cy + math.sqrt(R * R - dx * dx) - 0.006, ZS + 0.075 + 0.011))
@@ -669,12 +674,6 @@ def etape_batterie():
         a = math.radians(rnd.uniform(-200, 20))
         s = rnd.uniform(0.007, 0.030) if rnd.random() < 0.8 else rnd.uniform(0.030, 0.042)
         cristal(autour(a, R + rnd.uniform(-0.012, 0.004), Hc + 0.002 + s * 0.2), s)
-    for a0 in (-120, -75, -40, -160, -95):
-        a = math.radians(a0 + rnd.uniform(-6, 6))
-        long_ = rnd.uniform(0.10, 0.19)
-        for i in range(10):
-            s = 0.020 * (1 - i / 12) * rnd.uniform(0.7, 1.3)
-            cristal(autour(a + rnd.uniform(-0.03, 0.03), R + 0.004 + s * 0.25, Hc - 0.01 - long_ * i / 9), s)
     for i in range(70):
         a = math.radians(rnd.uniform(-180, 0))
         s = rnd.uniform(0.005, 0.022)
@@ -825,7 +824,7 @@ def etape_mobilier():
     for i, (oe, x, a) in enumerate(((OEUVRES[0], X1, 0.0),
                                     (OEUVRES[1], X2, 0.0))):
         nom = "Cartel_" + oe["id"].replace("oeuvre_", "")
-        W.cartel(nom, (x, YC, 0), a, str(oe["annee"]), oe["titre"], oe["cartel"], m, largeur=1.5, haut=1.0,
+        W.cartel(nom, (x, YC, 0), a, str(oe["annee"]), oe["titre"], C.insecable(oe["cartel"]), m, largeur=1.5, haut=1.0,
                  inclinaison=math.radians(35), h_centre=0.56, taille_corps=0.060, car=42)
         ETAT[f"cartel{i}"] = (x, YC, a)
     K.banc("Banc_gauche", (-XM + 0.55, -8.4, 0), math.radians(90), m)
@@ -972,8 +971,9 @@ def etape_cameras():
     for oe in REELLES:
         u = oe["u"] + DECALAGE_CARTEL / 2
         K.camera("Cam_piece_" + oe["court"], (-XM + 2.9, u - 0.35, 1.55), (-XM, u), 30.0, 1.45)
-    K.camera("Cam_piece", (X2 + 0.05, YO - 1.95, 1.95), (X2 + 0.20, YO + 0.10), 28.0, 1.0)
-    K.camera("Cam_piece_plastique", (X1 + 0.10, YO - 1.80, 1.88), (X1 - 0.02, YO + 0.02), 34.0, 0.92)
+    # de face, derriere le cartel : l'oeuvre et son cartel lisible dans la meme image
+    K.camera("Cam_piece", (X2, YO - 4.0, 1.55), (X2, YO), 24.0, 1.0)
+    K.camera("Cam_piece_plastique", (X1, YO - 4.0, 1.55), (X1, YO), 24.0, 1.0)
     sc.camera = cam
 
 

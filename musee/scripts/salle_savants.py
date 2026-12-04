@@ -399,6 +399,8 @@ def etape_materiaux():
     o["anneau"] = W.mat_web("Trou_noir_anneau", (0.2, 0.08, 0.01), 0.6, emission=lin((255, 130, 25)), force=9.0)
     o["eclat"] = W.mat_web("Trou_noir_eclat", (0.3, 0.2, 0.1), 0.6, emission=lin((255, 215, 140)), force=14.0)
     o["craie_sol"] = W.mat_web("Sable_clair", W.lin((226, 214, 186)), 0.95)
+    o["halo_doux"] = W.mat_web("Trou_noir_halo_doux", (0.0, 0.0, 0.0), 1.0, emission=lin((200, 70, 10)), force=1.5,
+                               alpha=0.25)
     o["vitre"] = W.mat_web("Vitre_vitrine", (0.0, 0.0, 0.0), 0.04, alpha=0.10)
     o["dose"] = W.mat_web("Dose_vaccin", lin((236, 232, 220)), 0.15, alpha=0.85)
     ETAT["o"] = o
@@ -573,6 +575,10 @@ def _crispr(nom, m, o):
         objs.append(K.tube(f"{nom}_anneau_{s}", anneau, 0.009, o["bleu"], col="Oeuvres", cyclique=True))
     objs.append(K.cylindre(f"{nom}_pivot", (0, yv - 0.012, zp), (0, yv + 0.012, zp), 0.013, o["or"], n=12,
                            col="Oeuvres"))
+    objs.append(K.cylindre(f"{nom}_potence", (0, yv + 0.02, 0.0), (0, yv + 0.02, zp), 0.007, m["laiton"], n=10,
+                           col="Oeuvres"))
+    objs.append(K.cylindre(f"{nom}_potence_pied", (0, yv + 0.02, 0.0), (0, yv + 0.02, 0.012), 0.04, m["laiton"],
+                           n=20, col="Oeuvres"))
     for s in (-1, 1):
         objs.append(K.cylindre(f"{nom}_support{s}", (s * 0.3, 0, 0.0), (s * 0.3, 0, zc - r - 0.01), 0.008, m["laiton"],
                                n=10, col="Oeuvres"))
@@ -592,9 +598,11 @@ def _trou_noir(nom, m, o):
     arc = [(0.152 * math.cos(math.radians(a)), y - 0.045, zc + 0.152 * math.sin(math.radians(a)))
            for a in range(200, 341, 7)]
     objs.append(K.tube(nom + "_croissant", arc, 0.02, o["eclat"], col="Oeuvres"))
+    pts = [(0.175 * math.cos(2 * math.pi * k / n), y - 0.022, zc + 0.175 * math.sin(2 * math.pi * k / n)) for k in range(n)]
+    objs.append(K.tube(nom + "_halo_large", pts, 0.06, o["halo_doux"], col="Oeuvres", cyclique=True))
     objs.append(K.cylindre(nom + "_ombre", (0, y - 0.02, zc), (0, y - 0.06, zc), 0.122, o["noir"], n=40,
                            col="Oeuvres"))
-    objs.append(K.boite(nom + "_chevalet", (0.5, 0.06, 0.04), (0, y - 0.05, 0.11), m["bois"], 0.006, col="Oeuvres"))
+    objs.append(K.boite(nom + "_chevalet", (0.5, 0.06, 0.04), (0, y + 0.03, 0.10), m["bois"], 0.006, col="Oeuvres"))
     return objs
 
 
@@ -617,7 +625,7 @@ def _arn(nom, m, o):
         objs.append(K.cylindre(f"{nom}_base{k}", (x, y, z), (x, y, z - 0.07), 0.009, couleurs[(k * 7) % 4], n=8,
                                col="Oeuvres"))
     for s in (-1, 1):
-        objs.append(K.cylindre(f"{nom}_tige{s}", (s * 0.40, -0.05, 0.25), (s * 0.40, -0.05, pts[0][2] - 0.01), 0.006,
+        objs.append(K.cylindre(f"{nom}_tige{s}", (s * 0.40, -0.05, 0.0), (s * 0.40, -0.05, pts[0][2] - 0.01), 0.006,
                                m["laiton"], n=10, col="Oeuvres"))
     return objs
 
@@ -630,7 +638,7 @@ def etape_reelles():
     m, o = ETAT["m"], ETAT["o"]
     for oe in REELLES:
         c = oe["court"]
-        objs, inter, col = C.vitrine_murale("Vitrine_" + c, SPEC, oe["mur"], oe["u"], m, o["vitre"], m["panneau"],
+        objs, inter, col = C.vitrine_murale("Vitrine_" + c, SPEC, oe["mur"], oe["u"], m, o["vitre"], m["cartel"],
                                             m["lisere"])
         objs += C.dans(CONSTRUIRE_REELLE[c]("Reel_" + c, m, o), inter)
         ETAT["g"][c] = objs
@@ -721,52 +729,11 @@ def tableau_periodique(x_mur, yc, m):
                 col="Mobilier")
 
 
-PENDULE = (0.0, -5.4)
-
-
-def pendule_foucault(m):
-    """Pendule de Foucault de la zone d'entree : fil depuis le plafond, boule de laiton, cadran a garde-corps."""
-    o = ETAT["o"]
-    px, py = PENDULE
-    rc = 1.05
-    W.tour("Pendule_cadran", [(0, 0), (rc, 0), (rc, 0.06), (rc - 0.04, 0.08), (0, 0.08)], m["bois"], 64, (px, py, 0),
-           col="Mobilier")
-    W.tour("Pendule_sable", [(0, 0.079), (rc - 0.08, 0.079), (rc - 0.08, 0.09), (0, 0.092)], o["craie_sol"], 64,
-           (px, py, 0), col="Mobilier")
-    for k in range(24):
-        a = 2 * math.pi * k / 24
-        c, s_ = math.cos(a), math.sin(a)
-        K.boite(f"Pendule_graduation{k}", (0.16 if k % 6 == 0 else 0.08, 0.012, 0.004),
-                (px + (rc - 0.17) * c, py + (rc - 0.17) * s_, 0.094), m["laiton"], rot=(0, 0, a), col="Mobilier")
-    for k in range(8):
-        a = 2 * math.pi * k / 8
-        K.cylindre(f"Pendule_poteau{k}", (px + (rc + 0.12) * math.cos(a), py + (rc + 0.12) * math.sin(a), 0),
-                   (px + (rc + 0.12) * math.cos(a), py + (rc + 0.12) * math.sin(a), 0.9), 0.02, m["laiton"], n=12,
-                   col="Mobilier")
-    rail = [(px + (rc + 0.12) * math.cos(2 * math.pi * k / 48), py + (rc + 0.12) * math.sin(2 * math.pi * k / 48), 0.9)
-            for k in range(48)]
-    K.tube("Pendule_rail", rail, 0.022, m["laiton"], col="Mobilier", cyclique=True)
-    bx, by, bz = px + 0.35, py + 0.12, 0.42           # boule saisie en bout de course
-    K.cylindre("Pendule_fil", (px, py, H - 0.05), (bx, by, bz + 0.16), 0.003, m["metal"], n=6, col="Mobilier")
-    K.cylindre("Pendule_attache", (px, py, H - 0.02), (px, py, H - 0.12), 0.05, m["laiton"], n=16, col="Mobilier")
-    W.tour("Pendule_boule", [(0, -0.16), (0.07, -0.13), (0.15, -0.02), (0.15, 0.02), (0.09, 0.12), (0.025, 0.16),
-                             (0, 0.17)], m["laiton"], 40, (bx, by, bz), col="Mobilier")
-    K.cylindre("Pendule_pointe", (bx, by, bz - 0.16), (bx, by, bz - 0.24), 0.012, m["laiton"], r2=0.001, n=12,
-               col="Mobilier")
-    W.cartel("Cartel_pendule", (px + 1.9, py - 0.4, 0), math.radians(-30), "1851",
-             "Le pendule de Foucault",
-             "Léon Foucault montre au Panthéon de Paris que la Terre tourne : le plan d'oscillation du pendule "
-             "semble pivoter au fil des heures. Les savants fous ont toujours aimé les preuves simples.",
-             m, largeur=1.2, haut=0.8, inclinaison=math.radians(35), h_centre=0.56, taille_corps=0.052, car=40,
-             mention="FAIT RÉEL")
-
-
 def etape_decor():
     m = ETAT["m"]
     bibliotheque("Biblio_gauche", -3.6, graine=3)
     bibliotheque("Biblio_droite", 3.6, graine=8)
     tableau_periodique(XM, 3.0, m)
-    pendule_foucault(m)
     K.banc("Banc_gauche", (-XM + 0.55, -8.6, 0), math.radians(90), m)
     K.banc("Banc_droit", (XM - 0.55, -8.6, 0), math.radians(-90), m)
     K.banc("Banc_tableau", (0, 6.6, 0), math.radians(180), m)
@@ -775,7 +742,7 @@ def etape_decor():
         K.socle("Socle_" + oe["court"], SOCLE, (x, y, 0), m)
         ETAT["g"][oe["court"]] = [ob for ob in bpy.data.objects if ob.name.startswith("Socle_" + oe["court"])]
         yc = y - SOCLE[1] / 2 - 0.50
-        W.cartel("Cartel_" + oe["court"], (x, yc, 0), 0.0, str(oe["annee"]), oe["titre"], oe["cartel"], m,
+        W.cartel("Cartel_" + oe["court"], (x, yc, 0), 0.0, str(oe["annee"]), oe["titre"], C.insecable(oe["cartel"]), m,
                  largeur=1.5, haut=1.0, inclinaison=math.radians(35), h_centre=0.56, taille_corps=0.060, car=42)
         oe["cartel_pos"] = (x, yc)
 
@@ -816,7 +783,9 @@ def etape_implant():
     g.append(boite("Buste_piedestal", (0.80, 0.48, 0.07), (bx, by, ZS + 0.035), m["laiton"], 0.01, rot=(0, 0, yaw)))
     forme = [((0, 0.01, 0.025), (0.20, 0.09, 0.07)), ((0, 0.015, 0.13), (0.048, 0.05, 0.09)),
              ((0, 0.025, 0.30), (0.078, 0.098, 0.095)), ((0, -0.02, 0.255), (0.068, 0.075, 0.09)),
-             ((0, -0.045, 0.19), (0.05, 0.05, 0.045)), ((0, -0.086, 0.252), (0.010, 0.016, 0.024)),
+             ((0, -0.045, 0.19), (0.05, 0.05, 0.045)), ((0, -0.084, 0.25), (0.011, 0.016, 0.028)),
+             ((0.03, -0.074, 0.292), (0.026, 0.014, 0.010)), ((-0.03, -0.074, 0.292), (0.026, 0.014, 0.010)),
+             ((0, -0.062, 0.205), (0.03, 0.022, 0.018)),
              ((0.077, 0.02, 0.255), (0.014, 0.028, 0.034)),
              ((-0.077, 0.02, 0.255), (0.014, 0.028, 0.034))]
     buste = ellipsoides_union("Buste_tete", forme, 0.0032, 10, 0.16, o["platre"], coupe_z=0.0)
@@ -843,7 +812,7 @@ def etape_implant():
     # bulles de parole sur tiges de laiton, tournees vers l'allee
     rot = math.radians(20)
     for nom, c, (lg, ht), mot, mat, encre, qx, qdx in (
-            ("rouge", (cx - 0.50, cy + 0.35, 1.66), (0.40, 0.22), "Hola", o["rouge"], o["blanc"], 0.10, 0.08),
+            ("rouge", (cx - 0.66, cy + 0.30, 1.74), (0.40, 0.22), "Hola", o["rouge"], o["blanc"], 0.10, 0.08),
             ("jaune", (cx + 0.62, cy + 0.28, 1.66), (0.42, 0.22), "Hallo", o["jaune"], o["sombre"], -0.10, -0.08),
             ("bleue", (cx + 0.02, cy + 0.48, 2.05), (0.52, 0.24), "Bonjour", o["bleu"], o["blanc"], -0.10, -0.05)):
         Mb = Matrix.Translation(c) @ Matrix.Rotation(rot, 4, "Z")
@@ -987,9 +956,9 @@ def etape_photosynthese():
     g.append(col)
     a = math.radians(-35)
     dep = Vector((fx + 0.087 * math.cos(a), fy + 0.087 * math.sin(a), ZS + 0.503))
-    g.append(W.tube_variable("Cable_maison", [dep, dep + Vector((0.06, -0.04, -0.02)),
-                                              Vector((fx + 0.24, fy - 0.20, ZS + 0.18)),
-                                              Vector((fx + 0.33, fy - 0.30, ZS + 0.008)),
+    g.append(W.tube_variable("Cable_maison", [dep, dep + Vector((0.14, -0.10, 0.02)),
+                                              Vector((fx + 0.30, fy - 0.24, ZS + 0.30)),
+                                              Vector((fx + 0.36, fy - 0.31, ZS + 0.008)),
                                               Vector((hx - 0.20, hy + 0.02, ZS + 0.008)),
                                               Vector((hx - 0.128, hy + 0.02, ZS + 0.05))], [0.007] * 6, o["cable"],
                              resolution=2, res_u=5))
@@ -1052,7 +1021,7 @@ def etape_vaccin():
     g.append(txt)
     # goutte au bout de l'aiguille
     pointe = M @ Vector((0, 0, 1.733))
-    g.append(sphere("Goutte", pointe + Vector((0, 0, -0.011)), 0.011, o["liquide"], (1, 1, 1.25), (16, 10)))
+
     # berceaux de noyer entailles
     dirh = Vector((math.cos(yaw), math.sin(yaw), 0))
     for i, zl in enumerate((0.55, 1.05)):
@@ -1125,7 +1094,7 @@ def etape_vaccin():
         ob.rotation_quaternion = d.to_track_quat("Z", "Y")
         g.append(ob)
     # bacteriophage debout sur ses six pattes
-    px, py = cx + 0.62, cy - 0.45
+    px, py = cx + 0.68, cy - 0.40
     bm = bmesh.new()
     bmesh.ops.create_icosphere(bm, subdivisions=1, radius=1.0)
     for v in bm.verts:
@@ -1298,8 +1267,7 @@ def etape_web():
     for nom, x in (("gauche", -XM + 0.55), ("droit", XM - 0.55)):
         W.collision("col_banc_" + nom, (x, -8.6, 0.45), (0.65, 1.85, 0.9))
     W.collision("col_banc_tableau", (0, 6.6, 0.45), (1.85, 0.65, 0.9))
-    W.collision("col_pendule", (PENDULE[0], PENDULE[1], 0.45), (2.4, 2.4, 0.9))
-    W.collision("col_cartel_pendule", (PENDULE[0] + 1.9, PENDULE[1] - 0.4, 0.44), (1.1, 1.1, 0.88))
+
     for nom, x in (("gauche", -3.6), ("droite", 3.6)):
         W.collision("col_biblio_" + nom, (x, YF - 0.035 - 0.2, 1.2), (1.64, 0.42, 2.4))
     W.collision("col_sol", (0, 0, -0.05), (SPEC.largeur, SPEC.profondeur, 0.1))
@@ -1333,7 +1301,6 @@ def etape_lumieres():
     for oe in REELLES:
         u = oe["u"] + DECALAGE_CARTEL / 2
         spot("Reel_" + oe["court"], (-SX, u, hz), (-XM, u, 1.45), 240, 56, neutre, 0.85)
-    spot("Pendule", (1.6, -7.2, hz), (PENDULE[0], PENDULE[1], 0.3), 300, 40, chaud, 0.7)
     spot("Et_si", (SX, -6.0, hz), (XM, -6.0, 2.8), 150, 50, chaud, 0.9)
     spot("Tableau_periodique", (SX, 3.0, hz), (XM, 3.0, 2.4), 260, 62, neutre, 0.9)
     li = bpy.data.lights.new("L_Soleil", "POINT")
@@ -1349,10 +1316,12 @@ def etape_lumieres():
 
 CAMERAS = {
     "ensemble": ((0.0, -9.6, 2.2), (0.0, 2.0), 20.0, 2.3),
-    "piece_implant_polyglotte": ((XG + 1.9, YAV - 0.9, 1.62), (XG - 0.05, YAV + 0.15), 30.0, 1.45),
-    "piece_photosynthese_artificielle": ((XG + 2.6, YAR - 0.9, 1.75), (XG - 0.05, YAR + 0.1), 24.0, 1.68),
-    "piece_vaccin_universel": ((XD - 2.1, YAR - 0.55, 1.50), (XD + 0.05, YAR + 0.0), 32.0, 0.98),
-    "piece_implant_memoire": ((XD - 2.0, YAV - 0.45, 1.50), (XD + 0.0, YAV + 0.05), 34.0, 1.02),
+    # de face, derriere le cartel : l'oeuvre et son cartel lisible dans la meme image
+    # camera basse : le bord bas du cartel, plus proche, reste dans le champ
+    "piece_implant_polyglotte": ((XG, YAV - 4.2, 1.55), (XG, YAV), 24.0, 1.45),
+    "piece_photosynthese_artificielle": ((XG, YAR - 4.7, 1.6), (XG, YAR), 22.0, 1.65),
+    "piece_vaccin_universel": ((XD, YAR - 3.9, 1.5), (XD, YAR), 24.0, 1.05),
+    "piece_implant_memoire": ((XD, YAV - 3.9, 1.5), (XD, YAV), 24.0, 1.05),
 }
 for _oe in REELLES:
     _u = _oe["u"] + DECALAGE_CARTEL / 2

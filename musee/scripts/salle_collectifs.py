@@ -96,8 +96,12 @@ def reseau(nom, m, o):
                             col="Oeuvres"))
         objs.append(K.cylindre(f"{nom}_toit{k}", (x, y, 0.16), (x, y, 0.27), 0.16, o["toit"], r2=0.01, n=4,
                                col="Oeuvres"))
-        objs.append(K.boite(f"{nom}_panneau{k}", (0.12, 0.004, 0.08), (x - 0.04 * math.cos(a), y - 0.04 * math.sin(a), 0.22),
-                            o["solaire"], rot=(0.6, 0, a + math.pi / 2), col="Oeuvres"))
+        # champ solaire au pied de chaque maison, sur un petit chevalet
+        px_, py_ = x * 1.38, y * 1.38
+        objs.append(K.boite(f"{nom}_panneau{k}", (0.14, 0.09, 0.008), (px_, py_, 0.07), o["solaire"],
+                            rot=(0.5, 0, a + math.pi / 2), col="Oeuvres"))
+        objs.append(K.cylindre(f"{nom}_pied_panneau{k}", (px_, py_, 0.0), (px_, py_, 0.065), 0.006, o["borne"], n=8,
+                               col="Oeuvres"))
         objs.append(K.tube(f"{nom}_cable{k}", [(x * 0.8, y * 0.8, 0.02), (x * 0.4, y * 0.4, 0.05), (0, 0, 0.1)], 0.012,
                            o["cable"], col="Oeuvres"))
     return objs
@@ -134,12 +138,12 @@ def replantation(nom, m, o):
     """Butte de terre portant cinq arbres de tailles differentes et une petite pelle plantee."""
     objs = [W.tour(nom + "_butte", [(0, 0), (0.95, 0), (0.85, 0.06), (0.5, 0.16), (0, 0.2)], o["terre"], 48,
                    col="Oeuvres")]
-    arbres = ((-0.45, -0.1, 0.55), (0.0, 0.15, 0.85), (0.45, -0.05, 0.65), (-0.2, 0.45, 0.45), (0.3, 0.45, 0.5))
+    arbres = ((-0.58, -0.12, 0.5), (0.0, 0.18, 0.85), (0.6, -0.08, 0.6), (-0.42, 0.58, 0.42), (0.46, 0.6, 0.45))
     for k, (x, y, h) in enumerate(arbres):
         z0 = 0.2 - 0.08 * (x * x + y * y)
         objs.append(K.cylindre(f"{nom}_tronc{k}", (x, y, z0 - 0.02), (x, y, z0 + h * 0.55), 0.025 + 0.02 * h,
                                o["tronc"], r2=0.015, n=12, col="Oeuvres"))
-        objs.append(_sphere(f"{nom}_feuillage{k}", (x, y, z0 + h * 0.75), 0.13 + 0.18 * h, o["feuillage"][k % 4],
+        objs.append(_sphere(f"{nom}_feuillage{k}", (x, y, z0 + h * 0.75), 0.10 + 0.17 * h, o["feuillage"][k % 4],
                             ecrase=1.15))
     objs.append(K.cylindre(nom + "_manche", (0.62, -0.38, 0.1), (0.72, -0.45, 0.62), 0.012, m["bois"], n=8,
                            col="Oeuvres"))
@@ -168,9 +172,13 @@ def accord(nom, m, o):
     objs = [K.cylindre(nom + "_pied", (0.12, 0.04, 0.0), (0.12, 0.04, 0.03), 0.09, m["bois"], n=24, col="Oeuvres"),
             K.cylindre(nom + "_tige", (0.12, 0.04, 0.03), (0.12, 0.04, 0.2), 0.012, m["metal"], n=10, col="Oeuvres"),
             _sphere(nom + "_globe", (0.12, 0.04, 0.42), 0.21, o["ocean"], n=32)]
-    for k, (a, b, r) in enumerate(((0.4, 0.3, 0.09), (2.2, -0.2, 0.07), (3.6, 0.5, 0.08), (5.0, -0.4, 0.06))):
-        c = (0.12 + 0.205 * math.cos(b) * math.cos(a), 0.04 + 0.205 * math.cos(b) * math.sin(a), 0.42 + 0.205 * math.sin(b))
-        objs.append(_sphere(f"{nom}_continent{k}", c, r, o["continent"], n=16, ecrase=0.35))
+    # continents : calottes a peine saillantes, posees sur la sphere (rayon 0,21)
+    for k, (a, b, r) in enumerate(((4.4, 0.3, 0.085), (5.3, -0.25, 0.07), (3.9, -0.35, 0.06), (4.9, 0.55, 0.05))):
+        n = (math.cos(b) * math.cos(a), math.cos(b) * math.sin(a), math.sin(b))
+        ca = K.cylindre(f"{nom}_continent{k}", (0.12 + 0.198 * n[0], 0.04 + 0.198 * n[1], 0.42 + 0.198 * n[2]),
+                        (0.12 + 0.214 * n[0], 0.04 + 0.214 * n[1], 0.42 + 0.214 * n[2]), r, o["continent"], r2=r * 0.8,
+                        n=20, col="Oeuvres")
+        objs.append(ca)
     objs.append(K.boite(nom + "_texte", (0.22, 0.30, 0.006), (-0.2, -0.05, 0.004), o["pages"], rot=(0, 0, 0.25),
                         col="Oeuvres"))
     objs.append(K.cylindre(nom + "_stylo", (-0.3, -0.12, 0.012), (-0.12, -0.02, 0.012), 0.008, o["noir"], n=10,

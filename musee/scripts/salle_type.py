@@ -80,14 +80,14 @@ def _oeuvres(cfg, s, m, o):
         objs = C.dans(oe["construire"]("Piece_" + oe["court"], m, o), Matrix.Translation((x, y, sz)))
         oe["objets"] = socle + objs
         yc = y - sy / 2 - 0.50
-        W.cartel("Cartel_" + oe["court"], (x, yc, 0), 0.0, str(oe["annee"]), oe["titre"], oe["cartel"], m,
+        W.cartel("Cartel_" + oe["court"], (x, yc, 0), 0.0, str(oe["annee"]), oe["titre"], C.insecable(oe["cartel"]), m,
                  largeur=1.5, haut=1.0, inclinaison=math.radians(35), h_centre=0.56, taille_corps=0.058, car=43,
                  mention=cfg.get("mention_cartel", "INVENTION IMAGINÉE"))
         oe["cartel_pos"] = (x, yc)
     for oe in cfg.get("reelles", []):
         c = oe["court"]
-        objs, inter, col = C.vitrine_murale("Vitrine_" + c, s, oe["mur"], oe["u"], m, o["vitre"], m["panneau"],
-                                            m["lisere"])
+        objs, inter, col = C.vitrine_murale("Vitrine_" + c, s, oe["mur"], oe["u"], m, o["vitre"],
+                                            m.get("fond_vitrine", m["cartel"]), m["lisere"])
         objs += C.dans(oe["construire"]("Reel_" + c, m, o), inter)
         oe["objets"] = objs
         oe["vitrine_col"] = col
@@ -169,10 +169,10 @@ def _cameras(cfg, s):
         x, y = oe["pos"]
         sz = oe.get("socle", SOCLE)[2]
         h = oe.get("hauteur", 0.8)
-        d = 3.0 + 0.5 * h
-        # de trois quarts, depuis l'allee centrale, en recul et au-dessus du cartel
-        cams["piece_" + oe["court"]] = ((x * 0.45, y - d, max(1.75, sz + h + 0.45)), (x, y + 0.1), 40.0,
-                                        sz + h * 0.5)
+        cx, cy = oe["cartel_pos"]
+        # de face, derriere le cartel : l'oeuvre et son cartel lisible dans la meme image
+        # camera basse : le bord bas du cartel, plus proche, reste dans le champ
+        cams["piece_" + oe["court"]] = ((x, y - 3.8 - 0.4 * h, 1.55), (x, y), 24.0, 0.95 + 0.35 * (sz + h - 0.7))
     for oe in cfg.get("reelles", []):
         u = oe["u"] + DECALAGE_CARTEL / 2
         cams["piece_" + oe["court"]] = ((-XM + 2.9, u - 0.35, 1.55), (-XM, u), 30.0, 1.45)

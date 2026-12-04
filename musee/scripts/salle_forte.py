@@ -78,18 +78,14 @@ DECALAGE_CARTEL = 1.16
 REELLES = [
     {"id": "oeuvre_premier_bloc", "court": "premier_bloc", "annee": 2009, "reel": True, "mur": "gauche", "u": -1.7,
      "titre": "Le Premier Bloc de la Chaîne",
-     "cartel": ("Le 3 janvier 2009, une personne ou un groupe caché sous le nom de Satoshi Nakamoto crée le bloc n° 0 de la "
-                "première chaîne de blocs, base d'une monnaie sans banque. Chaque bloc scelle le précédent par la "
-                "cryptographie : en modifier un casse toute la chaîne.\nSource : bloc de genèse, 3 janvier 2009."),
-     "source": "S. Nakamoto, « Bitcoin: A Peer-to-Peer Electronic Cash System », 2008 ; bloc de genèse "
-               "(bloc n° 0) horodaté du 3 janvier 2009"},
+     "cartel": ("Le premier bloc de la première chaîne de blocs est créé le 3 janvier 2009 : une monnaie "
+                "protégée par la cryptographie, sans banque.\nSource : bloc de genèse, 3 janvier 2009."),
+     "source": "bloc de genèse, 3 janvier 2009"},
     {"id": "oeuvre_rgpd", "court": "rgpd", "annee": 2018, "reel": True, "mur": "gauche", "u": 1.3,
      "titre": "Le RGPD",
-     "cartel": ("Le 25 mai 2018, le Règlement général sur la protection des données entre en application dans "
-                "toute l'Union européenne. Chacun peut savoir quelles données on garde sur lui, les faire "
-                "corriger ou effacer.\nSource : Règlement (UE) 2016/679."),
-     "source": "Règlement (UE) 2016/679 du Parlement européen et du Conseil du 27 avril 2016, applicable "
-               "depuis le 25 mai 2018"},
+     "cartel": ("Le règlement européen sur la protection des données (RGPD) entre en application le 25 mai "
+                "2018.\nSource : entrée en application le 25 mai 2018."),
+     "source": "entrée en application le 25 mai 2018"},
 ]
 TOUTES = REELLES + OEUVRES      # ordre chronologique
 
@@ -345,7 +341,7 @@ def etape_porte_coffre():
 
 
 def _premier_bloc(nom, m, o):
-    """Trois blocs de verre fume enchaines ; le premier, « BLOC 0 », repose sur une piece d'or."""
+    """Trois blocs de verre fume enchaines ; le premier repose sur une piece d'or."""
     objs = []
     xs = (-0.30, 0.0, 0.30)
     for i, x in enumerate(xs):
@@ -366,8 +362,6 @@ def _premier_bloc(nom, m, o):
                 objs.append(K.tube(f"{nom}_maillon{i}_{k}", pts, 0.005, o["or"], col="Oeuvres", cyclique=True))
     objs.append(K.cylindre(nom + "_piece", (-0.30, -0.13, 0.0), (-0.30, -0.13, 0.014), 0.06, o["or"], n=32,
                            col="Oeuvres"))
-    ob = K.texte(nom + "_texte", "BLOC 0", 0.022, (-0.30, -0.113, 0.152), o["texte_blanc"])
-    objs.append(ob)
     return objs
 
 
@@ -381,7 +375,7 @@ def _rgpd(nom, m, o):
         objs.append(K.cylindre(f"{nom}_etoile{k}", (-0.12 + 0.07 * math.cos(a), 0.019, 0.27 + 0.07 * math.sin(a)),
                                (-0.12 + 0.07 * math.cos(a), 0.012, 0.27 + 0.07 * math.sin(a)), 0.009, o["or"], n=5,
                                col="Oeuvres"))
-    ob = K.texte(nom + "_titre", "RGPD\n2016/679", 0.035, (-0.12, 0.004, 0.13), o["or"],
+    ob = K.texte(nom + "_titre", "RGPD", 0.045, (-0.12, 0.004, 0.13), o["or"],
                  rot=(math.pi / 2 - math.radians(8), 0, 0), relief=0.002)
     objs.append(ob)
     objs.append(K.boite(nom + "_dossier", (0.24, 0.17, 0.03), (0.20, -0.06, 0.015), o["pages"], 0.004,
@@ -940,11 +934,10 @@ ETAPES = [etape_materiaux, etape_architecture, etape_porte_coffre, etape_reelles
 ALT = {
     "oeuvre_premier_bloc": (
         "Dans une vitrine murale, trois cubes de verre fumé à cœur vert lumineux montent en escalier, reliés "
-        "par des maillons de chaîne dorés. Le premier, marqué « BLOC 0 », se dresse au-dessus d'une pièce d'or "
-        "posée à plat."),
+        "par des maillons de chaîne dorés. Le premier se dresse au-dessus d'une pièce d'or posée à plat."),
     "oeuvre_rgpd": (
         "Dans une vitrine murale, un livret bleu foncé se tient debout, orné d'un cercle de douze étoiles d'or "
-        "et du titre « RGPD 2016/679 ». Devant lui, sur un dossier crème, un cadenas doré est fermé."),
+        "et du titre « RGPD ». Devant lui, sur un dossier crème, un cadenas doré est fermé."),
     "oeuvre_lien_neuronal_1": (
         "Sur un socle de granit sombre, une vitrine d'acier et de verre dont la vitre avant est brisée : un grand "
         "trou aux bords en dents de scie, entouré de fissures, et des éclats de verre au fond de la vitrine et "

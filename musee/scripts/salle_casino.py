@@ -109,6 +109,8 @@ def poker(nom, m, o):
             objs.append(K.cylindre(f"{nom}_jeton{k}_{j}", (x, y, 0.785 + j * 0.012), (x, y, 0.795 + j * 0.012), 0.035,
                                    o["jetons"][(k + j) % 5], n=20, col="Oeuvres"))
     objs.append(K.boite(nom + "_holo", (0.62, 0.01, 0.30), (0, 0.15, 1.20), o["ecran"], 0.01, col="Oeuvres"))
+    objs.append(K.cylindre(nom + "_holo_pied", (0, 0.16, 0.785), (0, 0.16, 1.05), 0.012, o["chrome"], n=12,
+                           col="Oeuvres"))
     objs.append(_ecran_texte(nom + "_chances", "Votre main gagne : 23 %", 0.05, (0, 0.14, 1.22), o["encre"]))
     objs.append(_ecran_texte(nom + "_ia", "Conseil de l'IA : se coucher", 0.035, (0, 0.14, 1.13), o["encre"]))
     return objs
@@ -127,6 +129,10 @@ def roulette(nom, m, o):
                        col="Oeuvres"))
     objs.append(K.cylindre(nom + "_bille", (0.45, 0.1, 0.18), (0.45, 0.1, 0.2), 0.02, o["blanc"], n=12, col="Oeuvres"))
     objs.append(K.boite(nom + "_panneau", (0.7, 0.03, 0.22), (0, 0.55, 0.45), o["ecran"], 0.01, col="Oeuvres"))
+    objs.append(K.cylindre(nom + "_panneau_pied", (0, 0.56, 0.0), (0, 0.56, 0.34), 0.015, o["chrome"], n=12,
+                           col="Oeuvres"))
+    objs.append(K.cylindre(nom + "_panneau_semelle", (0, 0.56, 0.0), (0, 0.56, 0.015), 0.08, o["chrome"], n=20,
+                           col="Oeuvres"))
     objs.append(_ecran_texte(nom + "_chances", "Demain : soleil 40 %, pluie 35 %", 0.035, (0, 0.53, 0.45), o["encre"]))
     return objs
 
@@ -142,7 +148,10 @@ def blackjack(nom, m, o):
     for k, (a, dx) in enumerate(((0.25, 0.0), (-0.25, 0.03))):
         objs.append(K.boite(f"{nom}_quantique{k}", (0.16, 0.004, 0.24), (0.1 + dx, -0.1, 1.0), o["violet_lum"], 0.01,
                             rot=(0, a, 0), col="Oeuvres"))
-    objs.append(_ecran_texte(nom + "_texte", "10 ou as ? Regardez pour savoir", 0.04, (0.05, -0.15, 1.2),
+    objs.append(K.cylindre(nom + "_quantique_pied", (0.115, -0.1, 0.786), (0.115, -0.1, 0.885), 0.008, o["chrome"],
+                           n=10, col="Oeuvres"))
+    objs.append(K.boite(nom + "_plaque", (0.56, 0.02, 0.09), (0.0, 0.36, 0.835), o["noir"], 0.005, col="Oeuvres"))
+    objs.append(_ecran_texte(nom + "_texte", "10 ou as ? Regardez pour savoir", 0.035, (0.0, 0.3485, 0.835),
                              o["ecran_jaune"]))
     return objs
 
@@ -158,7 +167,8 @@ def pile_ou_face(nom, m, o):
                                o["ecran_jaune"], n=8, col="Oeuvres"))
     objs.append(K.cylindre(nom + "_tige", (0, 0.25, 0.05), (0, 0.25, 1.0), 0.01, m["metal"], n=8, col="Oeuvres"))
     objs.append(K.cylindre(nom + "_bras", (0, 0.25, 1.0), (0, 0.04, 1.0), 0.006, m["metal"], n=8, col="Oeuvres"))
-    objs.append(_ecran_texte(nom + "_texte", "Pile 50 %  ·  Face 50 %", 0.045, (0, -0.46, 0.08), o["ecran_jaune"]))
+    objs.append(K.boite(nom + "_plaque", (0.5, 0.02, 0.08), (0, -0.56, 0.04), o["noir"], 0.005, col="Oeuvres"))
+    objs.append(_ecran_texte(nom + "_texte", "Pile 50 %  ·  Face 50 %", 0.04, (0, -0.5715, 0.04), o["ecran_jaune"]))
     return objs
 
 
@@ -199,14 +209,14 @@ def cartes_ia(nom, m, o):
     objs = []
     for k in range(5):
         a = -0.5 + k * 0.25
-        objs.append(K.boite(f"{nom}_carte{k}", (0.12, 0.004, 0.17), (0.08 * math.sin(a) - 0.1, 0.02 * k, 0.12 + 0.03 * math.cos(a)),
-                            o["blanc"], 0.004, rot=(0, a, 0), col="Oeuvres"))
+        objs.append(K.boite(f"{nom}_carte{k}", (0.12, 0.17, 0.003), (-0.12 + 0.03 * k, -0.02, 0.002 + 0.001 * k),
+                            o["blanc"], 0.004, rot=(0, 0, a), col="Oeuvres"))
     for k, x in enumerate((0.12, 0.22)):
         for j in range(6):
             objs.append(K.cylindre(f"{nom}_jeton{k}_{j}", (x, -0.05, j * 0.012), (x, -0.05, j * 0.012 + 0.01), 0.035,
                                    o["jetons"][(k * 2 + j) % 5], n=20, col="Oeuvres"))
-    objs.append(K.boite(nom + "_compteur", (0.36, 0.02, 0.1), (0, 0.08, 0.5), o["noir"], 0.006, col="Oeuvres"))
-    objs.append(_ecran_texte(nom + "_mains", "IA contre 4", 0.045, (0, 0.068, 0.5), o["ecran_jaune"]))
+    objs.append(K.boite(nom + "_compteur", (0.36, 0.02, 0.1), (0, 0.155, 0.5), o["noir"], 0.006, col="Oeuvres"))
+    objs.append(_ecran_texte(nom + "_mains", "IA contre 4", 0.045, (0, 0.1435, 0.5), o["ecran_jaune"]))
     return objs
 
 

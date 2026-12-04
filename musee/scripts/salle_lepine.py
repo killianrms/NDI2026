@@ -111,6 +111,14 @@ def parapluie(nom, m, o):
               for k in range(11)]
     objs.append(K.tube(nom + "_crosse", crosse, 0.02, o["noir"], col="Oeuvres"))
     objs.append(K.cylindre(nom + "_manche", (0, 0, 0.05), (0, 0, 0.78), 0.02, o["noir"], n=16, col="Oeuvres"))
+    # porte-parapluie : semelle chromee et collier qui tient le manche
+    objs.append(K.cylindre(nom + "_semelle", (0.08, 0.10, 0.0), (0.08, 0.10, 0.02), 0.12, o["chrome"], n=32,
+                           col="Oeuvres"))
+    objs.append(K.cylindre(nom + "_potence", (0.08, 0.10, 0.02), (0.08, 0.10, 0.42), 0.012, o["chrome"], n=12,
+                           col="Oeuvres"))
+    objs.append(K.cylindre(nom + "_bras", (0.08, 0.10, 0.40), (0.0, 0.0, 0.40), 0.01, o["chrome"], n=10,
+                           col="Oeuvres"))
+    objs.append(K.cylindre(nom + "_collier", (0, 0, 0.38), (0, 0, 0.42), 0.03, o["chrome"], n=20, col="Oeuvres"))
     objs.append(K.cylindre(nom + "_souffleur", (0, 0, 0.74), (0, 0, 0.86), 0.05, o["chrome"], r2=0.035, n=24,
                            col="Oeuvres"))
     objs.append(W.tour(nom + "_bulle", [(0, 1.42), (0.26, 1.38), (0.48, 1.25), (0.62, 1.07), (0.66, 0.90),
@@ -193,7 +201,7 @@ def telephone(nom, m, o):
 
 def helicoptere(nom, m, o):
     """Helicoptere martien : corps cubique, deux rotors contrarotatifs, panneau solaire, quatre pattes sur sable."""
-    objs = [K.cylindre(nom + "_sable", (0, 0, 0), (0, 0, 0.04), 0.36, o["mars"], n=40, col="Oeuvres"),
+    objs = [K.boite(nom + "_sable", (0.6, 0.26, 0.04), (0, 0, 0.02), o["mars"], 0.01, col="Oeuvres"),
             K.boite(nom + "_corps", (0.14, 0.14, 0.12), (0, 0, 0.26), o["chrome"], 0.01, col="Oeuvres"),
             K.cylindre(nom + "_mat", (0, 0, 0.32), (0, 0, 0.62), 0.012, o["inox"], n=12, col="Oeuvres"),
             K.boite(nom + "_solaire", (0.16, 0.10, 0.008), (0, 0, 0.64), o["panneau_solaire"], col="Oeuvres")]
@@ -202,7 +210,7 @@ def helicoptere(nom, m, o):
             objs.append(K.boite(f"{nom}_pale{k}_{int(a * 10)}", (0.62, 0.05, 0.006), (0, 0, z), o["noir"], 0.002,
                                 rot=(0, 0, a + k * 0.6), col="Oeuvres"))
     for s, t in ((-1, -1), (-1, 1), (1, -1), (1, 1)):
-        objs.append(K.cylindre(f"{nom}_patte{s}{t}", (s * 0.06, t * 0.06, 0.22), (s * 0.2, t * 0.2, 0.04), 0.008,
+        objs.append(K.cylindre(f"{nom}_patte{s}{t}", (s * 0.06, t * 0.05, 0.22), (s * 0.2, t * 0.11, 0.04), 0.008,
                                o["inox"], n=8, col="Oeuvres"))
     return objs
 
@@ -219,7 +227,7 @@ def fusee(nom, m, o):
     for s in (-1, 1):
         objs.append(K.boite(f"{nom}_bras{s}", (0.30, 0.025, 0.03), (0.06, 0.06 + s * 0.065, 0.60), o["acier_tour"],
                             0.004, col="Oeuvres"))
-    objs.append(K.cylindre(nom + "_etage", (-0.04, 0.06, 0.14), (-0.04, 0.06, 0.82), 0.045, o["inox"], n=32,
+    objs.append(K.cylindre(nom + "_etage", (-0.04, 0.06, 0.14), (-0.04, 0.06, 0.82), 0.05, o["blanc"], n=32,
                            col="Oeuvres"))
     objs.append(K.cylindre(nom + "_jupe", (-0.04, 0.06, 0.10), (-0.04, 0.06, 0.14), 0.05, o["noir"], n=32,
                            col="Oeuvres"))
@@ -253,14 +261,13 @@ def decor(s, m, o):
     y0 = YF - 2.6
     for i, (x, h) in enumerate(((0.0, 0.6), (-1.0, 0.4), (1.0, 0.25))):
         K.boite(f"Podium_{i}", (1.0, 1.0, h), (x, y0, h / 2), m["socle"], 0.02, col="Mobilier")
-        K.texte(f"Podium_num{i}", str(i + 1), 0.22, (x, y0 - 0.505, h / 2), m["bandeau"], col="Mobilier")
+        K.texte(f"Podium_num{i}", str(i + 1), 0.16, (x, y0 - 0.505, h - 0.12), m["bandeau"], col="Mobilier")
     W.tour("Trophee", [(0, 0), (0.16, 0), (0.16, 0.06), (0.05, 0.10), (0.04, 0.26), (0.20, 0.34), (0.24, 0.62),
                        (0.22, 0.64), (0.0, 0.42)], o["or"], 48, (0, y0, 0.6), col="Mobilier")
     for s_ in (-1, 1):
         anse = [(s_ * (0.22 + 0.1 * math.sin(math.pi * t / 8)), y0, 0.6 + 0.36 + 0.22 * t / 8) for t in range(9)]
         K.tube(f"Trophee_anse{s_}", anse, 0.014, o["or"], col="Mobilier")
-    K.texte("Podium_titre", "Grand prix des inventions", 0.16, (0, y0 - 0.51, 0.45), m["bandeau_texte"],
-            col="Mobilier")
+    K.texte("Podium_titre", "Grand prix", 0.075, (0, y0 - 0.506, 0.2), m["bandeau"], col="Mobilier")
     return [((0, y0, 0.6), (3.1, 1.1, 1.2))]
 
 
