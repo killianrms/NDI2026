@@ -16,7 +16,8 @@ import { HALL, PLACES, dansSalle, versLocal } from './plan-monde.js';
 import { QUALITES, creerRendu, mouvementReduit } from './rendu.js';
 import { MARCHE_MAX } from './sols.js';
 import { creerHubert3d } from './hubert3d.js';
-import { ARRIVEE, cibleSuivi, placeExamen, vol } from '../mascotte/vol.js';
+import { ARRIVEE, PLACE, REPLIS, cibleSuivi, placeExamen, vol } from '../mascotte/vol.js';
+import { choisirPlace, placesExamen } from '../mascotte/placement.js';
 
 const HAUTEUR_YEUX = 1.6;
 const ROTATION = 1.9; // rad/s
@@ -327,20 +328,177 @@ async function monterVisite({
     return {
       x: r.left + ((p.x + 1) / 2) * r.width,
       y: r.top + ((1 - p.y) / 2) * r.height,
-      r: ((0.24 / profondeur) * camera.projectionMatrix.elements[5] * r.height) / 2,
+      r: (((0.24 * mascotte.racine.scale.x) / profondeur) * camera.projectionMatrix.elements[5] * r.height) / 2,
     };
+  }
+
+  const boites = new WeakMap();
+  /** Boîtes (monde) d'une œuvre et de son cartel ; ce qui pend du plafond ne compte pas. */
+  function boitesDe(i, oeuvre) {
+    if (boites.has(oeuvre)) return boites.get(oeuvre);
+    const salle = monde.salle(i);
+    if (!salle) return null;
+    salle.groupe.updateMatrixWorld(true);
+    const objet = salle.oeuvres.find((o) => o.oeuvre === oeuvre)?.objet;
+    const noeud = oeuvre.cartelNoeud ? salle.groupe.getObjectByName(oeuvre.cartelNoeud) : null;
+    const corpsOeuvre = new THREE.Box3();
+    const element = new THREE.Box3();
+    objet?.traverse((o) => {
+      if (!o.isMesh) return;
+      for (let a = o; a; a = a.parent) if (a === noeud) return;
+      element.setFromObject(o);
+      if (element.min.y < 2) corpsOeuvre.union(element);
+    });
+    const r = { oeuvre: corpsOeuvre.isEmpty() ? null : corpsOeuvre, cartel: noeud ? new THREE.Box3().setFromObject(noeud) : null };
+    boites.set(oeuvre, r);
+    return r;
+  }
+
+  /** Rectangle à l'écran (pixels de la page) d'une boîte du monde, ou null si elle est derrière la caméra. */
+  function rectEcran(boite, oeil = camera) {
+    if (!boite || boite.isEmpty()) return null;
+    oeil.updateMatrixWorld();
+    const r = canvas.getBoundingClientRect();
+    const p = new THREE.Vector3();
+    const rect = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
+    for (let k = 0; k < 8; k++) {
+      p.set(k & 1 ? boite.max.x : boite.min.x, k & 2 ? boite.max.y : boite.min.y, k & 4 ? boite.max.z : boite.min.z)
+        .applyMatrix4(oeil.matrixWorldInverse);
+      if (p.z > -oeil.near) p.z = -oeil.near; // coin derrière la caméra : ramené au plan proche
+      p.applyMatrix4(oeil.projectionMatrix);
+      const x = r.left + ((p.x + 1) / 2) * r.width;
+      const y = r.top + ((1 - p.y) / 2) * r.height;
+      rect.x0 = Math.min(rect.x0, x);
+      rect.x1 = Math.max(rect.x1, x);
+      rect.y0 = Math.min(rect.y0, y);
+      rect.y1 = Math.max(rect.y1, y);
+    }
+    if (boite.getCenter(p).applyMatrix4(oeil.matrixWorldInverse).z > -oeil.near) return null;
+    return rect;
+  }
+
+  /** Rectangle à l'écran d'Hubert (examen ou visite libre). */
+  function rectHubert() {
+    camera.updateMatrixWorld();
+    const p = mascotte.racine.position.clone();
+    const profondeur = -p.clone().applyMatrix4(camera.matrixWorldInverse).z;
+    if (!mascotte.racine.visible || profondeur <= camera.near) return null;
+    p.project(camera);
+    const r = canvas.getBoundingClientRect();
+    const x = r.left + ((p.x + 1) / 2) * r.width;
+    const y = r.top + ((1 - p.y) / 2) * r.height;
+    const d = ((0.22 * mascotte.racine.scale.x) / profondeur) * camera.projectionMatrix.elements[5] * r.height / 2;
+    return { x0: x - d, y0: y - d, x1: x + d, y1: y + d, profondeur };
+  }
+
+  const RAYON_HIBOU = 0.24;
+  const cameraVisee = new THREE.PerspectiveCamera();
+  let placeHubert = null; // { choix, depuis } : voir placement.js
+  let modePlace = '';
+  const mursA = (y) => monde.obstacles().filter((o) => o.bas === undefined || (o.bas < y + 0.3 && o.haut > y - 0.4));
+
+  /** Rectangle qu'aurait Hubert à ce point, vu par `oeil`. */
+  function rectEn(point, echelle, oeil) {
+    const p = new THREE.Vector3(point.x, point.y, point.z);
+    const profondeur = -p.clone().applyMatrix4(oeil.matrixWorldInverse).z;
+    if (profondeur <= oeil.near) return null;
+    p.project(oeil);
+    const r = canvas.getBoundingClientRect();
+    const x = r.left + ((p.x + 1) / 2) * r.width;
+    const y = r.top + ((1 - p.y) / 2) * r.height;
+    const d = (((RAYON_HIBOU * echelle) / profondeur) * oeil.projectionMatrix.elements[5] * r.height) / 2;
+    return { x0: x - d, y0: y - d, x1: x + d, y1: y + d };
+  }
+
+  /** Zone de l'écran non couverte : champ du canvas, moins les bandes noires et la fiche pendant un examen. */
+  function champLibre() {
+    const c = canvas.getBoundingClientRect();
+    const dialogue = plan?.sens === 'aller' ? document.querySelector('dialog.plan[open]') : null;
+    const haut = dialogue?.querySelector('.plan-bande.haut')?.offsetHeight;
+    const fiche = dialogue?.querySelector('.plan-boite')?.getBoundingClientRect().top;
+    return { x0: c.left, x1: c.right, y0: dialogue ? dialogue.getBoundingClientRect().top + (haut ?? 0) : c.top, y1: fiche ?? c.bottom };
+  }
+
+  /** Place d'Hubert pendant l'examen : la première qui ne cache ni le cartel ni l'œuvre. */
+  function placeEnExamen(dt) {
+    // Pendant le vol, on juge depuis la vue d'arrivée ; ensuite depuis la caméra, qui tourne autour de l'œuvre.
+    let oeil = camera;
+    const pose = plan.vol ? plan.vue : plan.courante;
+    if (plan.vol) {
+      oeil = cameraVisee.copy(camera, false);
+      oeil.position.set(...pose.position);
+      oeil.lookAt(...pose.cible);
+    }
+    oeil.updateMatrixWorld();
+    const habituelle = placeExamen(pose.position, pose.cible, camera);
+    const lieuOeuvre = indiceDe(salleDe(plan.oeuvre)?.id);
+    const b = lieuOeuvre === HALL ? null : boitesDe(lieuOeuvre, plan.oeuvre);
+    if (!b) return habituelle;
+    const champ = champLibre();
+    const enHabituelle = rectEn(habituelle, 1, oeil);
+    if (!enHabituelle || champ.y1 <= champ.y0) return habituelle;
+    const demi = (enHabituelle.x1 - enHabituelle.x0) / 2;
+    const profondeur = -new THREE.Vector3(habituelle.x, habituelle.y, habituelle.z).applyMatrix4(oeil.matrixWorldInverse).z;
+    const canevas = canvas.getBoundingClientRect();
+    const centre = { x: (enHabituelle.x0 + enHabituelle.x1) / 2, y: (enHabituelle.y0 + enHabituelle.y1) / 2 };
+    /** Point du monde derrière un pixel ; rapproché (et réduit d'autant) s'il tombe dans un mur. */
+    const enMonde = ({ x, y, echelle }) => {
+      const rayonEcran = new THREE.Vector3(((x - canevas.left) / canevas.width) * 2 - 1, 1 - ((y - canevas.top) / canevas.height) * 2, 0.5)
+        .unproject(oeil).sub(oeil.position).normalize();
+      const axe = -rayonEcran.clone().transformDirection(oeil.matrixWorldInverse).z;
+      let point;
+      for (const k of [1, 0.75, 0.55, 0.4]) {
+        const p = oeil.position.clone().addScaledVector(rayonEcran, (profondeur * k) / axe);
+        point = { x: p.x, y: p.y, z: p.z, echelle: echelle * k };
+        const [qx, qz] = deplacer([p.x, p.z], [0, 0], mursA(p.y), { rayon: 0.2 * k });
+        if (dansSalle(versLocal(PLACES[lieuOeuvre], [p.x, p.z]), 0.2) && Math.hypot(qx - p.x, qz - p.z) < 1e-3 && p.y > 0.3 && p.y < 5.7) break;
+      }
+      return point;
+    };
+    const places = placesExamen(champ, demi, centre);
+    const points = places.map((p, i) => (i === 0 ? { ...habituelle, echelle: 1 } : enMonde(p)));
+    placeHubert = choisirPlace(points.map((p) => rectEn(p, p.echelle, oeil)), {
+      cartels: [rectEcran(b.cartel, oeil)].filter(Boolean),
+      oeuvres: [rectEcran(b.oeuvre, oeil)].filter(Boolean),
+      champ,
+    }, placeHubert, dt);
+    return points[placeHubert.choix];
+  }
+
+  /** Place de suivi : celle d'habitude, sauf si elle masque un cartel, l'œuvre visée, ou sort du champ. */
+  function placeDeSuivi(dt, vue, murs) {
+    const places = [PLACE[vue], ...REPLIS[vue]];
+    camera.updateMatrixWorld();
+    const rects = places.map((place) => {
+      const c = cibleSuivi(corps, vu.lacet, vue, place);
+      const [x, z] = deplacer([corps.x, corps.z], [c.x - corps.x, c.z - corps.z], murs, { rayon: 0.2 });
+      return rectEn({ x, y: c.y, z }, place.echelle ?? 1, camera);
+    });
+    const salle = lieu === HALL ? null : monde.salle(lieu);
+    const cartels = [];
+    let oeuvres = [];
+    for (const { oeuvre, objet } of salle?.oeuvres ?? []) {
+      const b = objet && boitesDe(lieu, oeuvre);
+      if (!b) continue;
+      if (b.cartel && b.cartel.distanceToPoint(camera.position) < 7) cartels.push(rectEcran(b.cartel));
+      if (oeuvre === affichee) oeuvres = [rectEcran(b.oeuvre)].filter(Boolean);
+    }
+    placeHubert = choisirPlace(rects, { cartels: cartels.filter(Boolean), oeuvres, champ: champLibre() }, placeHubert, dt);
+    return places[placeHubert.choix];
   }
 
   /** Hubert : à côté du visiteur, près de l'œuvre pendant un examen, caché pendant l'éveil. */
   function guiderHubert(dt) {
-    if (plan?.sens === 'aller') {
-      const v = plan.vue;
-      mascotte.examiner(dt, placeExamen(v.position, v.cible, camera), camera.position);
+    const vue = enVueTierce() ? 'tierce' : 'premiere';
+    const mode = plan?.sens === 'aller' ? 'examen' : vue;
+    if (mode !== modePlace || dt === 0) placeHubert = null;
+    modePlace = mode;
+    if (mode === 'examen') {
+      mascotte.examiner(dt, placeEnExamen(dt), camera.position);
       return;
     }
-    const hauteur = corps.y + 1.5;
-    const murs = monde.obstacles().filter((o) => o.bas === undefined || (o.bas < hauteur + 0.3 && o.haut > hauteur - 0.4));
-    mascotte.suivre(dt, corps, vu.lacet, enVueTierce() ? 'tierce' : 'premiere', camera.position, murs);
+    const murs = mursA(corps.y + 1.5);
+    mascotte.suivre(dt, corps, vu.lacet, vue, camera.position, murs, placeDeSuivi(dt, vue, murs));
   }
 
   const relacher = () => actives.clear();
@@ -377,7 +535,7 @@ async function monterVisite({
       salle, id: oeuvre.id, place: PLACES[i], fov: 48, aspect: camera.aspect, occulteurs: monde.occulteurs(i),
     }))
       || { ...depart, orbite: null };
-    plan = { sens: 'aller', depart, vue, courante: depart, temps: 0, vol: mouvementReduit() ? null : volVers(depart, vue) };
+    plan = { sens: 'aller', oeuvre, depart, vue, courante: depart, temps: 0, vol: mouvementReduit() ? null : volVers(depart, vue) };
     if (personnage) personnage.racine.visible = false;
     conteneur.classList.add('en-plan');
     cadrerPlan(true);
@@ -1002,6 +1160,28 @@ async function monterVisite({
     /** Diagnostic : examine une œuvre de la salle courante, ou clique sur Hubert. */
     examinerOeuvre: (i = 0) => ouvrir(lieu === HALL ? null : monde.salle(lieu)?.oeuvres[i]?.oeuvre),
     cliquerHubert: () => surHubert(),
+    /** Diagnostic : rectangles à l'écran d'Hubert, de l'œuvre `i` de la salle courante et de son cartel. */
+    mesureHubert: (i = 0) => {
+      if (lieu === HALL) return null;
+      const salle = monde.salle(lieu);
+      const oeuvre = salle?.oeuvres[i]?.oeuvre;
+      const b = oeuvre && boitesDe(lieu, oeuvre);
+      if (!b) return null;
+      const centreDe = (x) => x?.getCenter(new THREE.Vector3()).toArray() ?? null;
+      return {
+        id: oeuvre.id,
+        hubert: rectHubert(),
+        oeuvre: rectEcran(b.oeuvre),
+        cartel: rectEcran(b.cartel),
+        centreOeuvre: centreDe(b.oeuvre),
+        centreCartel: centreDe(b.cartel),
+        depart: salle.depart.position,
+      };
+    },
+    /** Diagnostic : avance la rotation lente de l'examen à l'instant `t` (secondes). */
+    reglerPlan: (t) => {
+      if (plan) plan.temps = t;
+    },
     /** Ambiance : 0 = jour, 1 = nuit (ambiance.js). */
     definirAmbiance: ambiance.definirAmbiance,
     nuit: ambiance.nuit,
@@ -1027,6 +1207,13 @@ async function monterVisite({
     },
     quitterPlan,
     positionHubert,
+    /** Pendant un examen : rectangle à l'écran du cartel de l'œuvre, ou null. */
+    cartelEcran() {
+      if (!plan) return null;
+      const i = indiceDe(salleDe(plan.oeuvre)?.id);
+      const b = i === HALL ? null : boitesDe(i, plan.oeuvre);
+      return b ? rectEcran(b.cartel) : null;
+    },
     revenirAuDepart,
     allerVersOeuvre,
     allerA,

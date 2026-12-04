@@ -8,6 +8,33 @@ export const PLACE = {
   premiere: { avant: 1.5, gauche: 0.85, hauteur: 1.3 },
 };
 
+/**
+ * Places de repli en visite libre, par préférence, quand la place habituelle cache un cartel ou l'œuvre
+ * visée ou sort du champ : droite, plus à gauche, plus haut, puis plus petit.
+ */
+export const REPLIS = {
+  tierce: [
+    { avant: 0, gauche: -1.05, hauteur: 1.55 },
+    { avant: -0.35, gauche: 1.35, hauteur: 1.55 },
+    { avant: -0.35, gauche: 0.85, hauteur: 2.25 },
+    { avant: 0, gauche: -1.05, hauteur: 2.25 },
+    { avant: -0.5, gauche: 0.9, hauteur: 0.9 },
+    { avant: 0.2, gauche: 0.45, hauteur: 2.35 },
+    { avant: 0.2, gauche: -0.5, hauteur: 2.35, echelle: 0.65 },
+    { avant: 0.2, gauche: 0.5, hauteur: 2.45, echelle: 0.55 },
+  ],
+  premiere: [
+    { avant: 1.5, gauche: -0.85, hauteur: 1.3 },
+    { avant: 1.5, gauche: 1.25, hauteur: 1.3 },
+    { avant: 1.5, gauche: 0.85, hauteur: 2 },
+    { avant: 1.5, gauche: -0.85, hauteur: 2 },
+    { avant: 1.5, gauche: 0.35, hauteur: 1.15, echelle: 0.65 },
+    { avant: 1.5, gauche: 0.4, hauteur: 2.1, echelle: 0.65 },
+    { avant: 1.5, gauche: -0.4, hauteur: 2.1, echelle: 0.55 },
+    { avant: 1.5, gauche: 0.3, hauteur: 1.05, echelle: 0.45 },
+  ],
+};
+
 /** Au-delà de cette distance (téléportation, changement de salle), Hubert rejoint directement le visiteur. */
 export const DISTANCE_SAUT = 4;
 
@@ -17,8 +44,8 @@ export const DISTANCE_SAUT = 4;
  * @param {number} lacet orientation du regard (0 : vers -Z)
  * @param {'tierce'|'premiere'} vue
  */
-export function cibleSuivi(corps, lacet, vue = 'tierce') {
-  const p = PLACE[vue] ?? PLACE.tierce;
+export function cibleSuivi(corps, lacet, vue = 'tierce', place = null) {
+  const p = place ?? PLACE[vue] ?? PLACE.tierce;
   const avant = [-Math.sin(lacet), -Math.cos(lacet)];
   const gauche = [-Math.cos(lacet), Math.sin(lacet)];
   return {

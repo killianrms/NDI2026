@@ -300,9 +300,10 @@ export function creerHubert3d({ reduit }) {
   let temps = 0;
   let vitesse = 0;
 
-  function poser(dt, x, y, z, versCamera, { collisions = null, direct = false } = {}) {
+  function poser(dt, x, y, z, versCamera, { collisions = null, direct = false, echelle = 1 } = {}) {
+    racine.scale.setScalar(dt === 0 ? echelle : amortir(racine.scale.x, echelle, dt, 5));
     const avant = pos.clone();
-    if (direct || !place || Math.hypot(x - pos.x, z - pos.z) > DISTANCE_SAUT || dt === 0) {
+    if (direct || !place || !Number.isFinite(pos.x + pos.y + pos.z) || Math.hypot(x - pos.x, z - pos.z) > DISTANCE_SAUT || dt === 0) {
       pos.set(x, y, z);
       place = true;
     } else {
@@ -343,15 +344,15 @@ export function creerHubert3d({ reduit }) {
      * @param {THREE.Vector3} camera
      * @param {Array} murs obstacles 2D à hauteur de vol
      */
-    suivre(dt, pieds, regard, vue, camera, murs) {
-      const c = cibleSuivi(pieds, regard, vue);
+    suivre(dt, pieds, regard, vue, camera, murs, place = null) {
+      const c = cibleSuivi(pieds, regard, vue, place);
       // Cible ramenée en deçà des murs, depuis le visiteur.
       const [tx, tz] = deplacer([pieds.x, pieds.z], [c.x - pieds.x, c.z - pieds.z], murs, { rayon: 0.2 });
-      poser(dt, tx, c.y, tz, camera, { collisions: murs });
+      poser(dt, tx, c.y, tz, camera, { collisions: murs, echelle: place?.echelle ?? 1 });
     },
     /** Examen d'une œuvre : vol jusqu'au point donné, tourné vers la caméra. */
     examiner(dt, point, camera) {
-      poser(dt, point.x, point.y, point.z, camera);
+      poser(dt, point.x, point.y, point.z, camera, { echelle: point.echelle ?? 1 });
       if (vitesse < 0.6) lacet += ecartAngle(lacet, lacetVers(camera.x - pos.x, camera.z - pos.z)) * Math.min(1, dt * 8);
     },
     /** Trajectoire imposée (arrivée pendant l'éveil) : position exacte, regard dans le sens du vol. */
@@ -365,7 +366,7 @@ export function creerHubert3d({ reduit }) {
     touche(rayon) {
       if (!racine.visible) return null;
       // Volume de clic un peu plus large que le modèle : plus facile à viser.
-      const sphere = new THREE.Sphere(pos.clone().setY(racine.position.y), 0.24);
+      const sphere = new THREE.Sphere(pos.clone().setY(racine.position.y), 0.24 * racine.scale.x);
       const p = rayon.ray.intersectSphere(sphere, new THREE.Vector3());
       if (!p) return null;
       const d = p.distanceTo(rayon.ray.origin);

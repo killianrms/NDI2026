@@ -56,6 +56,7 @@ export function creerPlan(dialogue, { surAction = () => {}, surJeu = () => {} } 
   let frappe = 0;
   let image = 0;
   let positionHibou = null;
+  let rectCartel = null;
   let suivi = 0;
   let ouvertA = 0;
   let attente = 0;
@@ -168,6 +169,16 @@ export function creerPlan(dialogue, { surAction = () => {}, surJeu = () => {} } 
     const places = { droite: L - 8 - x - ecartement, gauche: x - ecartement - 8 };
     const lateraux = Object.keys(places).sort((a, b) => places[b] - places[a]).filter((c) => places[c] >= 230);
     if (lateraux.includes(coteBulle)) lateraux.unshift(coteBulle);
+    // Le côté qui laisse le cartel dégagé passe devant.
+    const cartel = rectCartel?.();
+    if (cartel) {
+      const couvre = (c) => {
+        const l = Math.min(largeur, places[c]);
+        const g = cadre.left + (c === 'droite' ? x + ecartement : x - ecartement - l);
+        return cartel.x1 > g && cartel.x0 < g + l ? 1 : 0;
+      };
+      lateraux.sort((a, b) => couvre(a) - couvre(b));
+    }
     let cote = lateraux[0];
     let w = cote ? Math.min(largeur, places[cote]) : largeur;
     style.width = `${Math.round(w)}px`;
@@ -401,11 +412,12 @@ export function creerPlan(dialogue, { surAction = () => {}, surJeu = () => {} } 
   });
 
   return {
-    ouvrir(oeuvre, { salle = null, anomalie = false, suspecte = false, focusRetour = document.activeElement, quand, hibouEcran = null } = {}) {
+    ouvrir(oeuvre, { salle = null, anomalie = false, suspecte = false, focusRetour = document.activeElement, quand, hibouEcran = null, cartelEcran = null } = {}) {
       if (dialogue.open) return;
       retour = focusRetour;
       surFermeture = quand;
       positionHibou = hibouEcran;
+      rectCartel = cartelEcran;
       sujet.textContent = `À propos de « ${oeuvre.titre} »`;
       titre.textContent = oeuvre.titre;
       annee.textContent = oeuvre.annee ? String(oeuvre.annee) : '';

@@ -132,6 +132,7 @@ function ouvrirFiche(oeuvre, canvas, salle = salleCourante) {
     suspecte,
     focusRetour: canvas,
     hibouEcran: () => visite?.positionHubert() ?? null,
+    cartelEcran: () => visite?.cartelEcran() ?? null,
     quand: () => {
       document.body.classList.remove('en-plan');
       visite?.quitterPlan();
