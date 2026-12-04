@@ -9,7 +9,7 @@ import { el, fleche } from './dom.js';
 const CARACTERES_PAR_SECONDE = 55;
 /** Salles qui ont un jeu interactif : la fiche de chaque œuvre y mène. */
 const JEUX = {
-  'salle-forte': { adresse: '#/jeux/cyber', libelle: 'Lancer la mission cyber' },
+  'salle-forte': { adresse: '#/jeux/cyber', libelle: 'Lancer le Cyber Escape Challenge' },
   'casino-futur': { adresse: '#/jeux/casino', libelle: 'Jouer aux machines du casino' },
 };
 
@@ -141,6 +141,8 @@ export function creerPlan(dialogue, { surAction = () => {} } = {}) {
       );
       const jeu = JEUX[salle?.id];
       if (jeu) choix.append(el('a', { class: 'bouton', href: jeu.adresse }, jeu.libelle));
+      // Dans toutes les salles : la table du casino qui met à l'épreuve ce qu'on vient de voir.
+      choix.append(el('a', { class: 'bouton secondaire', href: '#/jeux/pari' }, 'Fait réel ou imaginé ? Parier'));
       tout.open = false;
       complet.replaceChildren(
         el('p', {}, `${oeuvre.titre}${oeuvre.annee ? `, ${oeuvre.annee}` : ''}. ${mentionDe(oeuvre)}.`),

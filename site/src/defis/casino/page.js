@@ -236,6 +236,8 @@ export function pageCasino() {
     el('h1', { tabindex: '-1' }, 'Le Casino du Futur'),
     el('p', { class: 'chapeau' }, 'Ici, on joue avec des jetons fictifs, jamais avec de l’argent. Chaque machine affiche ses vraies chances : à la longue, la maison gagne toujours.'),
     el('div', { class: 'jetons' }, el('span', {}, 'Votre solde : '), affichageSolde, recharger),
+    el('p', { class: 'casino-pari' }, el('a', { class: 'bouton', href: '#/jeux/pari' }, 'Fait réel ou imaginé ?'),
+      el('span', {}, ' La table du musée : misez sur la nature d’une œuvre, contre une maison qui apprend de vous.')),
     el('div', { class: 'jeux' }, bandit, roulette, pile, blackjack),
     el('p', {}, el('a', { href: '#/visite/casino-futur' }, 'Revenir à la salle du Casino')),
   );

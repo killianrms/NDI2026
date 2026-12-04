@@ -2,13 +2,14 @@
 // Deux failles d'aujourd'hui (hameçonnage, force brute) et une faille imaginée de 2044.
 
 export const MISSION = {
-  titre: 'Mission : retrouver le Lien Neuronal 1',
+  titre: 'Cyber Escape Challenge : retrouver le Lien Neuronal 1',
   recit: 'Cette nuit, le Lien Neuronal 1 a disparu de sa vitrine. Le voleur n’a rien forcé : il est passé par trois failles. Retrouvez-les une à une pour rouvrir le coffre.',
 };
 
 // ---------------------------------------------------------------- énigme 1 : hameçonnage
 
 export const COURRIEL = {
+  categorie: 'Sécurité web et ingénierie sociale',
   intro: 'À 1 h 52, le gardien de nuit a reçu ce message, puis a cliqué. Sélectionnez tous les éléments qui auraient dû l’alerter.',
   elements: [
     { id: 'expediteur', texte: 'De : Service sécurité <securite@musee-reussites-badge.co>', piege: true,
@@ -37,6 +38,7 @@ export function verifierCourriel(choisis) {
 // ---------------------------------------------------------------- énigme 2 : force brute
 
 export const JOURNAL = {
+  categorie: 'Investigation numérique (forensique)',
   intro: 'Le journal des badges de la nuit. Le voleur a deviné un code. Quel badge a-t-il utilisé ?',
   lignes: [
     { heure: '01:58:02', porte: 'Salle Forte', badge: 'Gardien 07', resultat: 'accepté' },
@@ -58,6 +60,7 @@ export const verifierJournal = (choix) => ({ reussi: choix === JOURNAL.reponse }
 // ---------------------------------------------------------------- énigme 3 : faille de 2044 (imaginée)
 
 export const REGISTRE = {
+  categorie: 'Cryptographie : signatures et rejeu',
   faille: 'CVE-2044-0420 (faille imaginée, gravité 10 sur 10)',
   intro: 'En 2044, chaque œuvre appartient au registre du musée, tenu sur une chaîne de blocs. La faille CVE-2044-0420 permet de rejouer une signature déjà utilisée. Quelle transaction est le rejeu qui a sorti le Lien Neuronal 1 du registre ?',
   transactions: [

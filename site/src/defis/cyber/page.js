@@ -22,11 +22,12 @@ export function pageCyber() {
     }
   }
 
-  function etape(numero, titre, contenu, verifier) {
+  function etape(numero, titre, contenu, verifier, categorie) {
     const retour = el('div', { class: 'cyber-retour', role: 'status' });
     const valider = el('button', { type: 'button', class: 'bouton' }, 'Vérifier');
     const bloc = el('section', { class: 'cyber-etape', 'aria-labelledby': `cyber-e${numero}` },
-      el('h2', { id: `cyber-e${numero}` }, `Faille ${numero} sur 3 : ${titre}`), ...contenu,
+      el('h2', { id: `cyber-e${numero}` }, `Faille ${numero} sur 3 : ${titre}`),
+      el('p', { class: 'cyber-categorie' }, `Catégorie : ${categorie}`), ...contenu,
       el('div', { class: 'boutons' }, valider), retour);
     const e = { reussie: false, bloc };
     valider.addEventListener('click', () => {
@@ -59,7 +60,7 @@ export function pageCyber() {
       ...(r.reussi ? [el('ul', {}, ...COURRIEL.elements.map((c) => el('li', {}, `${c.piege ? 'Piège' : 'Sans danger'} : ${c.explication}`)))] : []),
     );
     return r.reussi;
-  });
+  }, COURRIEL.categorie);
 
   // ------------------------------------------------ faille 2 : le journal des badges
   const nomChoixJournal = 'cyber-journal';
@@ -80,7 +81,7 @@ export function pageCyber() {
     const r = verifierJournal(choix);
     retour.replaceChildren(el('p', { class: r.reussi ? 'ok' : 'ko' }, r.reussi ? `Exact. ${JOURNAL.explication}` : 'Non : regardez les essais refusés qui se suivent de près.'));
     return r.reussi;
-  });
+  }, JOURNAL.categorie);
 
   // ------------------------------------------------ faille 3 : le registre de 2044
   const nomChoixRegistre = 'cyber-registre';
@@ -103,7 +104,7 @@ export function pageCyber() {
     const r = verifierRegistre(choix);
     retour.replaceChildren(el('p', { class: r.reussi ? 'ok' : 'ko' }, r.reussi ? `Exact. ${REGISTRE.explication}` : 'Non : comparez les numéros d’ordre et les signatures.'));
     return r.reussi;
-  });
+  }, REGISTRE.categorie);
 
   majProgres();
   return el('div', { class: 'page cyber' },

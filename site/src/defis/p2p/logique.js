@@ -29,7 +29,7 @@ export function nettoyer(texte, max = TAILLE_MESSAGE) {
 export function decrireLieu(hash, salles) {
   const [, section = '', id] = String(hash ?? '').split('/');
   const salle = salles.find((s) => s.id === id);
-  const jeux = { cyber: 'à la mission cyber', casino: 'aux machines du casino' };
+  const jeux = { cyber: 'au Cyber Escape Challenge', casino: 'aux machines du casino', pari: 'à Fait réel ou imaginé ?' };
   if (section === 'jeux' && jeux[id]) return `joue ${jeux[id]}`;
   if (section === '3d') return salle ? `visite en 3D : ${salle.nom}` : 'visite en 3D : le hall';
   if (section === 'visite') return salle ? `visite cinématique : ${salle.nom}` : 'visite cinématique';

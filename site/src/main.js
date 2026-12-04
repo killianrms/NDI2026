@@ -2,6 +2,7 @@ import './style.css';
 import { creerChrono } from './chrono/affichage.js';
 import { pageCasino } from './defis/casino/page.js';
 import { pageCyber } from './defis/cyber/page.js';
+import { pagePari } from './defis/pari/page.js';
 import { reprendre } from './defis/p2p/compagnon.js';
 import { pageEnsemble } from './defis/p2p/page.js';
 import { cleDecouverte, comparer, derniereDecision, etatResultat, lireJournal } from './enquete/logique.js';
@@ -14,11 +15,17 @@ import { pageCinematique } from './ui/cinematique.js';
 import { boutonAnimations } from './ui/dom.js';
 import { pageEnquete } from './ui/enquete.js';
 import { pageFin } from './ui/fin.js';
+import { pageIntrouvable } from './ui/introuvable.js';
 import { creerPlan } from './ui/plan.js';
 import { majVisite3d, pageVisite3d } from './ui/visite3d.js';
 import { animationsReduites, appliquerAnimations } from './visite-guidee/preference.js';
 
 const NOM = 'Musée des réussites de l’Humanité';
+const JEUX = {
+  cyber: { page: pageCyber, titre: 'Cyber Escape Challenge' },
+  casino: { page: pageCasino, titre: 'Les machines du casino' },
+  pari: { page: pagePari, titre: 'Fait réel ou imaginé ?' },
+};
 const base = import.meta.env.BASE_URL;
 const principal = document.querySelector('main');
 const fiche = creerPlan(document.querySelector('dialog.plan'), {
@@ -264,14 +271,17 @@ async function afficher() {
     document.body.classList.add('en-cine');
     poser(vue, 'Visite cinématique');
     vue.demarrer();
-  } else if (section === 'jeux' && (id === 'cyber' || id === 'casino')) {
-    poser(id === 'cyber' ? pageCyber() : pageCasino(), id === 'cyber' ? 'Mission cyber' : 'Les machines du casino');
+  } else if (section === 'jeux' && Object.hasOwn(JEUX, id ?? '')) {
+    poser(JEUX[id].page(), JEUX[id].titre);
     accueillir('menu');
   } else if (section === 'ensemble') {
     poser(pageEnsemble(id), 'Visiter à plusieurs');
     accueillir('menu');
   } else if (section === 'salles' || section === 'accessible') {
     poser(pageMenu(chrono, base), 'Les salles');
+    accueillir('menu');
+  } else if (section) {
+    poser(pageIntrouvable(location.hash), 'Rien ne va plus');
     accueillir('menu');
   } else {
     poser(pageAccueil(chrono, base), '');

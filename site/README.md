@@ -60,6 +60,26 @@ Il se réduit, se met en silence (aucune intervention spontanée) et sa fréquen
 
 Adresse : `#/enquete/hasards-heureux`, accessible depuis l’accueil, la visite cinématique, la 3D et Hubert. Défi BGH « Data Detective ». Un seul résultat, le total des découvertes de la salle : 5 affiché, une fiche recopiée (F-05, copie de F-04 sans majuscules ni trait d’union) étant comptée deux fois. On consulte les fiches et la règle, on rejoue le calcul fiche par fiche, on compare avec le résultat corrigé (4), puis on accepte la correction ou on laisse l’anomalie à vérifier, motif obligatoire. Le journal des décisions (date, choix, motif, valeurs) reste consultable sur l’appareil ; les fiches sources ne sont jamais modifiées. Les données sont dans `enquete`, dans le registre des salles.
 
+## Casino du Futur et « Fait réel ou imaginé ? » (défi CGI « All in sur l’expérience utilisateur »)
+
+Jetons fictifs uniquement (100 au départ, rechargeables, mémorisés sur l’appareil, partagés entre les tables). Aucun argent réel, aucun achat.
+
+- `#/jeux/pari` : **Fait réel ou imaginé ?**, la table du musée. Une carte tirée parmi les 36 œuvres des six salles n’affiche que son titre et sa salle ; on mise sur sa nature. Au revers : la vraie mention, l’année, le cartel, la source des faits réels et un lien vers l’œuvre dans sa salle. Le jeu apprend à distinguer les vraies réussites (2006 à 2026) des projections, ce qui est le propos même du musée. Il est proposé dans la fiche de chaque œuvre, sur l’accueil et au casino.
+  - *La maison apprend de vous* : un modèle bêta par salle et par nature (fait réel ou imaginé) estime vos chances de trouver. Elle fixe sa cote à partir de ces chances (juste, moins 10 % de marge) et tire plus souvent les cartes qui vous piègent. Le tableau « Ce que la maison sait de vous » montre ce qu’elle a retenu, et un bouton l’efface.
+  - *Le croupier IA* : un classifieur bayésien naïf, entraîné sur les titres des autres œuvres et jamais sur la carte jouée (validation croisée), donne son avis contre 2 jetons. Il voit juste 34 fois sur 36 et se trompe sur des noms propres (« Le boson de Higgs », « L’Accord de Paris »). Après 3 bonnes réponses d’affilée, il bluffe une fois sur 4 ; le bluff est toujours révélé avec la réponse.
+- `#/jeux/casino` : quatre machines aux vraies chances affichées (bandit manchot solaire, roulette climatique, pile ou face martien, blackjack quantique dont l’IA simule 3 000 parties par tour).
+- Bonus casino : la page introuvable est une roulette tombée sur le zéro (« Rien ne va plus »).
+
+## Cyber Escape Challenge (défi AMAN Technologies)
+
+Adresse : `#/jeux/cyber`, proposée dans la fiche des œuvres de la Salle Forte et sur l’accueil. Mission : retrouver le Lien Neuronal 1 volé dans la Salle Forte, en trouvant les trois failles empruntées par le voleur. Chaque énigme se vérifie à part, puis le coffre se rouvre et les trois leçons s’affichent.
+
+| Énigme | Catégorie | Ce que fait le joueur |
+|---|---|---|
+| Le courriel piégé | sécurité web et ingénierie sociale | coche les 4 pièges d’un hameçonnage (domaine, urgence, lien trompeur, double extension) |
+| Le code deviné | investigation numérique | lit le journal des badges et repère l’attaque par force brute |
+| CVE-2044-0420 (imaginée, gravité 10) | cryptographie | repère dans un registre la transaction qui rejoue une signature déjà utilisée |
+
 ## Visiter à plusieurs (pair à pair, défi « Débranchez le serveur ! »)
 
 Adresse : `#/ensemble` (lien d’invitation : `#/ensemble/<code>`). Une personne ouvre un salon, le musée lui donne un code facile à dicter (`vitrine-1244`), l’autre le saisit. Ensuite, sur toutes les pages, le panneau **Compagnons** montre où se trouve chacun (salle, visite 3D ou cinématique, jeu), propose « Rejoindre », permet de **suivre** son compagnon automatiquement et de discuter. Jusqu’à 6 personnes par salon.
@@ -112,7 +132,7 @@ Textes alternatifs : un titre `## hasards/it2/ensemble.png` suivi du texte, dans
 
 ```
 scripts/copier-salles.mjs     copie des fichiers de salles
-src/main.js                   navigation (#/, #/visite/<salle>, #/3d/<salle>, #/salles, #/enquete/<salle>, #/jeux/<jeu>, #/ensemble)
+src/main.js                   navigation (#/, #/visite/<salle>, #/3d/<salle>, #/salles, #/enquete/<salle>, #/jeux/cyber|casino|pari, #/ensemble ; autre adresse : page introuvable)
 src/salles/registre.js        registre des salles, parcours
 src/salles/disposition.js     dimensions et positions du musée (données pures)
 src/salles/contenus.js        textes et palettes des salles provisoires
@@ -123,7 +143,7 @@ src/cinematique/              parcours, trajet et gestes (purs), caméra 3D
 src/visite-guidee/            images fixes de repli, préférence d’animation
 scripts/preparer-images.mjs   images de la visite guidée (outils/capture.* pour les captures)
 src/enquete/                  détective de données : calcul et journal
-src/defis/                    jeux (cyber, casino) et visite à plusieurs en pair à pair (p2p)
+src/defis/                    Cyber Escape Challenge (cyber), casino, Fait réel ou imaginé (pari), visite à plusieurs (p2p)
 src/mascotte/                 Hubert : conseils, préférences, panneau, dessin
 src/trois/                    visite 3D, monde continu (plan-monde.js pur, monde.js), collisions, salle provisoire,
                               déplacement et sols (purs), personnage, rendu (WebGPU, repli WebGL 2)
