@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { conseiller, normaliserPreferences, palierChrono, peutIntervenir } from '../src/mascotte/logique.js';
+import { REPLIQUES_CLIPPY, conseiller, normaliserPreferences, palierChrono, peutIntervenir, repliqueClippy } from '../src/mascotte/logique.js';
 
 test('préférences par défaut et valeurs invalides', () => {
   assert.deepEqual(normaliserPreferences(null), { reduit: false, silence: false, frequence: 'parfois' });
@@ -27,4 +27,13 @@ test('conseils distincts selon la situation, avec des actions utiles', () => {
   assert.deepEqual(conseiller('accueil', { webgl: false }).actions.map((a) => a.id), ['accessible']);
   assert.deepEqual(conseiller('coince').actions.map((a) => a.id), ['depart', 'oeuvre']);
   assert.ok(conseiller('fiche', { anomalie: true, suspecte: true }).actions.some((a) => a.id === 'enquete'));
+});
+
+test('mode Clippy : choisi et mémorisé, il ignore le silence et n’attend jamais', () => {
+  const p = normaliserPreferences({ frequence: 'clippy', silence: true });
+  assert.equal(p.frequence, 'clippy');
+  assert.equal(peutIntervenir(p, 0, 1), true);
+  assert.equal(peutIntervenir({ ...p, frequence: 'parfois' }, 0, 1), false);
+  assert.equal(repliqueClippy(REPLIQUES_CLIPPY.length), REPLIQUES_CLIPPY[0]);
+  assert.equal(repliqueClippy(-1), REPLIQUES_CLIPPY.at(-1));
 });

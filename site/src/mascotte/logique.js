@@ -5,7 +5,20 @@ export const FREQUENCES = {
   souvent: { libelle: 'Souvent', pause: 10_000, immobile: 12_000 },
   parfois: { libelle: 'Parfois', pause: 45_000, immobile: 25_000 },
   rarement: { libelle: 'Rarement', pause: 180_000, immobile: 75_000 },
+  // Bonus du défi CESI : la mascotte d'antan, volontairement envahissante, pour comparer avec le réglage sobre.
+  clippy: { libelle: 'Mode Clippy (insistant, pour comparer)', pause: 0, immobile: 5_000, relance: 20_000 },
 };
+
+/** Répliques du mode Clippy : il veut aider, tout le temps, même quand rien ne l'exige. */
+export const REPLIQUES_CLIPPY = [
+  'On dirait que vous visitez un musée ! Voulez-vous de l’aide pour visiter un musée ?',
+  'Vous regardez une œuvre ! Je peux vous expliquer ce qu’est une œuvre.',
+  'Cela fait vingt secondes que je n’ai rien dit. Tout va bien ? Vraiment ?',
+  'Astuce : pour avancer, il faut avancer. Voulez-vous que je vous le redise ?',
+  'Je remarque que vous n’avez pas cliqué sur moi. Est-ce un oubli ?',
+  'Hou hou ! Je suis toujours là ! Juste au cas où.',
+];
+export const repliqueClippy = (rang) => REPLIQUES_CLIPPY[((rang % REPLIQUES_CLIPPY.length) + REPLIQUES_CLIPPY.length) % REPLIQUES_CLIPPY.length];
 
 export function normaliserPreferences(brut, { petitEcran = false } = {}) {
   const p = brut && typeof brut === 'object' ? brut : {};
@@ -16,9 +29,9 @@ export function normaliserPreferences(brut, { petitEcran = false } = {}) {
   };
 }
 
-/** Hubert peut-il intervenir de lui-même ? Le silence prime ; l'urgence ignore la pause. */
+/** Hubert peut-il intervenir de lui-même ? Le silence prime (sauf en mode Clippy, qui l'ignore exprès) ; l'urgence ignore la pause. */
 export function peutIntervenir(preferences, derniere, maintenant, urgent = false) {
-  if (preferences.silence) return false;
+  if (preferences.silence && preferences.frequence !== 'clippy') return false;
   return urgent || maintenant - derniere >= FREQUENCES[preferences.frequence].pause;
 }
 

@@ -2,7 +2,7 @@
 // lors d'une intervention spontanée.
 import { el } from '../ui/dom.js';
 import { hibou } from './dessin.js';
-import { FREQUENCES, conseiller, normaliserPreferences, peutIntervenir } from './logique.js';
+import { FREQUENCES, conseiller, normaliserPreferences, peutIntervenir, repliqueClippy } from './logique.js';
 
 const CLE = 'musee.hubert.2'; // nouvelle clé : Hubert est désormais silencieux par défaut
 
@@ -40,10 +40,17 @@ export function creerHubert({ conteneur, annonces, surAction }) {
     ...Object.entries(FREQUENCES).map(([valeur, f]) => el('option', { value: valeur }, f.libelle)),
   );
   const reduire = el('button', { type: 'button', class: 'bouton secondaire' }, 'Réduire');
+  const sobre = el('button', { type: 'button', class: 'bouton' }, 'Revenir au réglage sobre');
+  const bandeauClippy = el('div', { class: 'hubert-clippy' },
+    el('p', {}, 'Mode Clippy : Hubert en fait trop, exprès, comme les mascottes d’antan. Comparez avec le réglage sobre.'),
+    sobre);
+  let rangClippy = 0;
+  let relance = 0;
   const panneau = el(
     'div',
     { class: 'hubert-panneau', id: 'hubert-panneau' },
     el('p', { class: 'hubert-nom' }, 'Hubert, hibou-guide de 2046'),
+    bandeauClippy,
     texte,
     actions,
     el(
@@ -71,13 +78,45 @@ export function creerHubert({ conteneur, annonces, surAction }) {
     pastille.hidden = !nouveau;
     silence.checked = preferences.silence;
     frequence.value = preferences.frequence;
+    bandeauClippy.hidden = !enClippy();
     document.body.classList.toggle('hubert-ouvert', !ferme);
+    document.body.classList.toggle('hubert-mode-clippy', enClippy());
   }
+
+  const enClippy = () => preferences.frequence === 'clippy';
+
+  /** Mode Clippy : une relance toutes les 20 s, panneau rouvert d'office (sans jamais prendre le focus). */
+  function relancer() {
+    clearInterval(relance);
+    if (!enClippy()) return;
+    relance = setInterval(() => {
+      if (retrait || !enClippy()) return;
+      texte.textContent = repliqueClippy(rangClippy++);
+      actions.replaceChildren(...boutonsPour([{ id: 'clippy-oui', libelle: 'Oui, aidez-moi !' }, { id: 'clippy-non', libelle: 'Non merci' }]));
+      preferences.reduit = false;
+      nouveau = false;
+      annonces.textContent = `Hubert : ${texte.textContent}`;
+      dessiner();
+    }, FREQUENCES.clippy.relance);
+  }
+  sobre.addEventListener('click', () => {
+    preferences.frequence = 'parfois';
+    ecrire(preferences);
+    relancer();
+    remplir();
+    dessiner();
+    frequence.focus();
+  });
 
   function boutonsPour(liste) {
     return liste.map((a) => {
       const b = el('button', { type: 'button', class: 'bouton', 'data-action': a.id }, a.libelle);
-      b.addEventListener('click', () => surAction(a.id));
+      b.addEventListener('click', () => {
+        // Réponses du mode Clippy : quoi qu'on réponde, il insiste.
+        if (a.id === 'clippy-oui') texte.textContent = 'Super ! Je ne sais pas encore comment, mais je reviens dans vingt secondes.';
+        else if (a.id === 'clippy-non') texte.textContent = 'Très bien ! Je vous redemande dans vingt secondes, au cas où vous changeriez d’avis.';
+        else surAction(a.id);
+      });
       return b;
     });
   }
@@ -123,9 +162,12 @@ export function creerHubert({ conteneur, annonces, surAction }) {
   frequence.addEventListener('change', () => {
     preferences.frequence = frequence.value;
     ecrire(preferences);
+    relancer();
+    dessiner();
   });
 
   dessiner();
+  relancer();
 
   return {
     /** Changement de page : le conseil affiché suit le visiteur. */
@@ -144,7 +186,8 @@ export function creerHubert({ conteneur, annonces, surAction }) {
       situation = nom;
       contexte = c;
       remplir();
-      // Réduit, il reste réduit : une pastille signale le conseil.
+      // Mode Clippy : il s'ouvre d'office. Sinon, réduit, il reste réduit : une pastille signale le conseil.
+      if (enClippy() && !retrait) preferences.reduit = false;
       nouveau = ferme();
       annonces.textContent = ferme() ? 'Hubert a un conseil pour vous (touche H).' : `Hubert : ${texte.textContent}`;
       dessiner();

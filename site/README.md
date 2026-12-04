@@ -54,6 +54,8 @@ Mascotte originale (dessin SVG dans `src/mascotte/dessin.js`), en texte uniqueme
 | Chrono à 5 minutes puis 1 minute | désactive le chrono |
 | Anomalie du registre | ouvre l’enquête, puis guide ses étapes |
 
+**Mode Clippy** (bonus du défi CESI, dans « Fréquence ») : Hubert devient volontairement envahissant, comme les mascottes d’antan. Il s’ouvre d’office à chaque occasion, ignore le silence, relance toutes les 20 s (« On dirait que vous visitez un musée ! ») et son bouton sautille, sans jamais prendre le focus et sans animation si les animations sont réduites. Un bandeau rappelle que c’est voulu et propose « Revenir au réglage sobre ».
+
 Il se réduit, se met en silence (aucune intervention spontanée) et sa fréquence se règle (délai minimal entre deux aides de même nature, et délai d’immobilité). Les préférences sont mémorisées sur l’appareil. Il ne prend jamais le focus de lui-même ; son clignement d’yeux respecte `prefers-reduced-motion`.
 
 ## Détective de données
