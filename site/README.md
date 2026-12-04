@@ -189,7 +189,7 @@ Un hall pentagonal, les cinq salles autour (la salle principale face au départ)
 
 Par défaut, le visiteur est **la statue** (`public/modeles/statue.glb`) : un empereur romain en marbre veiné, couronné de lauriers dorés, en tunique et toge, généré par `musee/scripts/personnage_statue.py` à partir du visiteur Rocketbox `Male_Adult_08` (mêmes squelette et animations, même licence MIT). Les humains restent accessibles : `?visiteur=1` (visiteuse), `?visiteur=2` (visiteur).
 
-**Éveil** (`src/trois/eveil.js`) : en arrivant par le hall (`#/3d` ou `#/3d/hall`), une fois par session, la statue est sur son socle en plein jour ; la nuit tombe, elle tremble, bouge tête, doigts, épaules, bras et jambe, perd poussière et éclats, descend de son socle, puis le visiteur prend la main (environ 17 s, bandes noires, Échap ou « Passer »). Mouvement réduit : simple fondu. `?eveil=1` force la séquence, `?eveil=0` la retire.
+**Éveil** (`src/trois/eveil.js`) : en arrivant par le hall (`#/3d` ou `#/3d/hall`), une fois le chargement des salles terminé (à chaque chargement de page), la statue est sur son socle en plein jour ; la nuit tombe, elle tremble, bouge tête, doigts, épaules, bras et jambe, perd poussière et éclats, descend de son socle, puis le visiteur prend la main (environ 17 s, bandes noires, Échap ou « Passer »). Mouvement réduit : simple fondu. `?eveil=1` force la séquence, `?eveil=0` la retire.
 
 **Ambiance** (`src/trois/ambiance.js`) : une valeur `nuit` de 0 (jour) à 1 (nuit), appliquée pour l'instant à l'exposition et à la teinte de la chaîne d'images (`rendu.ambiance`). Console : `document.querySelector('.visite').visite.definirAmbiance(0.5)`.
 

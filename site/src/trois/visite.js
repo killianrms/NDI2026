@@ -80,6 +80,12 @@ let memoire = null;
 // Les touches tapées dans le panneau d'Hubert ou un champ ne déplacent pas le visiteur.
 const horsVisite = (cible) => cible instanceof Element && cible.closest('.hubert, .salles-3d, input, select, textarea');
 
+// Éveils déjà joués depuis le chargement de la page (même interface que sessionStorage).
+const eveilsVus = (() => {
+  const valeurs = new Map();
+  return { getItem: (c) => valeurs.get(c) ?? null, setItem: (c, v) => valeurs.set(c, v) };
+})();
+
 /**
  * @param {object} options
  * @param {string} options.depart identifiant d'une salle, ou `hall`
@@ -720,16 +726,16 @@ async function monterVisite({
     monde.reglerOmbres(QUALITES[niveau]);
     afficherQualite(niveau);
   });
-  // Ambiance jour ou nuit (ambiance.js) et éveil de la statue (eveil.js) : une fois par session, par le hall.
+  // Ambiance jour ou nuit (ambiance.js) et éveil de la statue (eveil.js) : par le hall, après le chargement.
   const ambiance = creerAmbiance(rendu);
   ambiance.surChangement((n) => monde.definirNuit(n));
   let eveil = null;
-  let stockage = null;
-  try {
-    stockage = sessionStorage;
-  } catch {
-    /* stockage indisponible */
-  }
+  // L'éveil se joue à chaque chargement de la page : mémorisé dans la session, un rechargement
+  // pendant ou après le chargement le faisait disparaître avant qu'on l'ait vu.
+  const stockage = eveilsVus;
+  // Le temps de la séquence ne part que salles chargées, écran retiré, puis après un court répit.
+  let departEveil = Infinity;
+  const REPIT = 1200; // ms
   const urlPersonnage = `${base}modeles/visiteur.glb`;
   let eveilPrevu = Boolean(personnage)
     && doitEveiller({ depart: idDepart, memoire, statue: estStatue(urlPersonnage), recherche: location.search, stockage });
@@ -812,8 +818,11 @@ async function monterVisite({
       return;
     }
     if (eveil) {
-      // Séquence d'ouverture : la statue et la caméra sont pilotées par eveil.js.
-      eveil.animer(chargement ? 0 : dt);
+      // Séquence d'ouverture : la statue et la caméra sont pilotées par eveil.js. Elle reste immobile
+      // tant que le chargement continue (même après « Entrer maintenant » : les à-coups la mangeaient).
+      const { pretes, echecs, total } = ecran.etat;
+      if (departEveil === Infinity && !chargement && pretes + echecs >= total) departEveil = instant + REPIT;
+      eveil.animer(instant < departEveil ? 0 : dt);
       // Hubert arrive en volant vers la fin de l'éveil, jusqu'à sa place de suivi (pas de saut ensuite).
       // eveil peut s'être terminé pendant animer() (surFin le remet à null) : Hubert est alors arrivé.
       const u = eveil ? (eveil.temps() - ARRIVEE.debut) / ARRIVEE.duree : 1;

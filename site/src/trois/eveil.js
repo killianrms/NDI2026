@@ -3,7 +3,7 @@
 // bouge la tête, les doigts, les épaules, baisse le bras, lève la jambe, perd de la poussière et des
 // éclats de pierre, se libère, descend de son socle, et le visiteur prend la main.
 // Caméra cinématique et bandes noires ; Échap ou « Passer » abrège ; mouvement réduit : simple fondu.
-// Jouée une fois par session, seulement en arrivant par le hall.
+// Jouée une fois par chargement de page, en arrivant par le hall.
 import * as THREE from 'three';
 
 export const DUREE = 17.5; // s
@@ -19,7 +19,7 @@ const impulsion = (a, b, t) => (t <= a || t >= b ? 0 : Math.sin((Math.PI * (t - 
 
 /**
  * Faut-il jouer l'éveil ? Seulement pour la statue, en arrivant par le hall, sans position mémorisée,
- * et une fois par session. `?eveil=1` force la séquence, `?eveil=0` la retire.
+ * et une fois par chargement de page. `?eveil=1` force la séquence, `?eveil=0` la retire.
  */
 export function doitEveiller({ depart, memoire = null, statue = true, recherche = '', stockage = null }) {
   const force = new URLSearchParams(recherche).get('eveil');
