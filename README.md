@@ -47,6 +47,20 @@ Accès : https://ndi-musee-default-dotiste.ndi.doit-mtp.fr/#/enquete/hasards-heu
 5. Accepter la correction, ou laisser l'anomalie à vérifier avec un motif obligatoire.
 6. Le journal des décisions (date, choix, motif, valeurs) reste consultable sur l'appareil ; les fiches ne sont jamais modifiées.
 
+**Où trouver le contrôle** : sur cette page (aussi par le lien « Mener l’enquête sur ce résultat » de la salle Les Hasards Heureux).
+**Rejouer le cas** : « Rejouer le calcul » pas à pas ou « Tout afficher », puis « Recommencer le calcul ». Pour repartir de zéro (journal vide), ouvrir la page en navigation privée.
+
+### Trois captures
+
+![Résultat à vérifier : 5, avec les fiches sources et la règle](docs/data-detective/1-resultat.png)
+*1. Le résultat : 5 découvertes, « Non vérifié », avec les fiches sources et la règle.*
+
+![Calcul rejoué : la fiche F-05 est un doublon de F-04](docs/data-detective/2-incoherence.png)
+*2. L’incohérence : en rejouant le calcul, la fiche F-05 répète F-04 ; 5 devient 4.*
+
+![Journal : correction acceptée avec date et motif](docs/data-detective/3-decision.png)
+*3. La décision enregistrée : correction acceptée, datée, avec son motif.*
+
 ## Défi CESI : Mascotte
 
 **Concept.** Hubert, chouette de marbre originale revenue de 2046, guide le musée : il vole près du visiteur,
