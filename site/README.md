@@ -98,7 +98,9 @@ Adresse : `#/ensemble` (lien d’invitation : `#/ensemble/<code>`). Une personne
 
 - *Modération* : aucune. Rien ne filtre les messages ; seule la connaissance du code donne accès. La page le dit et conseille de ne le partager qu’avec des personnes de confiance. Toutes les données reçues sont validées et nettoyées (longueur, caractères de contrôle, adresses limitées aux pages du musée) et affichées comme du texte, jamais comme du HTML.
 - *Persistance* : quand tout le monde a quitté le salon, il n’existe plus. Un absent ne reçoit pas les messages envoyés sans lui ; chacun n’a que l’historique de ce qu’il a vu.
-- *Confiance* : chacun déclare lui-même son pseudo et son lieu, rien ne les certifie. Les relais publics voient qu’un salon existe (sans pouvoir lire son contenu) et peuvent être indisponibles. Certains réseaux d’entreprise bloquent WebRTC sans serveur TURN : la connexion directe échoue alors et le panneau reste « en attente ».
+- *Confiance* : chacun déclare lui-même son pseudo et son lieu, rien ne les certifie. Les relais publics voient qu’un salon existe (sans pouvoir lire son contenu) et peuvent être indisponibles. Certains réseaux bloquent la liaison directe (Wi-Fi d’école qui isole les appareils, pare-feu d’entreprise) : les deux navigateurs se trouvent, mais ne peuvent pas se relier. Le panneau l’annonce alors (« liaison bloquée ») et conseille un autre réseau.
+
+**Relais TURN (facultatif).** Pour ces réseaux, on peut ajouter un relais TURN : il ne fait que transmettre des paquets chiffrés de bout en bout, sans pouvoir les lire, et ne sert que si la liaison directe échoue. Il se règle au build dans `site/.env.production` : `VITE_TURN_URLS` (adresses séparées par des virgules), `VITE_TURN_USER`, `VITE_TURN_PASS`. Ces identifiants finissent dans le JavaScript public : n’utiliser qu’un compte gratuit et plafonné. Le relais public sans compte (Open Relay) ne répond plus en décembre 2026.
 
 **Essai sur une seule machine** : deux onglets suffisent (chaque onglet a sa propre identité). Les deux partagent le stockage local, le journal évite donc d’enregistrer deux fois le même message.
 
