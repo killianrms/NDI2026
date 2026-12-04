@@ -1147,6 +1147,7 @@ def main():
         return
     W.convertir_en_mesh()
     tris = W.triangles()
+    print("DOUBLE FACE", C.double_face(), "materiaux", flush=True)
     taille = W.exporter_glb(GLB)
     ecrire_json(tris, taille)
     print(f"EXPORT {GLB} | triangles {tris} | {taille / 1e6:.2f} Mo | {time.time() - t0:.0f}s", flush=True)

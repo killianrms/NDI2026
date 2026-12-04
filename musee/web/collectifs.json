@@ -12,7 +12,7 @@
   "unites": "mètres, Y vers le haut (glTF)",
   "repere": "gltf",
   "triangles": 85761,
-  "taille_octets": 6498216,
+  "taille_octets": 6498444,
   "depart": {
     "noeud": "depart_visiteur",
     "position": [

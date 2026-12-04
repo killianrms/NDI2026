@@ -323,6 +323,7 @@ def construire(cfg):
     print("ENREGISTRE", BLEND, flush=True)
     if "--sans-export" in sys.argv:
         return
+    print("DOUBLE FACE", C.double_face(), "materiaux", flush=True)
     W.convertir_en_mesh()
     tris = W.triangles()
     taille = W.exporter_glb(GLB)

@@ -659,3 +659,21 @@ def arcades(nom, s, mur, positions, m, mat, largeur=2.6, h_pied=3.2, saillie=0.1
         pts = [(base @ Vector((sg * (uc + r * math.cos(math.pi * t / 16)), -saillie / 2, h_pied + 0.1
                                + r * math.sin(math.pi * t / 16))))[:] for t in range(17)]
         K.tube(f"{nom}_arc{k}", pts, 0.09, mat, col="Architecture")
+
+
+def double_face(collections=("Architecture", "Decor")):
+    """Materiaux de l'architecture et du decor affiches des deux cotes (doubleSided en glTF) : une voute,
+    une roche ou un rideau vus de l'autre cote ne laissent plus de trou dans le site."""
+    vus = set()
+    for nom in collections:
+        col = bpy.data.collections.get(nom)
+        if not col:
+            continue
+        for ob in col.all_objects:
+            if ob.type not in {"MESH", "CURVE", "FONT"} or not ob.data:
+                continue
+            for mat in getattr(ob.data, "materials", []):
+                if mat and mat.name not in vus:
+                    mat.use_backface_culling = False
+                    vus.add(mat.name)
+    return len(vus)
