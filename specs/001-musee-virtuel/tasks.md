@@ -62,6 +62,15 @@ l'écran poker affiche « IA contre 4 ». Scripts, `.blend`, `.glb` et `.json` r
 - [ ] T042 Vérifier en ligne les faits non contrôlés (téléphone 2007, vol sur Mars, Higgs, CRISPR, trou noir,
   quiz 2011, go 2016, PNAS 2018, bloc 2009, RGPD) et relire les œuvres imaginées
 
+- [ ] T043 (Claude de Julian) Salles uniques, plus de boîtes rectangulaires : dans l'enveloppe `nef-15x20`
+  (contrat inchangé : entrée de 4 m en +Z, `col_*`, `sol_*`, identifiants), donner à chaque salle son propre
+  volume : rotonde à coupole, octogone, voûte en berceau, estrades et niveaux, alcôves, pans obliques,
+  verrière percée. Prévoir de vraies ouvertures (fenêtres, verrière) et des luminaires modélisés : le site
+  ajoute la nuit, le clair de lune et des rayons à travers ces ouvertures. Livrer salle par salle
+
+Lots du Claude de Clément (2 h) : T044 superposition de textures du mur côté hall et saccades ; T045 personnage
+statue (buste de César au corps sculpté) et animation d'éveil ; T046 nuit, clair de lune, rayons lumineux, grain.
+
 ## Après la carte it. 1
 
 - [x] T030 Salles ouvertes sans porte : remplacée par la nef et le gabarit `nef-15x20`
