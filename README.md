@@ -53,7 +53,7 @@ Accès : https://ndi-musee-default-dotiste.ndi.doit-mtp.fr/#/enquete/hasards-heu
 aide selon le contexte et se tait quand on le veut. Texte seul, sans son ni service externe.
 
 **Important : Hubert est discret par défaut** (réduit et silencieux, il ne parle que si on clique sur lui).
-Pour voir ses interventions spontanées : bouton hibou en haut à droite (ou touche **H**), « Réglages d’Hubert »,
+Pour voir ses interventions spontanées : bouton hibou à droite de l’écran (ou touche **H**), « Réglages d’Hubert »,
 **décocher « Silence »**.
 
 **Scénario de 3 minutes** (après avoir décoché « Silence ») :
@@ -156,7 +156,7 @@ Référence au thème : le casino parie sur les réussites de l'Humanité, pass�
 
 Ce qui est partagé : position et avatar en 3D, salle ou page consultée, messages. Code : `site/src/defis/p2p/` et `site/src/trois/compagnons3d.js`.
 
-## Ce qui transite où
+### Ce qui transite où
 
 Le site est entièrement statique : **nous n'écrivons et n'hébergeons aucun back-end**.
 
@@ -168,7 +168,7 @@ En visite 3D, les compagnons se voient avec leur pseudo ; le panneau « Compagno
 | Hébergement statique (nginx) | sert les fichiers du site | aucun échange entre visiteurs |
 | WebRTC avec [Trystero](https://github.com/dmotz/trystero) | positions, lieux et messages, de navigateur à navigateur | chemin normal |
 | Relais Nostr publics | signalisation, chiffrée avec le code du salon | présentation des navigateurs |
-| Chemin de secours par les mêmes relais | **seulement si le réseau bloque la liaison directe** : échanges chiffrés (AES-GCM, clé tirée du code par PBKDF2), événements éphémères | composant ambigu, assumé : les relais transportent alors des données qu'ils ne peuvent pas lire. Le panneau l'annonce au visiteur. |
+| Chemin de secours par les mêmes relais | **quand aucune liaison directe n’est établie** (échec détecté, ou personne relié directement après 3 s) : échanges chiffrés (AES-GCM, clé tirée du code par PBKDF2), événements éphémères | composant ambigu, assumé : les relais transportent alors des données qu'ils ne peuvent pas lire. Quand le blocage est détecté, le panneau l’annonce au visiteur. |
 | Relais TURN (facultatif, désactivé par défaut) | réseaux très fermés | ne transmet que des paquets chiffrés |
 
 - **Code économisé** : ni API, ni base de données, ni comptes, ni WebSocket à maintenir. La fonction tient dans `site/src/defis/p2p/`.
