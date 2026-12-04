@@ -291,7 +291,12 @@ function construireHall(salles) {
   );
   plan.position.set(0, 1.2, 0.05);
   plan.rotation.x = -0.75;
-  pupitre.add(bloc(0.16, 1.1, 0.16, bois, -0.55, 0.55, -0.15), bloc(0.16, 1.1, 0.16, bois, 0.55, 0.55, -0.15), plan);
+  // Le plan n'a qu'une face : un panneau de bois derrière lui, sinon il disparaît vu de dos.
+  const dos = bloc(1.58, 1.58, 0.05, bois, 0, 0, 0);
+  dos.rotation.x = plan.rotation.x;
+  dos.position.copy(plan.position).addScaledVector(new THREE.Vector3(0, 0, 1).applyEuler(plan.rotation), -0.03);
+  // Les pieds montent jusqu'au panneau.
+  pupitre.add(bloc(0.16, 1.36, 0.16, bois, -0.55, 0.68, -0.15), bloc(0.16, 1.36, 0.16, bois, 0.55, 0.68, -0.15), dos, plan);
   return { coque: hall, enseignes, pupitre };
 }
 
