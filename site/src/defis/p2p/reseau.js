@@ -79,7 +79,7 @@ export async function rejoindre(code, { surPersonnes, surMessage, surErreur = ()
     appId: APP_ID, code, relais,
     surDonnee: (d) => {
       if (!d || typeof d.id !== 'string' || d.id === monId) return;
-      activerSecours(true);
+      activerSecours(false);
       if (d.t === 'etat') {
         const e = etatValide(d);
         // Un nouvel appareil se présente : on lui répond aussitôt, sans attendre le battement.
@@ -97,6 +97,12 @@ export async function rejoindre(code, { surPersonnes, surMessage, surErreur = ()
     else if (ERREURS[e.code]) surErreur({ code: e.code, texte: ERREURS[e.code], relais: Boolean(e.turnConfigured) });
   });
   if (forcerSecours) activerSecours(true);
+  // Sans attendre que le navigateur renonce à la liaison directe (15 à 30 s) : après 3 s sans compagnon
+  // relié directement, on se présente aussi par les relais. Si la liaison directe arrive ensuite, elle
+  // prend le relais et les doublons sont écartés.
+  const attente = setTimeout(() => {
+    if (!directes().length) activerSecours(false);
+  }, 3000);
   // Page fermée ou rechargée : on prévient les autres pour ne pas laisser de compagnon fantôme.
   const auRevoir = () => {
     if (secoursActif) secours.publier({ t: 'depart', id: monId }).catch(() => {});
@@ -139,6 +145,7 @@ export async function rejoindre(code, { surPersonnes, surMessage, surErreur = ()
       return message.send(m);
     },
     quitter: () => {
+      clearTimeout(attente);
       removeEventListener('pagehide', auRevoir);
       clearInterval(battement);
       if (secoursActif) secours.publier({ t: 'depart', id: monId }).catch(() => {});
