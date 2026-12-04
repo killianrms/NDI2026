@@ -37,7 +37,7 @@ export const LUMIERE_NUIT = {
   lustres: { couleur: [1, 0.62, 0.32], intensite: 0.52 },
   projecteurs: { teinte: 0.38, intensite: 0.65 },
   plafonniers: 0.45, dalles: 0.3, vue: [0.07, 0.09, 0.18],
-  rayons: { couleur: [0.5, 0.64, 1], intensite: 0.075 },
+  rayons: { couleur: [0.5, 0.64, 1], intensite: 0.13 },
   halos: 0.45, lampes: 0.55,
   brouillard: { couleur: [0.03, 0.04, 0.065], densite: 0.02 },
   bloom: 0.25,
@@ -86,9 +86,9 @@ function toile(taille, dessiner) {
 const textureCroisee = () => toile(256, (c, n) => {
   c.fillStyle = '#000';
   c.fillRect(0, 0, n, n);
-  c.filter = 'blur(5px)';
+  c.filter = 'blur(18px)'; // lumière diffuse : la croisée se devine, sans contour
   c.fillStyle = '#fff';
-  const m = 14;
+  const m = 34;
   for (let i = 0; i < 2; i++) {
     for (let j = 0; j < 3; j++) {
       c.fillRect(m + (i * (n - m)) / 2, m + (j * (n - m)) / 3, (n - m) / 2 - m, (n - m) / 3 - m);
@@ -113,7 +113,7 @@ const textureFlaque = () => toile(128, (c, n) => {
  * Prisme d'un rayon : les quatre faces latérales, de la fenêtre (k = 0) jusqu'au bout (k = 1).
  * `coins` : sommets de l'ouverture dans l'ordre du contour.
  */
-function prisme(coins, d, longueur, { positions, ks, forces }, force = 1) {
+function prisme(coins, d, longueur, { positions, ks, forces, us }, force = 1) {
   const centre = coins.reduce((s, c) => s.add(c), new THREE.Vector3()).divideScalar(coins.length).addScaledVector(d, longueur / 2);
   const n = new THREE.Vector3();
   const e1 = new THREE.Vector3();
@@ -126,8 +126,10 @@ function prisme(coins, d, longueur, { positions, ks, forces }, force = 1) {
     if (n.dot(e1.subVectors(a, centre)) < 0) [a, b] = [b, a];
     const a2 = a.clone().addScaledVector(d, longueur);
     const b2 = b.clone().addScaledVector(d, longueur);
-    for (const [p, k] of [[a, 0], [b, 0], [b2, 1], [a, 0], [b2, 1], [a2, 1]]) {
+    // u : 0 et 1 sur les deux arêtes de la face, pour les fondre.
+    for (const [p, k, u] of [[a, 0, 0], [b, 0, 1], [b2, 1, 1], [a, 0, 0], [b2, 1, 1], [a2, 1, 0]]) {
       positions.push(p.x, p.y, p.z);
+      us.push(u);
       ks.push(k);
       forces.push(force);
     }
@@ -269,21 +271,27 @@ export function creerEclairage(scene, { reduit = animationsReduites } = {}) {
   const face = pow(abs(dot(normalView, positionViewDirection)), float(2.2));
   const fondu = pow(float(1).sub(k), float(1.7)).mul(smoothstep(0, 0.06, k)).mul(attribute('force', 'float'));
   // Pas d'arête nette là où le prisme traverse le sol.
-  const sol = smoothstep(0, 1.4, positionWorld.y);
+  const sol = smoothstep(0, 2.6, positionWorld.y);
+  // Arêtes fondues : un faisceau n'a pas de contour.
+  const u = attribute('u', 'float');
+  const bords = pow(u.mul(float(1).sub(u)).mul(4), float(1.6));
   // Volumes interdits (dessous des terrasses du hall) : boîtes vides tant que le hall n'est pas chargé.
   let libreSous = float(1);
   for (const b of boitesCachees) {
-    const dans = step(b.min.x, positionWorld.x).mul(step(positionWorld.x, b.max.x))
-      .mul(step(b.min.z, positionWorld.z)).mul(step(positionWorld.z, b.max.z)).mul(step(positionWorld.y, b.max.y));
+    // Coupure complète sous la terrasse, en dégradé de 1,2 m autour.
+    const dans = smoothstep(b.min.x.sub(1.2), b.min.x, positionWorld.x).mul(float(1).sub(smoothstep(b.max.x, b.max.x.add(1.2), positionWorld.x)))
+      .mul(smoothstep(b.min.z.sub(1.2), b.min.z, positionWorld.z)).mul(float(1).sub(smoothstep(b.max.z, b.max.z.add(1.2), positionWorld.z)))
+      .mul(step(positionWorld.y, b.max.y));
     libreSous = libreSous.mul(float(1).sub(dans));
   }
-  const proche = smoothstep(0.6, 3.5, positionView.z.negate());
+  // Le faisceau s'efface bien avant qu'on y entre.
+  const proche = smoothstep(2, 11, positionView.z.negate());
   matRayons.colorNode = couleurRayons;
-  matRayons.opacityNode = face.mul(fondu).mul(proche).mul(sol).mul(libreSous).mul(forceRayons);
+  matRayons.opacityNode = face.mul(bords).mul(fondu).mul(proche).mul(sol).mul(libreSous).mul(forceRayons);
   const rayons = new THREE.Mesh(new THREE.BufferGeometry(), matRayons);
   rayons.frustumCulled = false;
   rayons.renderOrder = 2;
-  const sommetsRayons = { positions: [], ks: [], forces: [] };
+  const sommetsRayons = { positions: [], ks: [], forces: [], us: [] };
 
   // Motifs des croisées au sol (fenêtres que le vrai soleil n'atteint pas).
   const matMotifs = new THREE.MeshBasicMaterial({
@@ -344,6 +352,7 @@ export function creerEclairage(scene, { reduit = animationsReduites } = {}) {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(sommetsRayons.positions, 3));
     g.setAttribute('k', new THREE.Float32BufferAttribute(sommetsRayons.ks, 1));
+    g.setAttribute('u', new THREE.Float32BufferAttribute(sommetsRayons.us, 1));
     g.setAttribute('force', new THREE.Float32BufferAttribute(sommetsRayons.forces, 1));
     g.computeVertexNormals();
     rayons.geometry.dispose();
@@ -393,7 +402,9 @@ export function creerEclairage(scene, { reduit = animationsReduites } = {}) {
       }
     }
     if (longueur < 0.5) return;
-    prisme(coins, d, longueur, sommetsRayons);
+    // Pas de volume dans les salles (appel avec `motif`) : trop petites, le faisceau coupait les murs
+    // en lignes nettes. Elles gardent la tache douce au sol et la poussière.
+    if (!motif) prisme(coins, d, longueur, sommetsRayons);
     if (motif) {
       // coins : bas-gauche, haut-gauche, haut-droite, bas-droite (vus de l'intérieur)
       const uvs = [[0, 0], [0, 1], [1, 1], [1, 0]];
@@ -615,7 +626,7 @@ export function creerEclairage(scene, { reduit = animationsReduites } = {}) {
     appliquer(r) {
       couleurRayons.value.setRGB(...r.rayons.couleur);
       forceRayons.value = r.rayons.intensite;
-      matMotifs.color.setRGB(...r.rayons.couleur).multiplyScalar(r.rayons.intensite * 5);
+      matMotifs.color.setRGB(...r.rayons.couleur).multiplyScalar(r.rayons.intensite * 2.2);
       forceHalos.value = r.halos;
       ampoules.material.color.setRGB(AMBRE[0] * 4, AMBRE[1] * 4, AMBRE[2] * 4).multiplyScalar(0.25 + 0.75 * r.lampes);
       flaques.material.color.setRGB(...AMBRE).multiplyScalar(0.9 * r.lampes);
