@@ -3,7 +3,7 @@ import { creerChrono } from './chrono/affichage.js';
 import { pageCasino } from './defis/casino/page.js';
 import { pageCyber } from './defis/cyber/page.js';
 import { pagePari } from './defis/pari/page.js';
-import { reprendre } from './defis/p2p/compagnon.js';
+import { DEBUG as DEBUG_P2P, compagnonsEn3d, ecouterPoses, journaliser, partagerPose, reprendre } from './defis/p2p/compagnon.js';
 import { pageEnsemble } from './defis/p2p/page.js';
 import { cleDecouverte, comparer, derniereDecision, etatResultat, lireJournal } from './enquete/logique.js';
 import { creerHubert } from './mascotte/hubert.js';
@@ -214,7 +214,10 @@ async function ouvrir3d(salle, courante) {
       estSuspendue: enJeu,
     });
     if (courante !== generation) nouvelle.arreter();
-    else visite = nouvelle;
+    else {
+      visite = nouvelle;
+      brancherCompagnons(nouvelle);
+    }
   } catch (erreur) {
     console.error(erreur);
     if (courante !== generation) return;
@@ -222,6 +225,42 @@ async function ouvrir3d(salle, courante) {
     etat.textContent = 'La 3D ne peut pas démarrer sur cet appareil. Utilisez la visite cinématique (lien en haut de page).';
     etat.classList.add('erreur');
   }
+}
+
+/**
+ * Visite à plusieurs en 3D : on envoie sa position (5 fois par seconde en marchant, toutes les 2 s à l'arrêt,
+ * rien hors salon) et on affiche les compagnons présents dans la 3D.
+ */
+let finCompagnons = () => {};
+async function brancherCompagnons(v) {
+  const { creerCompagnons3d } = await import('./trois/compagnons3d.js');
+  if (visite !== v) return;
+  const compagnons = creerCompagnons3d(v, base, journaliser);
+  journaliser('visite 3D prête : compagnons branchés');
+  if (DEBUG_P2P) globalThis.__visite3d = v;
+  const arreterEcoute = ecouterPoses((p) => {
+    if (compagnonsEn3d().has(p.pseudo)) compagnons.placer(p.pseudo, p);
+    else journaliser('position ignorée : pas en 3D selon son lieu', p.pseudo, JSON.stringify([...compagnonsEn3d()]));
+  });
+  let derniere = null;
+  let quand = 0;
+  const minuteur = setInterval(() => {
+    const p = v.pose();
+    const pose = { x: Math.round(p.x * 100) / 100, y: Math.round(p.y * 100) / 100, z: Math.round(p.z * 100) / 100, auSol: p.auSol };
+    const bouge = !derniere || Math.hypot(pose.x - derniere.x, pose.z - derniere.z, pose.y - derniere.y) > 0.02;
+    if (bouge || Date.now() - quand > 2000) {
+      partagerPose(pose);
+      derniere = pose;
+      quand = Date.now();
+    }
+    compagnons.garder(compagnonsEn3d());
+  }, 200);
+  finCompagnons = () => {
+    clearInterval(minuteur);
+    arreterEcoute();
+    compagnons.liberer();
+    finCompagnons = () => {};
+  };
 }
 
 /** La visite cinématique change de salle : l'adresse et Hubert suivent. */
@@ -260,6 +299,7 @@ async function afficher() {
     return;
   }
   const courante = ++generation;
+  finCompagnons();
   visite?.arreter();
   visite = null;
   cine?.quitter();

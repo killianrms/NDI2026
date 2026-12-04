@@ -58,6 +58,18 @@ export function etatValide(donnee) {
   return { pseudo: nettoyer(donnee.pseudo, TAILLE_PSEUDO) || 'Anonyme', lieu };
 }
 
+/** Position 3D d'un compagnon : nombres finis et bornés au musée, pseudo nettoyé ; sinon null. */
+export function poseValide(donnee) {
+  if (!donnee || typeof donnee !== 'object') return null;
+  const nombre = (v, max) => (Number.isFinite(v) && Math.abs(v) <= max ? v : null);
+  const x = nombre(donnee.x, 200);
+  const y = nombre(donnee.y, 50);
+  const z = nombre(donnee.z, 200);
+  const pseudo = nettoyer(donnee.pseudo, TAILLE_PSEUDO);
+  if (x === null || y === null || z === null || !pseudo) return null;
+  return { pseudo, x, y, z, auSol: donnee.auSol !== false };
+}
+
 // ---------------------------------------------------------------- journal local
 
 const cle = (code) => `musee-ensemble-${code}`;

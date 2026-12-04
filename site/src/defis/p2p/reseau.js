@@ -3,7 +3,7 @@
 // chiffrée avec le code du salon. Ensuite, lieux et messages vont de navigateur à navigateur.
 // La bibliothèque n'est chargée qu'à la demande : les visiteurs seuls ne la téléchargent jamais.
 
-import { etatValide, messageValide } from './logique.js';
+import { etatValide, messageValide, poseValide } from './logique.js';
 
 export const APP_ID = 'ndi2026-musee-reussites';
 export const MAX_PERSONNES = 6;
@@ -32,7 +32,7 @@ const ERREURS = {
  * Rejoint le salon `code`. Les rappels reçoivent des données déjà validées.
  * Rend { partager(etat), envoyer(message), quitter() }.
  */
-export async function rejoindre(code, { surPersonnes, surMessage, surErreur = () => {} }) {
+export async function rejoindre(code, { surPersonnes, surMessage, surPose = () => {}, surErreur = () => {} }) {
   const [{ joinRoom, getRelaySockets }, { ouvrirSecours, BATTEMENT_MS }] = await Promise.all([import('trystero'), import('./secours.js')]);
   // `?secours` dans l'adresse coupe la liaison directe : sert à essayer le chemin de secours sur une machine.
   const forcerSecours = new URLSearchParams(location.search).has('secours');
@@ -54,7 +54,8 @@ export async function rejoindre(code, { surPersonnes, surMessage, surErreur = ()
     await new Promise((r) => setTimeout(r, 800));
     relais = Object.keys(getRelaySockets());
   }
-  const publierEtat = () => secours.publier({ t: 'etat', id: monId, ...dernierEtat }).catch(() => {});
+  // Rien avant de connaître le pseudo : sinon les autres verraient passer un « Anonyme ».
+  const publierEtat = () => (dernierEtat.pseudo ? secours.publier({ t: 'etat', id: monId, ...dernierEtat }).catch(() => {}) : null);
   function activerSecours(annoncer) {
     if (secoursActif) return;
     secoursActif = true;
@@ -81,10 +82,14 @@ export async function rejoindre(code, { surPersonnes, surMessage, surErreur = ()
       if (!d || typeof d.id !== 'string' || d.id === monId) return;
       activerSecours(false);
       if (d.t === 'etat') {
-        const e = etatValide(d);
+        const e = typeof d.pseudo === 'string' && d.pseudo.trim() ? etatValide(d) : null;
         // Un nouvel appareil se présente : on lui répond aussitôt, sans attendre le battement.
         if (e && !parSecours.has(d.id)) publierEtat();
         if (e) parSecours.set(d.id, { ...e, vu: Date.now() });
+      } else if (d.t === 'pose') {
+        const p = poseValide(d.p);
+        if (p) surPose(p);
+        return;
       } else if (d.t === 'depart') parSecours.delete(d.id);
       else if (d.t === 'message') recevoirMessage(d.m);
       signaler();
@@ -132,12 +137,26 @@ export async function rejoindre(code, { surPersonnes, surMessage, surErreur = ()
   salon.onPeerJoin(signaler);
   salon.onPeerLeave(signaler);
   message.onMessage(recevoirMessage);
+  const pose = salon.makeAction('pose');
+  pose.onMessage((d) => {
+    const p = poseValide(d);
+    if (p) surPose(p);
+  });
+  let dernierePoseSecours = 0;
 
   return {
     partager: (valeur) => {
       dernierEtat = valeur;
       if (secoursActif) publierEtat();
       return etat.set(valeur);
+    },
+    /** Position 3D : à chaque appel en liaison directe, une fois par seconde au plus par les relais. */
+    envoyerPose: (p) => {
+      pose.send(p).catch(() => {});
+      if (secoursActif && Date.now() - dernierePoseSecours >= 1000) {
+        dernierePoseSecours = Date.now();
+        secours.publier({ t: 'pose', id: monId, p }).catch(() => {});
+      }
     },
     envoyer: async (m) => {
       dejaRecus.add(`${m.auteur}|${m.quand}|${m.texte}`);

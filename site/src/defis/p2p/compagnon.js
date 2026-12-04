@@ -11,6 +11,38 @@ import { rejoindre } from './reseau.js';
 const CLE_SESSION = 'musee-ensemble-session';
 let session = null; // { code, pseudo, liaison, personnes, journal, suivre, minuteur, dernierLieu, suivis }
 const abonnes = new Set();
+const ecouteursPose = new Set();
+/** `?p2p-debug` dans l'adresse : chaque étape de la visite à plusieurs est écrite dans la console. */
+export const DEBUG = /[?&]p2p-debug/.test(globalThis.location?.search ?? '');
+export const journaliser = (...a) => DEBUG && console.info('[p2p]', ...a);
+const posesRecues = new Map(); // pseudo -> { x, y, z, quand }
+let maPose = null;
+const compte = { envoyees: 0, recues: 0 };
+if (DEBUG) setInterval(() => journaliser('positions envoyées', compte.envoyees, 'reçues', compte.recues, 'personnes', JSON.stringify(session?.personnes ?? [])), 5000);
+
+/** La visite 3D écoute les positions des compagnons ; rend la fonction de désabonnement. */
+export function ecouterPoses(f) {
+  ecouteursPose.add(f);
+  return () => ecouteursPose.delete(f);
+}
+
+/** La visite 3D partage la position du visiteur (sans effet hors salon). */
+export function partagerPose(p) {
+  maPose = { ...p, quand: Date.now() };
+  if (!session?.liaison) return;
+  compte.envoyees += 1;
+  session.liaison.envoyerPose({ pseudo: session.pseudo, ...p });
+}
+
+/** Distance (m) entre soi et un compagnon en 3D, si les deux positions sont fraîches. */
+function distanceA(pseudo) {
+  const p = posesRecues.get(pseudo);
+  const fraiche = (x) => x && Date.now() - x.quand < 5000;
+  return fraiche(p) && fraiche(maPose) ? Math.round(Math.hypot(p.x - maPose.x, p.z - maPose.z)) : null;
+}
+
+/** Pseudos des compagnons actuellement dans la visite en 3D. */
+export const compagnonsEn3d = () => new Set((session?.personnes ?? []).filter((p) => p.lieu.startsWith('#/3d')).map((p) => p.pseudo));
 let panneau = null;
 
 const prevenir = () => abonnes.forEach((f) => f(etat()));
@@ -40,6 +72,12 @@ export async function demarrer(code, pseudo) {
       surPersonnes: (personnes) => recevoirPersonnes(courante, personnes),
       surMessage: (m) => recevoirMessage(courante, m),
       surErreur: (e) => recevoirErreur(courante, e),
+      surPose: (p) => {
+        if (session !== courante || p.pseudo === session.pseudo) return;
+        compte.recues += 1;
+        posesRecues.set(p.pseudo, { ...p, quand: Date.now() });
+        ecouteursPose.forEach((f) => f(p));
+      },
     });
     if (session !== courante) {
       liaison.quitter();
@@ -48,7 +86,10 @@ export async function demarrer(code, pseudo) {
     session.liaison = liaison;
     partagerLieu(true);
     // La visite en 3D change l'adresse sans « hashchange » : on la relit chaque seconde.
-    session.minuteur = setInterval(() => partagerLieu(false), 1000);
+    session.minuteur = setInterval(() => {
+      partagerLieu(false);
+      majPanneau(); // distances en 3D
+    }, 1000);
   } catch (erreur) {
     console.error(erreur);
     if (session === courante) ajouterLigne({ auteur: 'Musée', texte: 'Connexion impossible : vérifiez votre réseau, puis rouvrez le salon.', quand: Date.now() }, false);
@@ -97,8 +138,10 @@ function partagerLieu(force) {
   session.liaison.partager({ pseudo: session.pseudo, lieu }).catch((e) => console.error(e));
 }
 
-function recevoirPersonnes(courante, personnes) {
+function recevoirPersonnes(courante, tous) {
   if (session !== courante) return;
+  // Son propre pseudo est écarté : c'est la trace d'un onglet rechargé, pas un compagnon.
+  const personnes = tous.filter((p) => p.pseudo !== session.pseudo);
   // Annonces par pseudo : une même personne change d'identifiant quand la liaison directe relaie le secours.
   const avant = new Set(session.personnes.map((p) => p.pseudo));
   const apres = new Set(personnes.map((p) => p.pseudo));
@@ -194,7 +237,9 @@ function majPanneau() {
       const aller = lieuRejoignable(p.lieu) && !ici
         ? el('a', { class: 'bouton secondaire', href: p.lieu }, `Rejoindre ${p.pseudo}`)
         : null;
-      return el('li', {}, el('span', {}, el('strong', {}, p.pseudo), ` ${decrireLieu(p.lieu, SALLES)}${ici ? ', comme vous' : ''}.`), aller);
+      const d = distanceA(p.pseudo);
+      const loin = d === null ? '' : d <= 1 ? ', juste à côté de vous' : `, à ${d} m de vous`;
+      return el('li', {}, el('span', {}, el('strong', {}, p.pseudo), ` ${decrireLieu(p.lieu, SALLES)}${ici && !loin ? ', comme vous' : ''}${loin}.`), aller);
     })
     : [el('li', { class: 'compagnon-vide' }, `Donnez le code ${session.code} à la personne qui visite avec vous.`)]));
   fil.replaceChildren(...session.journal.slice(-60).map((m) => el('li', { class: m.systeme ? 'systeme' : m.auteur === session.pseudo ? 'moi' : '' },
@@ -206,3 +251,6 @@ window.addEventListener('hashchange', () => {
   partagerLieu(false);
   majPanneau();
 });
+
+// Diagnostic en développement seulement : la console peut simuler un compagnon en 3D.
+if (import.meta.env?.DEV || DEBUG) globalThis.__compagnon = { partagerPose, ecouterPoses, compagnonsEn3d, etat };
