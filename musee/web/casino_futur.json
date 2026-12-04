@@ -11,8 +11,8 @@
   },
   "unites": "mètres, Y vers le haut (glTF)",
   "repere": "gltf",
-  "triangles": 88494,
-  "taille_octets": 6586664,
+  "triangles": 93284,
+  "taille_octets": 6708024,
   "depart": {
     "noeud": "depart_visiteur",
     "position": [
@@ -109,7 +109,7 @@
       "fiction": true,
       "reel": false,
       "cartel": "À cette table, une intelligence artificielle annonce à chaque joueur les vraies chances de sa main, et le conseille. Le bluff devient un art de plus en plus difficile.",
-      "texte_alternatif": "Sur une estrade, une table ronde en acajou au feutre vert porte cinq cartes et trois piles de jetons colorés. Au-dessus flotte un écran bleu lumineux : « Votre main gagne : 23 % » et « Conseil de l'IA : se coucher ».",
+      "texte_alternatif": "Sur une estrade, une table ronde en acajou au feutre vert porte cinq cartes et trois piles de jetons colorés. Au-dessus, sur un pied chromé, un écran noir affiche en jaune « Votre main gagne : 23 % » et « IA : se coucher ».",
       "position": [
         3.3,
         0.0,
@@ -126,7 +126,7 @@
       "fiction": true,
       "reel": false,
       "cartel": "Ici, on ne parie pas sur un numéro mais sur le temps qu'il fera demain. Les chances affichées viennent des prévisions météo : le hasard devient de la science.",
-      "texte_alternatif": "Sur un socle laqué, une roulette en acajou dont les seize cases sont jaunes, bleues, blanches ou grises comme le soleil, la pluie, la neige et les nuages, avec un moyeu doré et une bille blanche. Derrière, un écran : « Demain : soleil 40 %, pluie 35 % ».",
+      "texte_alternatif": "Sur un socle laqué, une roulette en acajou dont les seize cases sont jaunes, bleues, blanches ou grises comme le soleil, la pluie, la neige et les nuages, avec un moyeu doré et une bille blanche. Derrière, sur un pied chromé, un écran noir affiche en jaune « Demain : soleil 40 % » et « pluie 35 % ».",
       "position": [
         -3.3,
         0.0,
@@ -143,7 +143,7 @@
       "fiction": true,
       "reel": false,
       "cartel": "Une carte quantique reste à la fois un dix et un as tant que personne ne la regarde. Le croupier ne sait pas plus que vous ce que vous avez en main.",
-      "texte_alternatif": "Sur une estrade, une table en demi-lune au feutre vert porte deux cartes blanches. Au-dessus flottent deux cartes violettes lumineuses et translucides, inclinées l'une sur l'autre, et le texte jaune « 10 ou as ? Regardez pour savoir ».",
+      "texte_alternatif": "Sur une estrade, une table en demi-lune au feutre vert porte deux cartes blanches. Au-dessus, sur une tige chromée, deux cartes violettes lumineuses et translucides sont inclinées l'une sur l'autre ; à gauche, une plaque noire porte en jaune « 10 ou as ? Regardez ».",
       "position": [
         3.3,
         0.0,
@@ -306,7 +306,7 @@
       "position": [
         -3.3,
         5.6,
-        5.05
+        5.5
       ],
       "intensite": 11.94,
       "watts_cycles": 150.0,
@@ -314,7 +314,7 @@
       "cible": [
         -3.3,
         2.742,
-        4.139
+        4.589
       ],
       "angle": 0.454,
       "penombre": 0.7,
@@ -326,7 +326,7 @@
       "position": [
         3.3,
         5.6,
-        0.0
+        0.45
       ],
       "intensite": 11.94,
       "watts_cycles": 150.0,
@@ -334,7 +334,7 @@
       "cible": [
         3.3,
         2.742,
-        -0.911
+        -0.461
       ],
       "angle": 0.454,
       "penombre": 0.7,
@@ -346,7 +346,7 @@
       "position": [
         0.0,
         5.6,
-        -3.55
+        -3.1
       ],
       "intensite": 11.94,
       "watts_cycles": 150.0,
@@ -354,7 +354,7 @@
       "cible": [
         0.0,
         2.742,
-        -4.461
+        -4.011
       ],
       "angle": 0.454,
       "penombre": 0.7,
@@ -366,7 +366,7 @@
       "position": [
         3.3,
         5.6,
-        5.3
+        5.75
       ],
       "intensite": 11.94,
       "watts_cycles": 150.0,
@@ -374,7 +374,7 @@
       "cible": [
         3.3,
         2.742,
-        4.389
+        4.839
       ],
       "angle": 0.454,
       "penombre": 0.7,
@@ -386,7 +386,7 @@
       "position": [
         -3.3,
         5.6,
-        -0.05
+        0.4
       ],
       "intensite": 11.94,
       "watts_cycles": 150.0,
@@ -394,7 +394,7 @@
       "cible": [
         -3.3,
         2.742,
-        -0.961
+        -0.511
       ],
       "angle": 0.454,
       "penombre": 0.7,
@@ -599,6 +599,18 @@
       "angle": 0.628,
       "penombre": 0.7,
       "ombre": false
+    },
+    {
+      "nom": "L_Coupole",
+      "couleur": "#fff6e9",
+      "position": [
+        0.0,
+        5.6,
+        -4.6
+      ],
+      "intensite": 30.24,
+      "watts_cycles": 380.0,
+      "type": "point"
     },
     {
       "nom": "L_Dalle_0",

@@ -29,3 +29,4 @@ Règles : kit commun figé après le pilote ; sol à 0 et portes identiques ; re
 | Les Hasards Heureux | coupole à oculus, paillasse de cuisine-laboratoire | it. 6 PUBLIEE SOUS LE SEUIL (8, 7, 8, 7, 7 ; 0 bloquant) : salle peu meublée, sac des chenilles sommaire |
 | Le Concours Lépine du Futur | chapiteau rayé sur mât central | it. 4 PUBLIEE SOUS LE SEUIL (7, 7, 7, 6, 8 ; 0 bloquant) : chaussettes et booster sommaires |
 | Les Collectifs | serre à verrière | it. 4 PUBLIEE SOUS LE SEUIL (7, 6, 7, 6, 7 ; 0 bloquant) : globe et arbres en jouet, verrière peu voûtée |
+| Le Casino du Futur | octogone sous coupole, rideaux de velours | it. 5 PUBLIEE SOUS LE SEUIL (7, 6, 7, 6, 7 ; 0 bloquant) : rideaux plats, carte quantique peu lisible |
