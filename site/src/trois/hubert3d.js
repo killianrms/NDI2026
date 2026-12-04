@@ -359,6 +359,8 @@ export function creerHubert3d({ reduit }) {
       place = true;
       poser(dt, point.x, point.y, point.z, camera, { direct: true });
     },
+    /** Faux tant qu'aucun modèle n'est affiché (fichier pas encore arrivé). */
+    dessine: () => Boolean(sculpte) || corps.visible,
     /** Distance du rayon au hibou, ou null. */
     touche(rayon) {
       if (!racine.visible) return null;

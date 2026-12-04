@@ -1,5 +1,6 @@
-// Plan cinématique d'une œuvre en visite libre : bandes noires et dialogue avec Hubert.
-// La boîte de dialogue native gère le piège à focus, l'arrière-plan inerte et Échap.
+// Plan cinématique d'une œuvre en visite libre : bandes noires et fiche. Un clic sur le hibou 3D (bouton
+// transparent qui suit sa projection à l'écran) ouvre le dialogue d'Hubert, une seconde boîte par-dessus.
+// Les boîtes de dialogue natives gèrent le piège à focus et l'arrière-plan inerte ; Échap ferme la dernière.
 import { hibou } from '../mascotte/dessin.js';
 import { questions, repliques } from '../mascotte/dialogue.js';
 import { MENTION_FICTION, mentionDe } from '../salles/registre.js';
@@ -7,6 +8,8 @@ import { animationsReduites } from '../visite-guidee/preference.js';
 import { el, fleche } from './dom.js';
 
 const CARACTERES_PAR_SECONDE = 55;
+/** Le temps du vol vers l'œuvre, pendant lequel on attend le hibou avant de proposer le bouton de repli. */
+const ATTENTE_HIBOU = 1600;
 /** Salles qui ont un jeu interactif : la fiche de chaque œuvre y mène. */
 const JEUX = {
   'salle-forte': { adresse: '#/jeux/cyber', libelle: 'Lancer le Cyber Escape Challenge' },
@@ -20,6 +23,9 @@ export function creerPlan(dialogue, { surAction = () => {} } = {}) {
   let rang = 0;
   let frappe = 0;
   let image = 0;
+  let positionHibou = null;
+  let suivi = 0;
+  let ouvertA = 0;
 
   const titre = el('h2', { id: 'plan-titre' });
   const mention = el('p', { class: 'mention' }, MENTION_FICTION);
@@ -28,29 +34,73 @@ export function creerPlan(dialogue, { surAction = () => {} } = {}) {
   // Le texte entier est lu d'un coup, quel que soit le rythme de l'affichage.
   const lue = el('p', { class: 'hors-ecran', role: 'status' });
   const compteur = el('span', { class: 'plan-compteur' });
-  const suite = el('button', { type: 'button', class: 'bouton', 'data-plan': 'suite', autofocus: true });
+  const suite = el('button', { type: 'button', class: 'bouton', 'data-plan': 'suite' });
   const choix = el('div', { class: 'plan-choix', role: 'group', 'aria-label': 'Questions à Hubert' });
   const complet = el('div', {});
   const tout = el('details', { class: 'plan-complet' }, el('summary', {}, 'Texte complet de la fiche'), complet);
   const quitter = el('button', { type: 'button', class: 'bouton secondaire', 'data-plan': 'quitter' }, 'Quitter (Échap ou E)');
   // Hubert ne parle que si on clique sur lui : la fiche reste lisible sans lui.
-  const ecouter = el('button', { type: 'button', class: 'plan-hibou', 'data-plan': 'hubert', 'aria-expanded': 'false' },
-    hibou(), el('span', {}, 'Écouter Hubert'));
-  const parole = el('div', { class: 'plan-hubert' }, visible, lue);
+  const cible = el('button', {
+    type: 'button', class: 'plan-cible attente', 'data-plan': 'hubert', 'aria-label': 'Parler à Hubert', 'aria-haspopup': 'dialog',
+  }, hibou(), el('span', { class: 'plan-cible-invite', 'aria-hidden': 'true' }, 'Cliquez sur Hubert'));
+  const indice = el('p', { class: 'plan-indice' });
+  const commandes = el('div', { class: 'plan-commandes' }, quitter);
+  const boite = el('div', { class: 'plan-boite' }, indice, commandes, tout);
 
-  dialogue.replaceChildren(
-    el('div', { class: 'plan-bande haut' }, el('div', { class: 'plan-entete' }, titre, el('p', { class: 'meta' }, mention, annee))),
-    el('div', { class: 'plan-bande bas' }),
-    el('div', { class: 'plan-boite' },
-      ecouter,
-      el('div', { class: 'plan-parole' },
-        parole,
-        el('div', { class: 'plan-commandes' }, suite, compteur, quitter),
-        choix,
-        tout,
-      ),
+  const sujet = el('p', { class: 'plan-sujet' });
+  const liens = el('div', { class: 'plan-liens' });
+  const refermer = el('button', { type: 'button', class: 'bouton secondaire', 'data-plan': 'fermer-hubert' }, 'Revenir à l’œuvre (Échap)');
+  const hubert = el('dialog', { class: 'plan-dialogue', 'aria-labelledby': 'plan-hubert-nom' },
+    el('div', { class: 'plan-interlocuteur' },
+      hibou(),
+      el('div', {}, el('h2', { id: 'plan-hubert-nom' }, 'Hubert'), el('p', { class: 'plan-role' }, 'Hibou-guide de 2046'), sujet),
     ),
+    el('div', { class: 'plan-hubert' }, visible, lue),
+    el('div', { class: 'plan-commandes' }, suite, compteur),
+    choix,
+    liens,
+    el('div', { class: 'plan-pied' }, refermer),
   );
+
+  const bandeHaute = el('div', { class: 'plan-bande haut' }, el('div', { class: 'plan-entete' }, titre, el('p', { class: 'meta' }, mention, annee)));
+  dialogue.replaceChildren(bandeHaute, el('div', { class: 'plan-bande bas' }), cible, boite, hubert);
+
+  function indiquer(repli) {
+    const texte = repli
+      ? 'Hubert peut vous expliquer l’œuvre : bouton « Parler à Hubert » ou touche H.'
+      : 'Cliquez ou touchez Hubert, le hibou (ou touche H) : il vous explique l’œuvre.';
+    if (indice.textContent !== texte) indice.textContent = texte;
+  }
+
+  /** Le bouton reste posé sur le hibou ; hibou absent ou masqué : bouton visible au-dessus de la fiche. */
+  function placerCible() {
+    const cadre = dialogue.getBoundingClientRect();
+    const fiche = boite.getBoundingClientRect();
+    const p = positionHibou?.();
+    const vu = p && p.x > cadre.left + 16 && p.x < cadre.right - 16
+      && p.y > bandeHaute.getBoundingClientRect().bottom && p.y < fiche.top;
+    const etat = vu ? '' : performance.now() - ouvertA < ATTENTE_HIBOU ? 'attente' : 'repli';
+    cible.classList.toggle('attente', etat === 'attente');
+    cible.classList.toggle('repli', etat === 'repli');
+    const style = cible.style;
+    if (vu) {
+      const cote = Math.round(Math.min(220, Math.max(64, 2 * p.r)));
+      style.width = style.height = `${cote}px`;
+      style.left = `${Math.round(Math.min(cadre.width - cote, Math.max(0, p.x - cadre.left - cote / 2)))}px`;
+      style.top = `${Math.round(p.y - cadre.top - cote / 2)}px`;
+      style.right = style.bottom = 'auto';
+    } else {
+      style.width = style.height = style.left = style.top = '';
+      style.right = `${Math.round(cadre.right - fiche.right)}px`;
+      style.bottom = `${Math.round(cadre.bottom - fiche.top + 8)}px`;
+    }
+    indiquer(etat === 'repli');
+  }
+
+  function suivre() {
+    placerCible();
+    suivi = requestAnimationFrame(suivre);
+  }
 
   function arreterFrappe() {
     cancelAnimationFrame(image);
@@ -94,36 +144,59 @@ export function creerPlan(dialogue, { surAction = () => {} } = {}) {
     montrer((rang + 1) % lignes.length);
   }
 
-  /** Parole d'Hubert affichée ou non (fermée à chaque ouverture du plan). */
-  function entendre(oui) {
-    parole.hidden = !oui;
-    suite.hidden = !oui;
-    compteur.hidden = !oui;
-    choix.hidden = !oui;
-    ecouter.setAttribute('aria-expanded', String(oui));
-    ecouter.querySelector('span').textContent = oui ? 'Hubert' : 'Écouter Hubert';
-  }
-  ecouter.addEventListener('click', () => {
-    if (!parole.hidden) return avancer();
-    entendre(true);
+  /** Ouvre le dialogue d'Hubert à sa première réplique (jamais sans geste du visiteur). */
+  function parler() {
+    if (!dialogue.open || hubert.open) return;
+    if (document.pointerLockElement) document.exitPointerLock();
+    hubert.showModal();
+    hubert.scrollTop = 0;
+    choix.querySelector('[data-plan-action]')?.remove();
     montrer(0);
     suite.focus();
-  });
+  }
+  function seTaire() {
+    if (!hubert.open) return;
+    arreterFrappe();
+    hubert.close();
+    cible.focus({ preventScroll: true });
+  }
+
+  cible.addEventListener('click', parler);
   suite.addEventListener('click', avancer);
+  refermer.addEventListener('click', seTaire);
   quitter.addEventListener('click', () => dialogue.close());
+  // Échap : le navigateur peut sinon fermer les deux boîtes d'un coup, on ne ferme que celle d'Hubert.
+  hubert.addEventListener('keydown', (e) => {
+    e.stopPropagation();
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === 'Escape' || e.code === 'KeyE') {
+      e.preventDefault();
+      if (!e.repeat) seTaire();
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      avancer();
+    }
+  });
+  hubert.addEventListener('cancel', (e) => {
+    e.preventDefault();
+    seTaire();
+  });
   dialogue.addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.code === 'KeyE') {
       e.preventDefault();
       e.stopPropagation();
       if (!e.repeat) dialogue.close();
-    } else if (e.key === 'ArrowRight' && !parole.hidden) {
+    } else if (e.code === 'KeyH') {
       e.preventDefault();
-      avancer();
+      e.stopPropagation();
+      if (!e.repeat) parler();
     }
   });
   dialogue.addEventListener('close', () => {
+    cancelAnimationFrame(suivi);
     arreterFrappe();
+    if (hubert.open) hubert.close();
     const fin = surFermeture;
     surFermeture = null;
     fin?.();
@@ -132,10 +205,12 @@ export function creerPlan(dialogue, { surAction = () => {} } = {}) {
   });
 
   return {
-    ouvrir(oeuvre, { salle = null, anomalie = false, suspecte = false, focusRetour = document.activeElement, quand } = {}) {
+    ouvrir(oeuvre, { salle = null, anomalie = false, suspecte = false, focusRetour = document.activeElement, quand, hibouEcran = null } = {}) {
       if (dialogue.open) return;
       retour = focusRetour;
       surFermeture = quand;
+      positionHibou = hibouEcran;
+      sujet.textContent = `À propos de « ${oeuvre.titre} »`;
       titre.textContent = oeuvre.titre;
       annee.textContent = oeuvre.annee ? String(oeuvre.annee) : '';
       mention.textContent = mentionDe(oeuvre);
@@ -158,11 +233,12 @@ export function creerPlan(dialogue, { surAction = () => {} } = {}) {
         }),
       );
       const jeu = JEUX[salle?.id];
-      // Hors des questions à Hubert (cachées tant qu'on ne l'écoute pas) : le jeu doit rester visible.
-      tout.parentElement.querySelector('[data-jeu]')?.remove();
-      if (jeu) tout.before(el('a', { class: 'bouton', 'data-jeu': true, href: jeu.adresse }, jeu.libelle));
+      const lienJeu = () => el('a', { class: 'bouton', 'data-jeu': true, href: jeu.adresse }, jeu.libelle);
+      // Le jeu de la salle reste proposé sans Hubert, et dans son dialogue.
+      commandes.querySelector('[data-jeu]')?.remove();
+      if (jeu) commandes.prepend(lienJeu());
       // Dans toutes les salles : la table du casino qui met à l'épreuve ce qu'on vient de voir.
-      choix.append(el('a', { class: 'bouton secondaire', href: '#/jeux/pari' }, 'Fait réel ou imaginé ? Parier'));
+      liens.replaceChildren(...(jeu ? [lienJeu()] : []), el('a', { class: 'bouton secondaire', href: '#/jeux/pari' }, 'Fait réel ou imaginé ? Parier'));
       tout.open = false;
       complet.replaceChildren(
         el('p', {}, `${oeuvre.titre}${oeuvre.annee ? `, ${oeuvre.annee}` : ''}. ${mentionDe(oeuvre)}.`),
@@ -170,12 +246,16 @@ export function creerPlan(dialogue, { surAction = () => {} } = {}) {
         el('p', { class: 'cartel' }, oeuvre.cartel),
         ...(oeuvre.alt ? [el('h3', {}, 'Description de l’œuvre'), el('p', { class: 'cartel' }, oeuvre.alt)] : []),
       );
-      entendre(false);
       arreterFrappe();
       visible.textContent = '';
       lue.textContent = '';
+      cible.className = 'plan-cible attente';
+      indiquer(false);
+      ouvertA = performance.now();
       dialogue.showModal();
-      ecouter.focus();
+      cancelAnimationFrame(suivi);
+      suivre();
+      cible.focus({ preventScroll: true });
     },
     fermer() {
       retour = null;

@@ -143,11 +143,31 @@ function geometriesLampe() {
     g.translate(x, y, z);
     laiton.push(g.toNonIndexed());
   };
-  ajouter(new THREE.CylinderGeometry(0.13, 0.15, 0.03, 20), 0, 0.015, 0);
-  ajouter(new THREE.CylinderGeometry(0.012, 0.014, 1.5, 8), 0, 0.78, 0);
-  ajouter(new THREE.SphereGeometry(0.025, 10, 6), 0, 1.53, 0);
-  ajouter(new THREE.CylinderGeometry(0.009, 0.009, 0.36, 6), 0.18, 1.53, 0, 0, Math.PI / 2);
-  ajouter(new THREE.CylinderGeometry(0.035, 0.12, 0.15, 20, 1, true), 0.36, 1.47, 0);
+  const V = (x, y) => new THREE.Vector2(x, y);
+  // Pied mouluré (plateau, tore, doucine, bague) et fût à trois bagues, d'un seul profil tourné.
+  ajouter(new THREE.LatheGeometry([
+    V(0, 0), V(0.15, 0), V(0.15, 0.012), V(0.14, 0.02), V(0.142, 0.03), V(0.12, 0.04), V(0.085, 0.06),
+    V(0.05, 0.085), V(0.03, 0.11), V(0.034, 0.125), V(0.02, 0.14), V(0.014, 0.16),
+    V(0.013, 0.55), V(0.022, 0.565), V(0.022, 0.585), V(0.013, 0.6),
+    V(0.012, 1.0), V(0.02, 1.015), V(0.02, 1.035), V(0.012, 1.05),
+    V(0.011, 1.47), V(0.018, 1.49), V(0.026, 1.52), V(0.02, 1.55), V(0.008, 1.57), V(0, 1.58),
+  ], 14), 0, 0, 0);
+  // Bras en col de cygne, volute de soutien et rotule de l'abat-jour.
+  const courbe = (pts, r, n = 16) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(([x, y]) => new THREE.Vector3(x, y, 0))), n, r, 6, false);
+  ajouter(courbe([[0.0, 1.535], [0.12, 1.56], [0.25, 1.57], [0.33, 1.56], [0.36, 1.545]], 0.009), 0, 0, 0);
+  const volute = [];
+  for (let i = 0; i <= 14; i++) {
+    const t = i / 14;
+    const a = Math.PI + t * 2.4 * Math.PI;
+    const r = 0.05 * (1 - 0.7 * t);
+    volute.push([0.1 + r * Math.cos(a) * 0.9, 1.49 + r * Math.sin(a)]);
+  }
+  ajouter(courbe([[0.012, 1.42], [0.03, 1.47], ...volute], 0.006, 22), 0, 0, 0);
+  ajouter(new THREE.SphereGeometry(0.018, 8, 6), 0.36, 1.545, 0);
+  // Abat-jour : calotte évasée, jonc au bord.
+  ajouter(new THREE.LatheGeometry([V(0.12, 0), V(0.118, 0.015), V(0.1, 0.06), V(0.07, 0.11), V(0.045, 0.14), V(0.03, 0.15)], 20), 0.36, 1.395, 0);
+  ajouter(new THREE.TorusGeometry(0.12, 0.006, 4, 20), 0.36, 1.395, 0, Math.PI / 2);
+  ajouter(new THREE.TorusGeometry(0.032, 0.006, 4, 12), 0.36, 1.545, 0, Math.PI / 2);
   const lumiere = [new THREE.CircleGeometry(0.115, 20).rotateX(Math.PI / 2).translate(0.36, 1.395, 0).toNonIndexed(),
     new THREE.SphereGeometry(0.04, 10, 6).translate(0.36, 1.43, 0).toNonIndexed()];
   const fusion = (liste) => {

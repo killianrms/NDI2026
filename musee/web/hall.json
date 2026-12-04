@@ -5,8 +5,8 @@
   "fichier": "hall.glb",
   "unites": "mètres, Y vers le haut (glTF)",
   "repere": "gltf",
-  "triangles": 249644,
-  "taille_octets": 9143124,
+  "triangles": 413100,
+  "taille_octets": 10211264,
   "oeuvres": [],
   "depart": {
     "noeud": "depart_visiteur",

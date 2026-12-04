@@ -30,6 +30,13 @@ test('examen : entre la caméra et l’œuvre, sur le côté, hors de l’axe', 
   assert.ok(h.y >= 1.6);
 });
 
+test('examen en portrait : Hubert reste dans le champ horizontal', () => {
+  const aspect = 390 / 780;
+  const h = placeExamen([0, 1.6, 3], [0, 1.6, 0], { aspect, fov: 62 });
+  assert.ok(h.x > 0, 'toujours à droite');
+  assert.ok(h.x / (3 - h.z) < Math.tan((31 * Math.PI) / 180) * aspect, 'dans l’image');
+});
+
 test('vol d’arrivée : part haut et finit exactement à la place de suivi', () => {
   const fin = { x: 1, y: 1.5, z: 2 };
   const d = vol(fin, 0, 0);

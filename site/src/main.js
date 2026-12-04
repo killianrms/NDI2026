@@ -114,6 +114,7 @@ function ouvrirFiche(oeuvre, canvas, salle = salleCourante) {
     anomalie: anomalie(salle),
     suspecte,
     focusRetour: canvas,
+    hibouEcran: () => visite?.positionHubert() ?? null,
     quand: () => {
       document.body.classList.remove('en-plan');
       visite?.quitterPlan();

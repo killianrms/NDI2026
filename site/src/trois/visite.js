@@ -313,11 +313,27 @@ async function monterVisite({
     return mascotte.touche(rayonHubert) !== null;
   }
 
+  /** Pendant un examen : centre et rayon d'Hubert à l'écran (pixels), ou null s'il n'est pas visible. */
+  function positionHubert() {
+    if (!plan || !mascotte.racine.visible || !mascotte.dessine()) return null;
+    camera.updateMatrixWorld();
+    const p = mascotte.racine.position.clone();
+    const profondeur = -p.clone().applyMatrix4(camera.matrixWorldInverse).z;
+    if (profondeur <= camera.near) return null;
+    p.project(camera);
+    const r = canvas.getBoundingClientRect();
+    return {
+      x: r.left + ((p.x + 1) / 2) * r.width,
+      y: r.top + ((1 - p.y) / 2) * r.height,
+      r: ((0.24 / profondeur) * camera.projectionMatrix.elements[5] * r.height) / 2,
+    };
+  }
+
   /** Hubert : à côté du visiteur, près de l'œuvre pendant un examen, caché pendant l'éveil. */
   function guiderHubert(dt) {
     if (plan?.sens === 'aller') {
       const v = plan.vue;
-      mascotte.examiner(dt, placeExamen(v.position, v.cible), camera.position);
+      mascotte.examiner(dt, placeExamen(v.position, v.cible, camera), camera.position);
       return;
     }
     const hauteur = corps.y + 1.5;
@@ -999,6 +1015,7 @@ async function monterVisite({
 
   return {
     quitterPlan,
+    positionHubert,
     revenirAuDepart,
     allerVersOeuvre,
     allerA,

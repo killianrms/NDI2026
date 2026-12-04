@@ -338,26 +338,48 @@ body.en-plan .hubert { display: none; }
 .plan-boite {
   position: absolute; left: 50%; bottom: calc(0.75rem + env(safe-area-inset-bottom)); translate: -50% 0;
   width: min(48rem, calc(100% - 1rem)); max-height: 56%; overflow: auto;
-  display: flex; gap: 1rem; padding: 0.9rem 1.1rem;
+  padding: 0.9rem 1.1rem;
   background: var(--voile); border: 1px solid var(--filet); border-top: 3px solid var(--accent); border-radius: var(--rayon); box-shadow: var(--ombre);
 }
-.plan-hibou { display: flex; flex-direction: column; align-items: center; flex: none; font-family: var(--titre); color: var(--accent); }
-.plan-hibou svg { width: 4.5rem; height: 4.5rem; }
-button.plan-hibou { background: none; border: 0; padding: 0.2rem; cursor: pointer; font: inherit; font-family: var(--titre); color: var(--accent); min-height: 2.75rem; border-radius: 0.5rem; }
-button.plan-hibou:hover span { text-decoration: underline; }
-.plan-parole { flex: 1; min-width: 0; }
-.plan-replique { margin: 0 0 0.6rem; min-height: 3.4em; font-family: var(--titre); font-size: 1.15rem; white-space: pre-line; }
+/* Bouton posé sur le hibou 3D : transparent, contour au survol et au focus clavier. */
+.plan-cible { position: absolute; z-index: 1; width: 6rem; height: 6rem; padding: 0; background: transparent; border: 2px solid transparent; border-radius: 50%; cursor: pointer; font: inherit; }
+.plan-cible > svg { display: none; }
+.plan-cible:hover { border-color: var(--accent); }
+.plan-cible:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.plan-cible.attente { opacity: 0; }
+.plan-cible-invite { position: absolute; top: calc(100% + 0.35rem); left: 50%; translate: -50% 0; white-space: nowrap; padding: 0.25rem 0.65rem; background: var(--surface); color: var(--texte); border: 1px solid var(--accent); border-radius: 99rem; font-size: 0.85rem; opacity: 0; pointer-events: none; }
+.plan-cible:hover .plan-cible-invite, .plan-cible:focus-visible .plan-cible-invite { opacity: 1; }
+/* Repli : hibou absent ou hors champ. */
+.plan-cible.repli { width: auto; height: auto; min-height: 2.75rem; display: flex; align-items: center; gap: 0.5rem; padding: 0.35rem 0.9rem; background: var(--surface); border-color: var(--accent); border-radius: 99rem; color: var(--accent); font-family: var(--titre); box-shadow: var(--ombre); }
+.plan-cible.repli > svg { display: block; width: 2.25rem; height: 2.25rem; }
+.plan-cible.repli .plan-cible-invite { position: static; translate: none; opacity: 1; padding: 0; border: 0; background: none; color: inherit; font-size: 0; }
+.plan-cible.repli .plan-cible-invite::after { content: 'Parler à Hubert'; font-size: 1rem; }
+.plan-indice { margin: 0 0 0.6rem; color: var(--doux); font-size: 0.93rem; }
 .plan-commandes { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; }
-.plan-compteur { color: var(--doux); font-size: 0.85rem; margin-right: auto; font-variant-numeric: tabular-nums; }
-.plan-choix { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
-.plan-question { font: inherit; font-size: 0.9rem; min-height: 2.75rem; padding: 0 0.8rem; color: var(--texte); background: var(--surface-2); border: 1px solid var(--filet); border-radius: 99rem; }
-.plan-question:hover, .plan-choix.en-avant .plan-question { border-color: var(--accent); }
 .plan-complet { margin-top: 0.5rem; }
 .plan-complet summary { min-height: 2.75rem; padding-top: 0.55rem; color: var(--accent); }
+/* Dialogue d'Hubert, par-dessus le plan. */
+.plan-dialogue {
+  width: min(38rem, calc(100% - 1rem)); max-height: min(88dvh, 42rem); overflow: auto; padding: 1.1rem 1.25rem;
+  background: var(--surface); color: var(--texte); border: 1px solid var(--filet); border-top: 3px solid var(--accent); border-radius: var(--rayon); box-shadow: var(--ombre);
+}
+.plan-dialogue::backdrop { background: rgba(0, 0, 0, 0.55); }
+.plan-interlocuteur { display: flex; align-items: center; gap: 1rem; margin-bottom: 0.9rem; }
+.plan-interlocuteur svg { width: 5.5rem; height: 5.5rem; flex: none; }
+.plan-interlocuteur h2 { margin: 0; color: var(--accent); }
+.plan-interlocuteur p { margin: 0.1rem 0 0; }
+.plan-role { color: var(--doux); font-size: 0.85rem; }
+.plan-replique { margin: 0 0 0.75rem; min-height: 4.2em; padding: 0.75rem 0.9rem; background: var(--surface-2); border-radius: var(--rayon); font-family: var(--titre); font-size: 1.15rem; white-space: pre-line; }
+.plan-compteur { color: var(--doux); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+.plan-choix, .plan-liens { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+.plan-liens { padding-top: 0.75rem; border-top: 1px solid var(--filet); }
+.plan-pied { display: flex; justify-content: flex-end; margin-top: 0.75rem; }
+.plan-question { font: inherit; font-size: 0.9rem; min-height: 2.75rem; padding: 0 0.8rem; color: var(--texte); background: var(--surface-2); border: 1px solid var(--filet); border-radius: 99rem; }
+.plan-question:hover, .plan-choix.en-avant .plan-question { border-color: var(--accent); }
 @media (max-width: 40rem) {
-  .plan-boite { flex-direction: column; gap: 0.25rem; padding: 0.6rem 0.8rem; }
-  .plan-hibou { flex-direction: row; gap: 0.5rem; }
-  .plan-hibou svg { width: 2.5rem; height: 2.5rem; }
+  .plan-boite { padding: 0.6rem 0.8rem; }
+  .plan-dialogue { padding: 0.8rem; }
+  .plan-interlocuteur svg { width: 3.75rem; height: 3.75rem; }
   .plan-replique { font-size: 1.05rem; }
 }
 
@@ -419,9 +441,10 @@ main > div:not(.visite, .cine) { animation: entrer 0.55s var(--courbe) both; }
 .plan-bande.haut { animation: bande-haute 0.55s var(--courbe) both; }
 .plan-bande.bas { animation: bande-basse 0.55s var(--courbe) both; }
 .plan-boite { animation: fondu 0.4s 0.45s both; }
+.plan-dialogue[open] { animation: entrer 0.3s var(--courbe); }
 @keyframes bande-haute { from { transform: translateY(-100%); } }
 @keyframes bande-basse { from { transform: translateY(100%); } }
-.hubert .yeux, .plan-hibou .yeux { transform-origin: 32px 28px; animation: cligner 6s infinite; }
+.hubert .yeux { transform-origin: 32px 28px; animation: cligner 6s infinite; }
 @keyframes cligner { 0%, 95%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
 .hubert-panneau { animation: entrer 0.3s var(--courbe); }
 

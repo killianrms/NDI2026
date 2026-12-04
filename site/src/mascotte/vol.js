@@ -34,16 +34,17 @@ export function cibleSuivi(corps, lacet, vue = 'tierce') {
  * @param {[number, number, number]} position caméra
  * @param {[number, number, number]} cible point visé (l'œuvre)
  */
-export function placeExamen(position, cible) {
+export function placeExamen(position, cible, { aspect = 16 / 9, fov = 48 } = {}) {
   const d = cible.map((c, i) => c - position[i]);
   const distance = Math.hypot(...d) || 1;
   const horiz = Math.hypot(d[0], d[2]) || 1;
   // Droite de l'image, dans le plan horizontal.
   const droite = [-d[2] / horiz, 0, d[0] / horiz];
   const profondeur = Math.min(distance * 0.7, Math.max(0.9, distance - 0.7)); // depuis la caméra
-  const cote = profondeur * 0.55; // environ 29 degrés à droite de l'axe
+  // Environ 29 degrés à droite de l'axe ; moins sur un écran étroit, pour rester dans l'image.
+  const cote = profondeur * Math.min(0.55, 0.7 * Math.tan((fov * Math.PI) / 360) * aspect);
   const point = [0, 1, 2].map((i) => position[i] + (d[i] / distance) * profondeur + droite[i] * cote);
-  point[1] += profondeur * 0.12;
+  point[1] += profondeur * (aspect < 1 ? 0.18 : 0.12); // en portrait : plus haut, pour dégager l'œuvre
   return { x: point[0], y: point[1], z: point[2] };
 }
 
