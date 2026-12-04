@@ -49,8 +49,10 @@ def _architecture(cfg, s, m, o):
         for j, xx in enumerate((-4.6, -1.8, 1.8, 4.6)):
             K.boite(f"Rail_attache_{i}_{j}", (0.08, 0.10, 0.05), (xx * s.largeur / 14, yy, H - 0.235), m["metal"],
                     col="Architecture")
-    K.main_courante("MC_gauche", (-XM, -9.6, 0), (-XM, 9.6, 0), (1, 0, 0), m)
-    K.main_courante("MC_droite", (XM, -9.6, 0), (XM, 9.6, 0), (-1, 0, 0), m)
+    v = cfg.get("volume", {})
+    ya, yb = -9.6 + v.get("pans", (0, 0))[0], 9.6 - v.get("pans", (0, 0))[1]
+    K.main_courante("MC_gauche", (-XM, ya, 0), (-XM, yb, 0), (1, 0, 0), m)
+    K.main_courante("MC_droite", (XM, ya, 0), (XM, yb, 0), (-1, 0, 0), m)
     f = cfg.get("fenetres")
     if f:
         ciel = C.texture_ciel(cfg["id"], *f["ciel"], graine=f.get("graine", 1), etoiles=f.get("etoiles", 0),
@@ -61,6 +63,31 @@ def _architecture(cfg, s, m, o):
     for i, yy in enumerate((-7.5, -4.5, -1.5, 1.5, 4.5, 7.5)):
         K.boite(f"Dalle_{i}_cadre", (2.5, 0.68, 0.04), (0, yy, H - 0.02), m["metal"], 0.006, col="Architecture")
         K.boite(f"Dalle_{i}", (2.4, 0.58, 0.012), (0, yy, H - 0.044), m["dalle"], col="Architecture")
+    # volume propre de la salle (T043)
+    cfg["plafond"] = H
+    cfg["col_volume"] = []
+    if v.get("pans"):
+        cfg["col_volume"] += C.pans_coupes(s, m, *v["pans"])
+    if v.get("voute"):
+        cfg["plafond"] = C.voute_berceau(s, m, v["voute"], vitre=o["vitre_toit"], cadre=m["metal"])
+    if v.get("serre"):               # verriere sur presque toute la voute, ciel peint au-dessus
+        cfg["plafond"] = C.voute_berceau(s, m, v["serre"], verriere=(0.06, 0.94), vitre=o["vitre_toit"], cadre=m["metal"])
+        C.ciel_zenithal(s, C.mat_fond_peint("Ciel_" + cfg["id"], C.texture_ciel(cfg["id"] + "_zenith", (90, 150, 230),
+                                                                                   (170, 210, 245), (170, 210, 245),
+                                                                                   (170, 210, 245), relief_haut=0.0),
+                                            1.4))
+    if v.get("chapiteau"):
+        cfg["plafond"], col_mat = C.chapiteau(s, (o["toile_a"], o["toile_b"]), v["chapiteau"],
+                                              centre=v.get("mat", (0.0, 1.0)), mat_mat=m["metal"])
+        cfg["col_volume"].append(col_mat)
+    for k, (mur, u0, u1) in enumerate(v.get("rideaux", [])):
+        C.rideaux(f"Rideau_{k}", s, mur, u0, u1, o["velours"])
+    for k, (mur, pos) in enumerate(v.get("arcades", [])):
+        C.arcades(f"Arcade_{k}", s, mur, pos, m, m.get("pierre", m["socle"]))
+    if v.get("coupole"):
+        C.coupole(s, m, v["coupole"]["centre"], v["coupole"]["rayon"], vitre=o["vitre_toit"])
+    if v.get("suspensions"):
+        C.suspensions(m, v["suspensions"], cfg["plafond"], o.get("abat", m["metal"]), m["dalle"])
     # titre du mur du fond
     y = YF
     zt = cfg.get("z_titre", 4.2)
@@ -96,8 +123,9 @@ def _oeuvres(cfg, s, m, o):
                                 oe["titre"], oe["cartel"], m)
         oe["cartel_pos"] = tuple(pos[:2])
     XM = s.largeur / 2
-    K.banc("Banc_gauche", (-XM + 0.55, Y_BANCS, 0), math.radians(90), m)
-    K.banc("Banc_droit", (XM - 0.55, Y_BANCS, 0), math.radians(-90), m)
+    yb = cfg.get("y_bancs", Y_BANCS)
+    K.banc("Banc_gauche", (-XM + 0.55, yb, 0), math.radians(90), m)
+    K.banc("Banc_droit", (XM - 0.55, yb, 0), math.radians(-90), m)
 
 
 def _web(cfg, s, collisions_decor):
@@ -126,8 +154,8 @@ def _web(cfg, s, collisions_decor):
         W.collision(f"col_cartel_{oe['court']}", (cx, cy + 0.05, 0.44), (1.56, 0.86, 0.88))
     XM = s.largeur / 2
     for nom, x in (("gauche", -XM + 0.55), ("droit", XM - 0.55)):
-        W.collision("col_banc_" + nom, (x, Y_BANCS, 0.45), (0.65, 1.85, 0.9))
-    for i, (centre, taille) in enumerate(collisions_decor):
+        W.collision("col_banc_" + nom, (x, cfg.get("y_bancs", Y_BANCS), 0.45), (0.65, 1.85, 0.9))
+    for i, (centre, taille) in enumerate(cfg.get("col_volume", []) + list(collisions_decor)):
         W.collision(f"col_decor_{i}", centre, taille)
     W.collision("col_sol", (0, 0, -0.05), (s.largeur, s.profondeur, 0.1))
 
@@ -138,8 +166,11 @@ def _lumieres(cfg, s, m):
     neutre = cfg.get("lumiere_neutre", (1.0, 0.94, 0.86))
     chaud = cfg.get("lumiere_chaude", (1.0, 0.80, 0.60))
 
+    plafond = cfg.get("plafond", H)
+
     def spot(nom, pos, cible, w, angle, coul=neutre, flou=0.6, rayon=0.06):
-        return K.projecteur("L_" + nom, pos, cible, w, angle, coul, flou, rayon, m, H)
+        z = plafond(pos[0], pos[1]) if callable(plafond) else plafond
+        return K.projecteur("L_" + nom, pos, cible, w, angle, coul, flou, rayon, m, z)
 
     for oe in cfg["imaginees"]:
         x, y = oe["pos"]
@@ -164,7 +195,7 @@ def _lumieres(cfg, s, m):
 
 def _cameras(cfg, s):
     XM = s.largeur / 2
-    cams = {"ensemble": ((0.0, -9.6, 2.2), (0.0, 2.0), 20.0, 2.3)}
+    cams = {"ensemble": ((0.0, -9.6, 2.0), (0.0, 2.0), 18.0, 3.1)}      # cadre releve : volume et plafond visibles
     for oe in cfg["imaginees"]:
         x, y = oe["pos"]
         sz = oe.get("socle", SOCLE)[2]

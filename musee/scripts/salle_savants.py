@@ -401,6 +401,7 @@ def etape_materiaux():
     o["craie_sol"] = W.mat_web("Sable_clair", W.lin((226, 214, 186)), 0.95)
     o["halo_doux"] = W.mat_web("Trou_noir_halo_doux", (0.0, 0.0, 0.0), 1.0, emission=lin((200, 70, 10)), force=1.5,
                                alpha=0.25)
+    o["vitre_toit"] = W.mat_web("Vitre_toiture", (0.70, 0.80, 0.86), 0.05, alpha=0.30)
     o["vitre"] = W.mat_web("Vitre_vitrine", (0.0, 0.0, 0.0), 0.04, alpha=0.10)
     o["dose"] = W.mat_web("Dose_vaccin", lin((236, 232, 220)), 0.15, alpha=0.85)
     ETAT["o"] = o
@@ -445,19 +446,15 @@ def etape_architecture():
     boiserie("Lambris_droit", (XM, -YF + 0.03), (XM, YF - 0.03), (-1, 0))
     boiserie("Lambris_entree_a", (-XM + 0.03, -YF), (-a - 0.08, -YF), (0, 1))
     boiserie("Lambris_entree_b", (a + 0.08, -YF), (XM - 0.03, -YF), (0, 1))
-    K.main_courante("MC_gauche", (-XM + 0.018, -9.6, 0), (-XM + 0.018, 9.4, 0), (1, 0, 0), m)
-    K.main_courante("MC_droite", (XM - 0.018, -9.6, 0), (XM - 0.018, 9.4, 0), (-1, 0, 0), m)
+    # arcatures de noyer : une arcade encadre chaque vitrine reelle ; deux autres autour de « Et si… ? »
+    C.arcades("Arcade_gauche", SPEC, "gauche", [oe["u"] + 0.55 for oe in REELLES], m, m["bois"])
+    C.arcades("Arcade_droite", SPEC, "droit", [-6.0, -2.7], m, m["bois"], largeur=3.0)
     o = ETAT["o"]
     ciel = C.texture_ciel("Jardin", (70, 110, 170), (250, 196, 140), (60, 70, 50), (38, 56, 44), graine=4)
     C.fenetres(SPEC, m, [(-6.0, 2.0), (6.0, 2.0)], 1.0, 5.1, m["bois"], o["vitre"],
                C.mat_fond_peint("Jardin_crepuscule", ciel, 1.4), meneaux=(1, 3), recul=5.0)
-    # verriere au plafond, entre les solives
-    for i, yy in enumerate((-7.5, -4.5, -1.5, 1.5, 4.5, 7.5)):
-        K.boite(f"Verriere_{i}_cadre", (2.5, 0.68, 0.04), (0, yy, H - 0.02), m["laiton"], 0.006, col="Architecture")
-        K.boite(f"Verriere_{i}", (2.4, 0.58, 0.012), (0, yy, H - 0.044), m["dalle"], col="Architecture")
-        for j, xx in enumerate((-0.6, 0.0, 0.6)):
-            K.boite(f"Verriere_{i}_meneau{j}", (0.02, 0.58, 0.01), (xx, yy, H - 0.055), m["laiton"],
-                    col="Architecture")
+    # voute en berceau a verriere zenithale, posee sur les murs ; les solives restent en tirants
+    ETAT["plafond"] = C.voute_berceau(SPEC, m, 2.4, vitre=o["vitre_toit"], cadre=m["laiton"])
     # signaletique
     K.texte("Et_si", "Et si… ?", 0.46, (XM - 0.02, -6.0, 3.0), m["texte_laiton"],
             rot=(math.pi / 2, 0, -math.pi / 2), relief=0.02)
@@ -1280,7 +1277,7 @@ def etape_lumieres():
     neutre, chaud = (1.0, 0.93, 0.84), (1.0, 0.80, 0.60)
 
     def spot(nom, pos, cible, w, angle, coul=neutre, flou=0.6, rayon=0.06):
-        return K.projecteur("L_" + nom, pos, cible, w, angle, coul, flou, rayon, m, H)
+        return K.projecteur("L_" + nom, pos, cible, w, angle, coul, flou, rayon, m, ETAT["plafond"](pos[0], pos[1]))
 
     hz = H - 0.40
     spot("Cle_implant_polyglotte", (-1.6, YAV - 1.7, hz), (XG, YAV + 0.05, 1.15), 380, 30, neutre, 0.55)
@@ -1315,7 +1312,7 @@ def etape_lumieres():
 
 
 CAMERAS = {
-    "ensemble": ((0.0, -9.6, 2.2), (0.0, 2.0), 20.0, 2.3),
+    "ensemble": ((0.0, -9.6, 2.0), (0.0, 2.0), 18.0, 3.1),
     # de face, derriere le cartel : l'oeuvre et son cartel lisible dans la meme image
     # camera basse : le bord bas du cartel, plus proche, reste dans le champ
     "piece_implant_polyglotte": ((XG, YAV - 4.2, 1.55), (XG, YAV), 24.0, 1.45),

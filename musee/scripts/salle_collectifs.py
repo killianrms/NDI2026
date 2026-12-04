@@ -47,6 +47,8 @@ def materiaux():
     m["dalle"] = W.mat_web("Dalle_jour", (0.9, 0.92, 0.9), 0.5, emission=(0.95, 0.98, 1.0), force=3.5)
     o = {}
     o["vitre"] = W.mat_web("Vitre_murale", (0.0, 0.0, 0.0), 0.04, alpha=0.10)
+    o["vitre_toit"] = W.mat_web("Vitre_toiture", (0.70, 0.80, 0.86), 0.05, alpha=0.30)
+    o["abat"] = W.mat_web("Abat_jour", lin((90, 130, 70)), 0.45)
     o["facade"] = W.mat_web("Facade", lin((240, 232, 214)), 0.7)
     o["toit"] = W.mat_web("Tuile", lin((160, 70, 50)), 0.6)
     o["solaire"] = W.mat_web("Panneau_solaire", lin((36, 60, 120)), 0.2, 0.3)
@@ -248,6 +250,7 @@ CFG = {
     "theme": "Réussites collectives, ouvertes et citoyennes, de 2012 à 2040",
     "sous_titre": "Réussites collectives, ouvertes et citoyennes  ·  2012 → 2040",
     "mot_fiction": "réussites imaginées", "mention_cartel": "RÉUSSITE IMAGINÉE", "mention_json": "Réussite imaginée",
+    "volume": {"serre": 2.6, "suspensions": [(-3.3, -1.2), (3.3, -1.2)]},
     "materiaux": materiaux, "decor": decor,
     "lumieres": lambda spot, hz: spot("Contributions", (7.5 - 2.6, 1.6, hz), (7.5, 1.6, 2.6), 320, 70,
                                       (1.0, 0.95, 0.85), 0.9),

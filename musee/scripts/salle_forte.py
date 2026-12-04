@@ -229,16 +229,22 @@ def etape_architecture():
                           ("2045", X2 + 0.75, "2045", "Le Premier Passeport Martien")):
         K.texte("Annee_" + nom, an, 0.52, (x, y - 0.03, 2.45), m["rouge_mur"], relief=0.03)
         K.texte("Annee_" + nom + "_titre", t, 0.15, (x, y - 0.004, 2.10), m["texte"], relief=0.004)
-    K.main_courante("MC_gauche", (-XM, -9.6, 0), (-XM, 9.6, 0), (1, 0, 0), m)
-    K.main_courante("MC_droite", (XM, -9.6, 0), (XM, 9.6, 0), (-1, 0, 0), m)
+    grotte(m)
     ciel = C.texture_ciel("Ville_nuit", (8, 12, 30), (40, 50, 90), (10, 10, 16), (14, 16, 26), graine=9,
                           relief_haut=0.42, etoiles=900)
     C.fenetres(SPEC, m, [(-5.6, 1.3), (5.6, 1.3)], 2.6, 5.4, m["metal"], o["vitre"],
                C.mat_fond_peint("Ville_de_nuit", ciel, 1.0), meneaux=(3, 1), recul=6.0)
     portique(m, o)
+    # lanternes de chantier accrochees a un cable sous la voute rocheuse
     for i, yy in enumerate((-7.5, -4.5, -1.5, 1.5, 4.5, 7.5)):
-        K.boite(f"Dalle_{i}_cadre", (2.0, 0.5, 0.04), (0, yy, H - 0.02), m["metal"], 0.006, col="Architecture")
-        K.boite(f"Dalle_{i}", (1.9, 0.40, 0.012), (0, yy, H - 0.044), o["dalle"], col="Architecture")
+        W.tour(f"Lanterne_{i}", [(0, -0.18), (0.11, -0.16), (0.13, 0.0), (0.06, 0.06), (0.0, 0.07)], o["dalle"], 24,
+               (0, yy, H - 0.75), col="Architecture")
+        K.cylindre(f"Lanterne_{i}_grille", (0, yy, H - 0.93), (0, yy, H - 0.68), 0.14, m["metal"], n=8,
+                   col="Architecture")
+    K.cylindre("Lanterne_cable", (0, -YF, H - 0.6), (0, YF, H - 0.6), 0.01, m["metal"], n=6, col="Architecture")
+    for i, yy in enumerate((-7.5, -4.5, -1.5, 1.5, 4.5, 7.5)):
+        K.cylindre(f"Lanterne_{i}_suspente", (0, yy, H - 0.6), (0, yy, H - 0.68), 0.006, m["metal"], n=6,
+                   col="Architecture")
 
 
 PORTIQUE = (0.0, -6.2)
@@ -258,6 +264,33 @@ def portique(m, o):
                col="Mobilier")
     K.texte("Portique_texte", "CONTRÔLE DE SÉCURITÉ", 0.075, (x, y - 0.255, ha + 0.03), o["texte_blanc"],
             col="Mobilier")
+
+
+def grotte(m):
+    """Chambre forte creusee dans la roche : murs lateraux, mur d'entree et plafond rocheux ; la roche revient a
+    plat derriere les vitrines, les cartels, l'ecran et les bancs. Le mur blinde du fond garde la porte du coffre."""
+    roche = W.mat_asset("Roche_grotte", "dark_rock", 1.6, couleur=W.lin((92, 88, 96)), contraste=1.0,
+                        rug=(0.55, 0.95), normale=2.2)
+    C.retirer_plafond()
+    masques = []
+    for oe in REELLES:
+        s0 = oe["u"] + YF
+        masques += [(s0 - 0.62, 1.0, s0 + 0.62, 2.25), (s0 + DECALAGE_CARTEL - 0.55, 1.05,
+                                                         s0 + DECALAGE_CARTEL + 0.55, 2.1)]
+    bancs = [(-7.3 + YF - 1.1, 0.0, -7.3 + YF + 1.1, 1.05)]
+    C.paroi_rocheuse("Roche_gauche", (-XM, -YF, 0), (0, 1, 0), (0, 0, 1), SPEC.profondeur, H, (1, 0, 0), roche,
+                     amp=0.42, graine=1, masques=masques + bancs)
+    ecran = [(-3.2 + YF - 0.95, 1.5, -3.2 + YF + 0.95, 2.6)]
+    C.paroi_rocheuse("Roche_droite", (XM, YF, 0), (0, -1, 0), (0, 0, 1), SPEC.profondeur, H, (-1, 0, 0), roche,
+                     amp=0.42, graine=2, masques=[(YF - (-3.2) - 0.95, 1.5, YF - (-3.2) + 0.95, 2.6),
+                                                 (YF + 7.3 - 1.1, 0.0, YF + 7.3 + 1.1, 1.05)])
+    a = C.LARGEUR_ENTREE / 2
+    C.paroi_rocheuse("Roche_entree", (-XM, -YF, 0), (1, 0, 0), (0, 0, 1), SPEC.largeur, H, (0, 1, 0), roche,
+                     amp=0.42, graine=3, masques=[(XM - a - 0.35, 0.0, XM + a + 0.35, C.HAUTEUR_ENTREE + 0.35)],
+                     trous=[(XM - a, 0.0, XM + a, C.HAUTEUR_ENTREE)])
+    C.paroi_rocheuse("Roche_plafond", (-XM, -YF, H), (1, 0, 0), (0, 1, 0), SPEC.largeur, SPEC.profondeur, (0, 0, -1),
+                     roche, amp=0.32, pas=0.3, graine=4, echelle=0.6)
+    ETAT["col_pans"] = [((-XM + 0.22, 0, H / 2), (0.45, SPEC.profondeur, H)), ((XM - 0.22, 0, H / 2), (0.45, SPEC.profondeur, H))]
 
 
 def etape_porte_coffre():
@@ -822,8 +855,8 @@ def etape_mobilier():
         W.cartel(nom, (x, YC, 0), 0.0, str(oe["annee"]), oe["titre"], C.insecable(oe["cartel"]), m, largeur=1.5, haut=1.0,
                  inclinaison=math.radians(35), h_centre=0.56, taille_corps=0.060, car=42, mention="ŒUVRE IMAGINÉE")
         ETAT[f"cartel{i}"] = (x, YC, 0.0)
-    K.banc("Banc_gauche", (-XM + 0.55, -8.4, 0), math.radians(90), m)
-    K.banc("Banc_droit", (XM - 0.55, -8.4, 0), math.radians(-90), m)
+    K.banc("Banc_gauche", (-XM + 0.55, -7.3, 0), math.radians(90), m)
+    K.banc("Banc_droit", (XM - 0.55, -7.3, 0), math.radians(-90), m)
 
 
 # ---------------------------------------------------------------- groupes, collisions, depart
@@ -857,7 +890,9 @@ def etape_web():
         x, y, a = ETAT[f"cartel{i}"]
         W.collision(f"col_cartel_{i + 1}", (x, y + 0.05, 0.44), (1.56, 0.86, 0.88))
     for nom, x in (("gauche", -XM + 0.55), ("droit", XM - 0.55)):
-        W.collision("col_banc_" + nom, (x, -8.4, 0.45), (0.65, 1.85, 0.9))
+        W.collision("col_banc_" + nom, (x, -7.3, 0.45), (0.65, 1.85, 0.9))
+    for i, (centre, taille) in enumerate(ETAT["col_pans"]):
+        W.collision(f"col_pan_{i}", centre, taille)
     for s in (-1, 1):
         W.collision(f"col_portique_{'g' if s < 0 else 'd'}", (PORTIQUE[0] + s * 1.01, PORTIQUE[1], 1.2), (0.22, 0.5, 2.4))
     W.collision("col_porte_coffre", (0, YF - 0.25, CZ_PORTE), (2.8, 0.5, 2.8))
@@ -900,10 +935,10 @@ def etape_lumieres():
     # lumiere rasante sur les murs lateraux (rendu Cycles ; le site a son hemisphere)
     for s in (-1, 1):
         for j, yy in enumerate((-6.0, -1.0, 4.5)):
-            K.lumiere_surface(f"L_Mur_{'g' if s < 0 else 'd'}{j}", (s * (XM - 1.0), yy, H - 0.3), (s * XM, yy, 1.8),
+            K.lumiere_surface(f"L_Mur_{'g' if s < 0 else 'd'}{j}", (s * (XM - 1.0), yy, H - 0.8), (s * XM, yy, 1.8),
                               260, 2.4, froid, 0.5)
     for i, yy in enumerate((-7.5, -4.5, -1.5, 1.5, 4.5, 7.5)):
-        K.lumiere_surface(f"L_Dalle_{i}", (0, yy, H - 0.06), (0, yy, 0), 120, 1.9, (0.88, 0.93, 1.0), 0.40)
+        K.lumiere_surface(f"L_Dalle_{i}", (0, yy, H - 1.0), (0, yy, 0), 120, 1.9, (0.88, 0.93, 1.0), 0.40)
 
 
 def etape_cameras():

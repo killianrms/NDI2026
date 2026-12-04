@@ -173,6 +173,8 @@ def etape_materiaux():
     o["liq_orange"] = W.mat_web("Liquide_orange", lin((236, 120, 36)), 0.1)
     o["liq_menthe"] = W.mat_web("Liquide_menthe", lin((70, 170, 130)), 0.1)
     o["liq_jaune"] = W.mat_web("Liquide_jaune", lin((240, 196, 60)), 0.1)
+    o["inox_evier"] = W.mat_web("Inox_evier", (0.8, 0.8, 0.82), 0.18, 1.0)
+    o["vitre_toit"] = W.mat_web("Vitre_toiture", (0.70, 0.80, 0.86), 0.05, alpha=0.30)
     o["vitre"] = W.mat_web("Vitre_murale", (0.0, 0.0, 0.0), 0.04, alpha=0.10)
     o["cire"] = W.mat_web("Cire_doree", lin((222, 168, 60)), 0.35)
     o["sac"] = W.mat_web("Sac_plastique", lin((236, 240, 244)), 0.25, alpha=0.45)
@@ -215,6 +217,7 @@ def etape_architecture():
         K.texte("Annee_" + nom, an, 0.56, (x, y - 0.03, 1.98), m["bandeau"], relief=0.03)
         K.texte("Annee_" + nom + "_titre", t, 0.15, (x, y - 0.004, 1.60), m["texte"], relief=0.004)
     # signaletique et clin d'oeil
+    paillasse(m, ETAT["o"])
     K.texte("Oups", "Oups…  Eurêka !", 0.40, (XM - 0.02, -4.0, 2.55), m["bandeau"],
             rot=(math.pi / 2, 0, -math.pi / 2), relief=0.02)
     # mains courantes continues
@@ -228,6 +231,7 @@ def etape_architecture():
     for i, yy in enumerate((-7.5, -4.5, -1.5, 1.5, 4.5, 7.5)):
         K.boite(f"Dalle_{i}_cadre", (2.5, 0.68, 0.04), (0, yy, H - 0.02), m["metal"], 0.006, col="Architecture")
         K.boite(f"Dalle_{i}", (2.4, 0.58, 0.012), (0, yy, H - 0.044), o["dalle"], col="Architecture")
+    C.coupole(SPEC, m, (0.0, -0.4), 2.4, vitre=o["vitre_toit"])        # coupole a oculus au centre de la salle
 
 
 def _chenilles(nom, m, o):
@@ -816,6 +820,33 @@ def _suspension(nom, x, y, z_bas, mat):
     return [a, b, c, bulbe, fil, rosace, douille]
 
 
+def paillasse(m, o):
+    """Mur droit en cuisine-laboratoire : faience, longue paillasse carrelee avec evier et robinet, etagere."""
+    y0, y1 = 0.6, 7.4
+    yc, lg = (y0 + y1) / 2, y1 - y0
+    K.boite("Faience_droite", (0.012, lg + 0.6, 1.6), (XM - 0.006, yc, 0.07 + 0.8), m["faience"], col="Architecture")
+    K.boite("Paillasse_caisson", (0.62, lg, 0.86), (XM - 0.32, yc, 0.43), m["bois"], 0.01, col="Mobilier")
+    K.boite("Paillasse_plan", (0.68, lg + 0.04, 0.05), (XM - 0.35, yc, 0.885), m["faience"], 0.006, col="Mobilier")
+    for k in range(int(lg // 0.6)):
+        K.boite(f"Paillasse_porte{k}", (0.012, 0.56, 0.7), (XM - 0.636, y0 + 0.3 + k * 0.6, 0.42), m["metal"], 0.004,
+                col="Mobilier")
+    ye = y0 + 1.6
+    K.boite("Evier", (0.42, 0.62, 0.02), (XM - 0.36, ye, 0.912), o["inox_evier"], 0.01, col="Mobilier")
+    K.cylindre("Robinet_pied", (XM - 0.12, ye, 0.91), (XM - 0.12, ye, 1.2), 0.016, o["inox_evier"], n=12, col="Mobilier")
+    K.cylindre("Robinet_bec", (XM - 0.12, ye, 1.2), (XM - 0.34, ye, 1.17), 0.014, o["inox_evier"], n=12, col="Mobilier")
+    for k, z in enumerate((1.75, 2.25)):
+        K.boite(f"Etagere_droite{k}", (0.28, lg - 0.6, 0.035), (XM - 0.14, yc + 0.3, z), m["bois"], 0.006,
+                col="Mobilier")
+    for k in range(9):
+        y = y0 + 1.2 + k * 0.6
+        W.tour(f"Bocal_droite{k}", [(0, 0), (0.07, 0), (0.07, 0.2), (0.05, 0.22), (0, 0.22)], o["verre_web"], 24,
+               (XM - 0.14, y, 1.7675 if k % 2 else 2.2675), col="Mobilier")
+        W.tour(f"Bocal_droite{k}_contenu", [(0, 0.005), (0.064, 0.005), (0.064, 0.12), (0, 0.125)],
+               (o["grains"], o["pates"], o["sel"])[k % 3], 16, (XM - 0.14, y, 1.7675 if k % 2 else 2.2675),
+               col="Mobilier")
+    ETAT["col_paillasse"] = ((XM - 0.34, yc, 0.45), (0.7, lg, 0.9))
+
+
 def etape_mobilier():
     m, o = ETAT["m"], ETAT["o"]
     ETAT["groupe1"] += _suspension("Suspension_plastique", X1 + 0.1, YO + 0.05, 2.62, o["menthe"])
@@ -920,6 +951,7 @@ def etape_web():
         ob.rotation_euler = (0, 0, a)
     for nom, x in (("gauche", -XM + 0.55), ("droit", XM - 0.55)):
         W.collision("col_banc_" + nom, (x, -8.4, 0.45), (0.65, 1.85, 0.9))
+    W.collision("col_paillasse", *ETAT["col_paillasse"])
     W.collision("col_sol", (0, 0, -0.05), (SPEC.largeur, SPEC.profondeur, 0.1))
 
 
@@ -967,7 +999,7 @@ def etape_lumieres():
 
 def etape_cameras():
     sc = bpy.context.scene
-    cam = K.camera("Cam_ensemble", (0.0, -9.6, 2.2), (0.0, 2.0), 20.0, 2.3)
+    cam = K.camera("Cam_ensemble", (0.0, -9.6, 2.0), (0.0, 2.0), 18.0, 3.1)
     for oe in REELLES:
         u = oe["u"] + DECALAGE_CARTEL / 2
         K.camera("Cam_piece_" + oe["court"], (-XM + 2.9, u - 0.35, 1.55), (-XM, u), 30.0, 1.45)

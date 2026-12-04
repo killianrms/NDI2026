@@ -49,6 +49,10 @@ def materiaux():
     m["dalle"] = W.mat_web("Dalle_chaude", (0.9, 0.88, 0.82), 0.5, emission=(1.0, 0.92, 0.80), force=3.5)
     o = {}
     o["vitre"] = W.mat_web("Vitre_murale", (0.0, 0.0, 0.0), 0.04, alpha=0.10)
+    o["vitre_toit"] = W.mat_web("Vitre_toiture", (0.70, 0.80, 0.86), 0.05, alpha=0.30)
+    o["toile_a"] = W.mat_web("Toile_rouge", lin((196, 36, 48)), 0.7, double=True)
+    o["toile_b"] = W.mat_web("Toile_creme", lin((246, 236, 214)), 0.7, double=True)
+    o["abat"] = W.mat_web("Abat_jour", lin((200, 60, 80)), 0.45)
     o["orange"] = W.mat_web("Laine_orange", lin((236, 120, 40)), 0.8)
     o["blanc"] = W.mat_web("Laine_blanche", lin((244, 240, 232)), 0.8)
     o["vert_lum"] = W.mat_web("Anneau_vert", (0.1, 0.6, 0.2), 0.4, emission=lin((80, 255, 120)), force=5.0)
@@ -282,6 +286,8 @@ CFG = {
     "theme": "Inventions géniales et loufoques, de 2007 à 2036",
     "sous_titre": "Inventions géniales et loufoques  ·  2007 → 2036",
     "mot_fiction": "inventions imaginées", "mention_cartel": "INVENTION IMAGINÉE", "mention_json": "Invention imaginée",
+    "cameras": {"ensemble": ((2.6, -9.6, 2.0), (0.8, 2.0), 18.0, 3.1)},
+    "volume": {"chapiteau": 3.6, "mat": (-1.2, 1.0), "suspensions": [(-3.2, -1.5), (3.2, -1.5), (-3.2, 3.6), (3.2, 3.6)]},
     "materiaux": materiaux, "decor": decor, "lumieres": lumieres,
     "fenetres": {"baies": [(-5.3, 2.6), (5.3, 2.6)], "z0": 1.2, "z1": 5.2, "meneaux": (2, 3), "cadre": "metal",
                  "ciel": ((120, 176, 236), (232, 236, 240), (150, 150, 160), (120, 124, 140)), "graine": 7,

@@ -46,6 +46,9 @@ def materiaux():
     m["dalle"] = W.mat_web("Dalle_ambre", (0.9, 0.8, 0.6), 0.5, emission=(1.0, 0.78, 0.5), force=2.5)
     o = {}
     o["vitre"] = W.mat_web("Vitre_murale", (0.0, 0.0, 0.0), 0.04, alpha=0.10)
+    o["vitre_toit"] = W.mat_web("Vitre_toiture", (0.70, 0.80, 0.86), 0.05, alpha=0.30)
+    o["velours"] = W.mat_web("Velours_rouge", lin((120, 14, 30)), 0.85, double=True)
+    o["abat"] = W.mat_web("Abat_jour", lin((140, 30, 50)), 0.45)
     o["feutre"] = W.mat_asset("Feutre_vert", "plastered_wall_04", 0.4, couleur=lin((24, 100, 56)), contraste=0.3,
                               rug=(0.8, 0.95), normale=0.4, taille=512)
     o["rouge"] = W.mat_web("Laque_rouge", lin((200, 30, 40)), 0.2)
@@ -261,6 +264,8 @@ CFG = {
     "theme": "Jeux et intelligences artificielles, de 2011 à 2046 (jetons fictifs, aucun argent réel)",
     "sous_titre": "Jeux et intelligences artificielles  ·  2011 → 2046",
     "mot_fiction": "jeux imaginés", "mention_cartel": "JEU IMAGINÉ", "mention_json": "Jeu imaginé",
+    "volume": {"pans": (1.0, 0.8), "coupole": {"centre": (0.0, 4.6), "rayon": 2.6},
+               "rideaux": [("droit", -8.6, -6.3), ("droit", -0.7, 8.8), ("gauche", 1.6, 8.8)]}, "y_bancs": -7.3,
     "materiaux": materiaux, "decor": decor,
     "watts_dalles": 140, "couleur_dalles": (1.0, 0.82, 0.6), "lumiere_chaude": (1.0, 0.7, 0.5),
     "exposition_web": 1.1,
