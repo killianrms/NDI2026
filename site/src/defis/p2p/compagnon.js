@@ -99,13 +99,11 @@ function partagerLieu(force) {
 
 function recevoirPersonnes(courante, personnes) {
   if (session !== courante) return;
-  const avant = new Set(session.personnes.map((p) => p.id));
-  for (const p of personnes) {
-    if (!avant.has(p.id)) ajouterLigne({ auteur: 'Musée', texte: `${p.pseudo} est dans le salon.`, quand: Date.now() }, false);
-  }
-  for (const p of session.personnes) {
-    if (!personnes.some((q) => q.id === p.id)) ajouterLigne({ auteur: 'Musée', texte: `${p.pseudo} a quitté le salon.`, quand: Date.now() }, false);
-  }
+  // Annonces par pseudo : une même personne change d'identifiant quand la liaison directe relaie le secours.
+  const avant = new Set(session.personnes.map((p) => p.pseudo));
+  const apres = new Set(personnes.map((p) => p.pseudo));
+  for (const nom of apres) if (!avant.has(nom)) ajouterLigne({ auteur: 'Musée', texte: `${nom} est dans le salon.`, quand: Date.now() }, false);
+  for (const nom of avant) if (!apres.has(nom)) ajouterLigne({ auteur: 'Musée', texte: `${nom} a quitté le salon.`, quand: Date.now() }, false);
   session.personnes = personnes;
   if (personnes.length) session.bloque = false;
   // Suivre : on ne bouge que si le compagnon vient lui-même de changer de lieu.

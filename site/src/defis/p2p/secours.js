@@ -43,6 +43,8 @@ export async function ouvrirSecours({ appId, code, relais, surDonnee }) {
   const abonnement = HEX(crypto.getRandomValues(new Uint8Array(8)));
   const vus = new Set();
   const sockets = [];
+  // Trames récentes, renvoyées à chaque relais qui s'ouvre : rien n'est perdu pendant la connexion.
+  const recentes = [];
   let ferme = false;
 
   async function recevoir(evenement) {
@@ -67,7 +69,11 @@ export async function ouvrirSecours({ appId, code, relais, surDonnee }) {
       return;
     }
     sockets.push(ws);
-    ws.onopen = () => ws.send(JSON.stringify(['REQ', abonnement, { kinds: [type], '#x': [sujet], since: maintenant() - TOLERANCE_HORLOGE }]));
+    ws.onopen = () => {
+      ws.send(JSON.stringify(['REQ', abonnement, { kinds: [type], '#x': [sujet], since: maintenant() - TOLERANCE_HORLOGE }]));
+      const limite = Date.now() - 10_000;
+      for (const r of recentes) if (r.quand > limite) ws.send(r.trame);
+    };
     ws.onmessage = (m) => {
       try {
         const [nature, , evenement] = JSON.parse(m.data);
@@ -91,6 +97,8 @@ export async function ouvrirSecours({ appId, code, relais, surDonnee }) {
       const id = await sha256(JSON.stringify([0, corps.pubkey, corps.created_at, corps.kind, corps.tags, corps.content]));
       const signe = { ...corps, id: HEX(id), sig: HEX(await schnorr.signAsync(id, secret)) };
       const trame = JSON.stringify(['EVENT', signe]);
+      recentes.push({ trame, quand: Date.now() });
+      if (recentes.length > 20) recentes.shift();
       for (const ws of sockets) if (ws.readyState === 1) ws.send(trame);
     },
     ouverts: () => sockets.filter((ws) => ws.readyState === 1).length,
