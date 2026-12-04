@@ -24,7 +24,24 @@ Chaque œuvre est annoncée soit comme « Fait réel » (avec sa source), soit c
 | All in sur l'expérience utilisateur (CGI) | `#/jeux/pari`, `#/jeux/casino` | « Fait réel ou imaginé ? » : la maison apprend vos faiblesses (modèle bêta), un croupier bayésien donne son avis et bluffe parfois. Quatre machines aux chances affichées. Aucun argent réel. |
 | Mascotte d'antan (CESI Arras) | partout | Hubert : réagit au contexte, aide utile, réduction, silence, fréquence mémorisée, clavier, mouvement réduit, et un « mode Clippy » pour comparer. |
 
-## Débranchez le serveur : ce qui transite où
+## Débranchez le serveur : nos choix pour le pair à pair
+
+| Choix | Pourquoi |
+|---|---|
+| WebRTC | seul moyen standard de relier deux navigateurs directement, sans extension ni installation |
+| Trystero 0.27.0 (MIT) | gère la présentation des pairs et les salons sans serveur à écrire |
+| Signalisation par relais Nostr publics | gratuits et déjà en ligne ; l'offre de connexion est chiffrée avec le code du salon |
+| Salon identifié par un code facile à dicter | pas de compte ; on invite à voix haute ou par un lien |
+| Aucune identité conservée côté réseau | une identité neuve par onglet |
+| Historique en `localStorage` (200 messages par salon) | quelques kilo-octets de texte : IndexedDB ou OPFS n'étaient pas nécessaires |
+| 6 personnes au plus | chaque navigateur se relie à tous les autres : au-delà, le maillage coûte trop |
+| Données reçues toujours validées | un pair n'est pas digne de confiance : longueurs bornées, texte jamais interprété comme du HTML |
+| Chargement à la demande | un visiteur seul ne télécharge pas la bibliothèque |
+| Chemin de secours chiffré | certains réseaux (Wi-Fi d'école, pare-feu) bloquent la liaison directe |
+
+Ce qui est partagé : position et avatar en 3D, salle ou page consultée, messages. Code : `site/src/defis/p2p/` et `site/src/trois/compagnons3d.js`.
+
+## Ce qui transite où
 
 Le site est entièrement statique : **nous n'écrivons et n'hébergeons aucun back-end**.
 
