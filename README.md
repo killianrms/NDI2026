@@ -67,5 +67,5 @@ Chaque envoi sur `main` construit l'image et la déploie (`.github/workflows/ima
 
 ## Crédits et licence
 
-Ressources tierces (dont textures et buste antique Poly Haven, CC0) : [musee/CREDITS.md](musee/CREDITS.md).
+Ressources tierces : textures et buste antique Poly Haven (CC0), personnages à partir de Microsoft Rocketbox (MIT). Détail : [musee/CREDITS.md](musee/CREDITS.md).
 Licence du projet : [LICENSE](LICENSE).
