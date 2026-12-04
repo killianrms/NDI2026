@@ -4,7 +4,7 @@ on:
     branches: [main]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
   packages: write
 concurrency:
   group: image-ndi
@@ -25,3 +25,13 @@ jobs:
           docker push "$image:$GITHUB_SHA"
           docker tag "$image:$GITHUB_SHA" "$image:main"
           docker push "$image:main"
+      - name: Indiquer à Hyperfluid la version publiée
+        run: |
+          sed -i "s/^tag = .*/tag = \"$GITHUB_SHA\"/" hyperfluid.toml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add hyperfluid.toml
+          if ! git diff --cached --quiet; then
+            git commit -m "Déployer le musée ${GITHUB_SHA:0:7}"
+            git push origin HEAD:main
+          fi

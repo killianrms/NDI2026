@@ -1,0 +1,5 @@
+#:schema https://dotiste.ndi.doit-mtp.fr/schemas/hyperfluid-toml.schema.json
+
+[containers.ndi-musee.image]
+repository = "ghcr.io/killianrms/ndi2026"
+tag = "main"
