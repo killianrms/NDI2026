@@ -111,6 +111,8 @@ async function monterVisite({
   const monde = creerMonde({ renderer, salles: SALLES_PLACEES, base, prechauffer: (objet) => rendu.prechauffer(objet) });
   const { scene } = monde;
   let personnage = null;
+  // Rappels appelés à chaque image après le visiteur (compagnons de la visite à plusieurs, ui/compagnons3d.js).
+  const parImage = new Set();
   // Hubert, le hibou-guide, vole à côté du visiteur (hubert3d.js).
   const mascotte = creerHubert3d({ reduit: mouvementReduit });
   scene.add(mascotte.racine);
@@ -868,6 +870,7 @@ async function monterVisite({
       observer(actions, dt, avantX, avantZ, performance.now());
     }
     personnage?.animer(corps, evenements, dt, REGLAGES);
+    for (const f of parImage) f(dt);
     if (ombrePersonnage) {
       // Ombre de contact sous les pieds, plus pâle et plus large pendant un saut.
       const hauteur = Math.max(0, corps.y - corps.niveau);
@@ -1014,6 +1017,13 @@ async function monterVisite({
   };
 
   return {
+    /** Visite à plusieurs : la scène, la position du visiteur et un rappel à chaque image. */
+    scene,
+    pose: () => ({ x: corps.x, y: corps.y, z: corps.z, auSol: corps.auSol }),
+    chaqueImage(f) {
+      parImage.add(f);
+      return () => parImage.delete(f);
+    },
     quitterPlan,
     positionHubert,
     revenirAuDepart,

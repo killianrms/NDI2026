@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  ajouterAuJournal, decrireLieu, etatValide, lieuRejoignable, lireJournal, MAX_JOURNAL, messageValide, normaliserCode, nouveauCode,
+  ajouterAuJournal, decrireLieu, etatValide, lieuRejoignable, lireJournal, MAX_JOURNAL, messageValide, normaliserCode, nouveauCode, poseValide,
 } from '../src/defis/p2p/logique.js';
 import { SALLES } from '../src/salles/registre.js';
 
@@ -44,4 +44,12 @@ test('discussion gardée dans le navigateur, bornée', () => {
   assert.equal(journal.length, MAX_JOURNAL);
   assert.equal(journal.at(-1).texte, `m${MAX_JOURNAL + 4}`);
   assert.deepEqual(lireJournal('autre-0001', stockage), []);
+});
+
+test('position 3D d’un compagnon : bornée au musée, sinon refusée', () => {
+  assert.deepEqual(poseValide({ pseudo: 'Léa', x: 1.5, y: 0, z: -8, auSol: true }), { pseudo: 'Léa', x: 1.5, y: 0, z: -8, auSol: true });
+  assert.equal(poseValide({ pseudo: 'Léa', x: Infinity, y: 0, z: 0 }), null);
+  assert.equal(poseValide({ pseudo: 'Léa', x: 1e6, y: 0, z: 0 }), null);
+  assert.equal(poseValide({ pseudo: '', x: 0, y: 0, z: 0 }), null);
+  assert.equal(poseValide('x'), null);
 });

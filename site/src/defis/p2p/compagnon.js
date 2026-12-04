@@ -11,6 +11,21 @@ import { rejoindre } from './reseau.js';
 const CLE_SESSION = 'musee-ensemble-session';
 let session = null; // { code, pseudo, liaison, personnes, journal, suivre, minuteur, dernierLieu, suivis }
 const abonnes = new Set();
+const ecouteursPose = new Set();
+
+/** La visite 3D écoute les positions des compagnons ; rend la fonction de désabonnement. */
+export function ecouterPoses(f) {
+  ecouteursPose.add(f);
+  return () => ecouteursPose.delete(f);
+}
+
+/** La visite 3D partage la position du visiteur (sans effet hors salon). */
+export function partagerPose(p) {
+  if (session?.liaison) session.liaison.envoyerPose({ pseudo: session.pseudo, ...p });
+}
+
+/** Pseudos des compagnons actuellement dans la visite en 3D. */
+export const compagnonsEn3d = () => new Set((session?.personnes ?? []).filter((p) => p.lieu.startsWith('#/3d')).map((p) => p.pseudo));
 let panneau = null;
 
 const prevenir = () => abonnes.forEach((f) => f(etat()));
@@ -40,6 +55,9 @@ export async function demarrer(code, pseudo) {
       surPersonnes: (personnes) => recevoirPersonnes(courante, personnes),
       surMessage: (m) => recevoirMessage(courante, m),
       surErreur: (e) => recevoirErreur(courante, e),
+      surPose: (p) => {
+        if (session === courante && p.pseudo !== session.pseudo) ecouteursPose.forEach((f) => f(p));
+      },
     });
     if (session !== courante) {
       liaison.quitter();
@@ -97,8 +115,10 @@ function partagerLieu(force) {
   session.liaison.partager({ pseudo: session.pseudo, lieu }).catch((e) => console.error(e));
 }
 
-function recevoirPersonnes(courante, personnes) {
+function recevoirPersonnes(courante, tous) {
   if (session !== courante) return;
+  // Son propre pseudo est écarté : c'est la trace d'un onglet rechargé, pas un compagnon.
+  const personnes = tous.filter((p) => p.pseudo !== session.pseudo);
   // Annonces par pseudo : une même personne change d'identifiant quand la liaison directe relaie le secours.
   const avant = new Set(session.personnes.map((p) => p.pseudo));
   const apres = new Set(personnes.map((p) => p.pseudo));
@@ -206,3 +226,6 @@ window.addEventListener('hashchange', () => {
   partagerLieu(false);
   majPanneau();
 });
+
+// Diagnostic en développement seulement : la console peut simuler un compagnon en 3D.
+if (import.meta.env?.DEV) globalThis.__compagnon = { partagerPose, ecouterPoses, compagnonsEn3d, etat };
