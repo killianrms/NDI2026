@@ -39,6 +39,7 @@ export async function demarrer(code, pseudo) {
     const liaison = await rejoindre(code, {
       surPersonnes: (personnes) => recevoirPersonnes(courante, personnes),
       surMessage: (m) => recevoirMessage(courante, m),
+      surErreur: (e) => recevoirErreur(courante, e),
     });
     if (session !== courante) {
       liaison.quitter();
@@ -106,6 +107,7 @@ function recevoirPersonnes(courante, personnes) {
     if (!personnes.some((q) => q.id === p.id)) ajouterLigne({ auteur: 'Musée', texte: `${p.pseudo} a quitté le salon.`, quand: Date.now() }, false);
   }
   session.personnes = personnes;
+  if (personnes.length) session.bloque = false;
   // Suivre : on ne bouge que si le compagnon vient lui-même de changer de lieu.
   if (session.suivre && personnes[0]) {
     const guide = personnes[0];
@@ -115,6 +117,18 @@ function recevoirPersonnes(courante, personnes) {
   for (const p of personnes) session.suivis.set(p.id, p.lieu);
   prevenir();
   majPanneau();
+}
+
+/** Une même erreur n'est annoncée qu'une fois par salon, pour ne pas inonder la discussion. */
+function recevoirErreur(courante, e) {
+  if (session !== courante || session.erreurs?.has(e.code)) return;
+  (session.erreurs ??= new Set()).add(e.code);
+  const conseil = e.code === 'peer-connect-failed' && !e.relais
+    ? ' Essayez depuis un autre réseau (partage de connexion d’un téléphone, par exemple).'
+    : '';
+  ajouterLigne({ auteur: 'Musée', texte: `${e.texte}${conseil}`, quand: Date.now() }, false);
+  session.bloque = e.code === 'peer-connect-failed' || e.code === 'handshake-failed';
+  prevenir();
 }
 
 function recevoirMessage(courante, m) {
@@ -175,7 +189,7 @@ function majPanneau() {
   if (!panneau || !session) return;
   const { liste, fil, compte } = panneau.parties;
   const n = session.personnes.length;
-  compte.textContent = !session.liaison ? 'connexion…' : n ? `${n} avec vous` : 'en attente';
+  compte.textContent = !session.liaison ? 'connexion…' : n ? `${n} avec vous` : session.bloque ? 'liaison bloquée' : 'en attente';
   liste.replaceChildren(...(n
     ? session.personnes.map((p) => {
       const ici = p.lieu === location.hash;
