@@ -19,3 +19,7 @@ Vue rapprochée de la maquette de la comète 67P/Tchourioumov-Guérassimenko, é
 ## hasards/it4/ensemble.png
 
 Grande salle claire aux murs crème et au sol en damier rouge brique et blanc, vue depuis l'entrée. Au fond, sur un mur orange, le titre « Les Hasards Heureux », « Découvertes accidentelles · 2017 → 2038 » et « Jusqu'en 2026 : faits réels. Après 2026 : découvertes imaginées. », au-dessus d'étagères de flacons, entre deux fenêtres ouvertes sur un jardin ensoleillé, avec les années « 2030 » et « 2038 » en terre cuite. Deux suspensions vert menthe et moutarde éclairent deux socles clairs : à gauche la boîte de culture et la tasse renversée, à droite la casserole de pâtes et l'ampoule allumée. Un cartel incliné précède chaque socle ; sur le mur gauche, des vitrines murales éclairées.
+
+## hasards/it6/ensemble.png
+
+Grande salle claire au sol en damier rouge brique et blanc, sous un plafond percé d'une coupole à oculus vitrée. Au fond, sur un mur orange, le titre « Les Hasards Heureux » et la période « 2017 → 2038 », entre deux fenêtres sur un jardin ensoleillé, avec les années « 2030 » et « 2038 ». Deux socles clairs portent la boîte de culture à la tasse renversée et la casserole de pâtes à l'ampoule allumée. Le long du mur droit, une paillasse carrelée avec évier et une étagère de bocaux ; sur le mur gauche, des vitrines murales éclairées.

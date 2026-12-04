@@ -11,8 +11,8 @@
   },
   "unites": "mètres, Y vers le haut (glTF)",
   "repere": "gltf",
-  "triangles": 132375,
-  "taille_octets": 11304760,
+  "triangles": 139411,
+  "taille_octets": 11623964,
   "depart": {
     "noeud": "depart_visiteur",
     "position": [
@@ -340,6 +340,18 @@
       "angle": 0.593,
       "penombre": 0.7,
       "ombre": false
+    },
+    {
+      "nom": "L_Coupole",
+      "couleur": "#fff6e9",
+      "position": [
+        0.0,
+        5.6,
+        0.4
+      ],
+      "intensite": 30.24,
+      "watts_cycles": 380.0,
+      "type": "point"
     },
     {
       "nom": "L_Dalle_0",

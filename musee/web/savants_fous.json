@@ -11,8 +11,8 @@
   },
   "unites": "mètres, Y vers le haut (glTF)",
   "repere": "gltf",
-  "triangles": 209561,
-  "taille_octets": 12831308,
+  "triangles": 202865,
+  "taille_octets": 12441152,
   "depart": {
     "noeud": "depart_visiteur",
     "position": [
@@ -576,26 +576,6 @@
       "ombre": false
     },
     {
-      "nom": "L_Pendule",
-      "couleur": "#ffe6ca",
-      "position": [
-        1.6,
-        5.6,
-        7.2
-      ],
-      "intensite": 23.87,
-      "watts_cycles": 300.0,
-      "type": "spot",
-      "cible": [
-        0.775,
-        2.869,
-        6.272
-      ],
-      "angle": 0.698,
-      "penombre": 0.7,
-      "ombre": false
-    },
-    {
       "nom": "L_Reel_crispr_cas9",
       "couleur": "#fff7ec",
       "position": [
@@ -797,6 +777,54 @@
       ],
       "intensite": 13.53,
       "watts_cycles": 170.0,
+      "type": "point"
+    },
+    {
+      "nom": "L_Voute_d0",
+      "couleur": "#fff3e4",
+      "position": [
+        7.1,
+        5.68,
+        5.0
+      ],
+      "intensite": 33.42,
+      "watts_cycles": 420.0,
+      "type": "point"
+    },
+    {
+      "nom": "L_Voute_d1",
+      "couleur": "#fff3e4",
+      "position": [
+        7.1,
+        5.68,
+        -5.0
+      ],
+      "intensite": 33.42,
+      "watts_cycles": 420.0,
+      "type": "point"
+    },
+    {
+      "nom": "L_Voute_g0",
+      "couleur": "#fff3e4",
+      "position": [
+        -7.1,
+        5.68,
+        5.0
+      ],
+      "intensite": 33.42,
+      "watts_cycles": 420.0,
+      "type": "point"
+    },
+    {
+      "nom": "L_Voute_g1",
+      "couleur": "#fff3e4",
+      "position": [
+        -7.1,
+        5.68,
+        -5.0
+      ],
+      "intensite": 33.42,
+      "watts_cycles": 420.0,
       "type": "point"
     },
     {

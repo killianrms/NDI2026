@@ -23,3 +23,11 @@ Cerveau rose aux plis marqués, vu de profil, posé sur trois bras courbes de la
 ## savants_fous/it2/ensemble.png
 
 Grand cabinet de savant aux murs bleu canard, lambris de noyer et parquet, vu depuis l'entrée. Au premier plan, un pendule de Foucault : une boule de laiton au bout d'un long fil, au-dessus d'un cadran clair entouré d'un garde-corps doré, avec son cartel « 1851 Le pendule de Foucault ». Au fond, entre deux hautes fenêtres sur un ciel de crépuscule et deux bibliothèques, un tableau noir porte « Les Savants Fous », « Découvertes scientifiques · 2012 → 2041 » et une frise de sept années. Au centre, quatre socles de noyer : à gauche le buste blanc aux bulles « Hola », « Hallo » et « Bonjour » puis la grande feuille verte ; à droite la seringue bleue puis le cerveau rose sur sa puce. Sur le mur gauche, des vitrines murales éclairées ; sur le mur droit, un grand tableau périodique coloré.
+
+## savants_fous/it5/ensemble.png
+
+Grand cabinet de savant aux murs bleu canard, lambris de noyer et parquet, vu depuis l'entrée. Au fond, entre deux hautes fenêtres sur un ciel de crépuscule et deux bibliothèques, un tableau noir porte « Les Savants Fous », « Découvertes scientifiques · 2012 → 2041 » et une frise de sept années, devant un banc. Au centre, quatre socles de noyer : à gauche le buste blanc aux bulles « Hola », « Hallo » et « Bonjour » puis la grande feuille verte sous sa lampe ; à droite la seringue bleue puis le cerveau rose sur sa puce. Un cartel incliné précède chaque socle. Sur le mur gauche, des vitrines murales éclairées ; sur le mur droit, un grand tableau périodique coloré.
+
+## savants_fous/it7/ensemble.png
+
+Cabinet de savant sous une haute voûte en berceau claire, percée d'une verrière au sommet, avec des projecteurs suspendus. Les murs bleu canard, au lambris de noyer, portent de grandes arcades cintrées en bois. Au fond, entre deux fenêtres sur un crépuscule et deux bibliothèques, un tableau noir « Les Savants Fous » avec sa frise de sept années. Au centre, quatre socles : le buste blanc aux bulles « Hola », « Hallo », « Bonjour » et la grande feuille verte à gauche, la seringue bleue et le cerveau rose à droite, chacun précédé d'un cartel incliné. Sur le mur gauche, des vitrines murales ; sur le mur droit, un grand tableau périodique.

@@ -19,3 +19,7 @@ Salle forte sombre aux murs bleu ardoise et au sol de grandes dalles grises. Au 
 ## salle_forte/it4/ensemble.png
 
 Salle forte aux murs bleu ardoise éclairés en lumière rasante et au sol de grandes dalles grises. Au fond, sur un mur de panneaux blindés, une grande porte ronde de chambre forte en acier barrée de lasers rouges, sous le titre « La Salle Forte », « Les œuvres les plus précieuses · 2009 → 2045 » et « Jusqu'en 2026 : faits réels. Après 2026 : œuvres imaginées. » ; deux hautes fenêtres à barreaux sur un ciel de nuit et les années « 2044 » et « 2045 » en rouge. À gauche, une vitrine à la vitre brisée, barrée d'un ruban jaune et noir, coiffée d'une balise rouge ; à droite, une vitrine intacte entourée de lasers rouges abrite un passeport rouge et un globe de Mars. Un cartel incliné précède chaque socle ; au bord gauche, le cartel « FAIT RÉEL » de 2018 sur le mur.
+
+## salle_forte/it6/ensemble.png
+
+Chambre forte creusée dans la roche : murs latéraux et plafond de roche grise irrégulière, sol de grandes dalles sombres. Au fond, un mur de panneaux blindés porte une grande porte ronde de coffre en acier barrée de lasers rouges, le titre « La Salle Forte » et la période « 2009 → 2045 », les années « 2044 » et « 2045 » en rouge et, tout en haut, deux petits soupiraux grillagés. À gauche, une vitrine brisée barrée d'un ruban jaune et noir ; à droite, une vitrine entourée de lasers abrite un passeport rouge et un globe de Mars. Un cartel incliné précède chaque socle ; au bord gauche, une vitrine murale encastrée dans la roche.

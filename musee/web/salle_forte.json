@@ -11,8 +11,8 @@
   },
   "unites": "mètres, Y vers le haut (glTF)",
   "repere": "gltf",
-  "triangles": 131275,
-  "taille_octets": 10101224,
+  "triangles": 142200,
+  "taille_octets": 10713532,
   "depart": {
     "noeud": "depart_visiteur",
     "position": [
@@ -37,9 +37,9 @@
       "mention": "Fait réel",
       "fiction": false,
       "reel": true,
-      "source": "S. Nakamoto, « Bitcoin: A Peer-to-Peer Electronic Cash System », 2008 ; bloc de genèse (bloc n° 0) horodaté du 3 janvier 2009",
-      "cartel": "Le 3 janvier 2009, une personne ou un groupe caché sous le nom de Satoshi Nakamoto crée le bloc n° 0 de la première chaîne de blocs, base d'une monnaie sans banque. Chaque bloc scelle le précédent par la cryptographie : en modifier un casse toute la chaîne.\nSource : bloc de genèse, 3 janvier 2009.",
-      "texte_alternatif": "Dans une vitrine murale, trois cubes de verre fumé à cœur vert lumineux montent en escalier, reliés par des maillons de chaîne dorés. Le premier, marqué « BLOC 0 », se dresse au-dessus d'une pièce d'or posée à plat.",
+      "source": "bloc de genèse, 3 janvier 2009",
+      "cartel": "Le premier bloc de la première chaîne de blocs est créé le 3 janvier 2009 : une monnaie protégée par la cryptographie, sans banque.\nSource : bloc de genèse, 3 janvier 2009.",
+      "texte_alternatif": "Dans une vitrine murale, trois cubes de verre fumé à cœur vert lumineux montent en escalier, reliés par des maillons de chaîne dorés. Le premier se dresse au-dessus d'une pièce d'or posée à plat.",
       "position": [
         -7.33,
         0.0,
@@ -55,9 +55,9 @@
       "mention": "Fait réel",
       "fiction": false,
       "reel": true,
-      "source": "Règlement (UE) 2016/679 du Parlement européen et du Conseil du 27 avril 2016, applicable depuis le 25 mai 2018",
-      "cartel": "Le 25 mai 2018, le Règlement général sur la protection des données entre en application dans toute l'Union européenne. Chacun peut savoir quelles données on garde sur lui, les faire corriger ou effacer.\nSource : Règlement (UE) 2016/679.",
-      "texte_alternatif": "Dans une vitrine murale, un livret bleu foncé se tient debout, orné d'un cercle de douze étoiles d'or et du titre « RGPD 2016/679 ». Devant lui, sur un dossier crème, un cadenas doré est fermé.",
+      "source": "entrée en application le 25 mai 2018",
+      "cartel": "Le règlement européen sur la protection des données (RGPD) entre en application le 25 mai 2018.\nSource : entrée en application le 25 mai 2018.",
+      "texte_alternatif": "Dans une vitrine murale, un livret bleu foncé se tient debout, orné d'un cercle de douze étoiles d'or et du titre « RGPD ». Devant lui, sur un dossier crème, un cadenas doré est fermé.",
       "position": [
         -7.33,
         0.0,
@@ -147,7 +147,7 @@
       "couleur": "#f1f7ff",
       "position": [
         0.0,
-        5.54,
+        4.6,
         4.5
       ],
       "intensite": 28.65,
@@ -164,7 +164,7 @@
       "couleur": "#f1f7ff",
       "position": [
         0.0,
-        5.54,
+        4.6,
         -4.5
       ],
       "intensite": 28.65,
@@ -366,7 +366,7 @@
       "couleur": "#f1f7ff",
       "position": [
         0.0,
-        5.94,
+        5.0,
         7.5
       ],
       "intensite": 9.55,
@@ -378,7 +378,7 @@
       "couleur": "#f1f7ff",
       "position": [
         0.0,
-        5.94,
+        5.0,
         4.5
       ],
       "intensite": 9.55,
@@ -390,7 +390,7 @@
       "couleur": "#f1f7ff",
       "position": [
         0.0,
-        5.94,
+        5.0,
         1.5
       ],
       "intensite": 9.55,
@@ -402,7 +402,7 @@
       "couleur": "#f1f7ff",
       "position": [
         0.0,
-        5.94,
+        5.0,
         -1.5
       ],
       "intensite": 9.55,
@@ -414,7 +414,7 @@
       "couleur": "#f1f7ff",
       "position": [
         0.0,
-        5.94,
+        5.0,
         -4.5
       ],
       "intensite": 9.55,
@@ -426,7 +426,7 @@
       "couleur": "#f1f7ff",
       "position": [
         0.0,
-        5.94,
+        5.0,
         -7.5
       ],
       "intensite": 9.55,
@@ -478,7 +478,7 @@
       "couleur": "#eef6ff",
       "position": [
         6.5,
-        5.7,
+        5.2,
         6.0
       ],
       "intensite": 20.69,
@@ -490,7 +490,7 @@
       "couleur": "#eef6ff",
       "position": [
         6.5,
-        5.7,
+        5.2,
         1.0
       ],
       "intensite": 20.69,
@@ -502,7 +502,7 @@
       "couleur": "#eef6ff",
       "position": [
         6.5,
-        5.7,
+        5.2,
         -4.5
       ],
       "intensite": 20.69,
@@ -514,7 +514,7 @@
       "couleur": "#eef6ff",
       "position": [
         -6.5,
-        5.7,
+        5.2,
         6.0
       ],
       "intensite": 20.69,
@@ -526,7 +526,7 @@
       "couleur": "#eef6ff",
       "position": [
         -6.5,
-        5.7,
+        5.2,
         1.0
       ],
       "intensite": 20.69,
@@ -538,7 +538,7 @@
       "couleur": "#eef6ff",
       "position": [
         -6.5,
-        5.7,
+        5.2,
         -4.5
       ],
       "intensite": 20.69,
@@ -604,6 +604,42 @@
       "angle": 0.977,
       "penombre": 0.85,
       "ombre": false
+    },
+    {
+      "nom": "L_Voute_roche0",
+      "couleur": "#edf3ff",
+      "position": [
+        0.0,
+        4.7,
+        6.0
+      ],
+      "intensite": 20.69,
+      "watts_cycles": 260.0,
+      "type": "point"
+    },
+    {
+      "nom": "L_Voute_roche1",
+      "couleur": "#edf3ff",
+      "position": [
+        0.0,
+        4.7,
+        -0.0
+      ],
+      "intensite": 20.69,
+      "watts_cycles": 260.0,
+      "type": "point"
+    },
+    {
+      "nom": "L_Voute_roche2",
+      "couleur": "#edf3ff",
+      "position": [
+        0.0,
+        4.7,
+        -6.0
+      ],
+      "intensite": 20.69,
+      "watts_cycles": 260.0,
+      "type": "point"
     },
     {
       "nom": "Vitrine_premier_bloc_L",
