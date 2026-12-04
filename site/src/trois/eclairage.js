@@ -32,13 +32,13 @@ export const LUMIERE_JOUR = {
   bloom: 0.12,
 };
 export const LUMIERE_NUIT = {
-  ambiante: 0.13, ciel: [0.1, 0.13, 0.23], environnement: 0.09,
-  soleil: { couleur: [0.5, 0.64, 1], intensite: 0.18 },
-  lustres: { couleur: [1, 0.62, 0.32], intensite: 0.62 },
-  projecteurs: { teinte: 0.45, intensite: 0.85 },
-  plafonniers: 0.3, dalles: 0.24, vue: [0.07, 0.09, 0.18],
-  rayons: { couleur: [0.5, 0.64, 1], intensite: 0.11 },
-  halos: 0.65, lampes: 0.75,
+  ambiante: 0.24, ciel: [0.17, 0.2, 0.31], environnement: 0.16,
+  soleil: { couleur: [0.5, 0.64, 1], intensite: 0.13 },
+  lustres: { couleur: [1, 0.62, 0.32], intensite: 0.52 },
+  projecteurs: { teinte: 0.38, intensite: 0.65 },
+  plafonniers: 0.45, dalles: 0.3, vue: [0.07, 0.09, 0.18],
+  rayons: { couleur: [0.5, 0.64, 1], intensite: 0.075 },
+  halos: 0.45, lampes: 0.55,
   brouillard: { couleur: [0.03, 0.04, 0.065], densite: 0.02 },
   bloom: 0.25,
 };
