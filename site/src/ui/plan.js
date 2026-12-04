@@ -7,6 +7,11 @@ import { animationsReduites } from '../visite-guidee/preference.js';
 import { el, fleche } from './dom.js';
 
 const CARACTERES_PAR_SECONDE = 55;
+/** Salles qui ont un jeu interactif : la fiche de chaque œuvre y mène. */
+const JEUX = {
+  'salle-forte': { adresse: '#/jeux/cyber', libelle: 'Lancer la mission cyber' },
+  'casino-futur': { adresse: '#/jeux/casino', libelle: 'Jouer aux machines du casino' },
+};
 
 export function creerPlan(dialogue, { surAction = () => {} } = {}) {
   let retour = null;
@@ -134,6 +139,8 @@ export function creerPlan(dialogue, { surAction = () => {} } = {}) {
           return b;
         }),
       );
+      const jeu = JEUX[salle?.id];
+      if (jeu) choix.append(el('a', { class: 'bouton', href: jeu.adresse }, jeu.libelle));
       tout.open = false;
       complet.replaceChildren(
         el('p', {}, `${oeuvre.titre}${oeuvre.annee ? `, ${oeuvre.annee}` : ''}. ${mentionDe(oeuvre)}.`),

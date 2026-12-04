@@ -531,3 +531,51 @@ body:has(.accueil) :focus-visible { outline-color: var(--encre-plan); }
 .accueil .reglage { color: var(--encre-plan); }
 .accueil .reglage input { accent-color: var(--encre-plan); }
 html.calme .plan-salle rect { transition: none; }
+
+/* Jeux : mission cyber et machines du casino (thème sombre du site) */
+.jeux { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(30rem, 100%), 1fr)); margin-top: 1.5rem; }
+.jeu { background: var(--surface); border: 1px solid var(--filet); border-radius: var(--rayon); padding: 1.25rem 1.4rem; }
+.jeu h2 { margin: 0 0 0.5rem; }
+.jeu-invente { border-color: var(--accent); }
+.jeu-chances { color: var(--accent-clair); font-size: 0.95rem; }
+.jeu-commandes { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin: 1rem 0 0.4rem; }
+.jeu-mise select { margin-left: 0.3rem; min-height: 2.75rem; }
+.jeu-sortie { min-height: 1.6em; font-weight: 700; }
+.jetons { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; font-size: 1.1rem; }
+.jetons-valeur { font-variant-numeric: tabular-nums; color: var(--accent-clair); }
+.rouleaux { display: flex; gap: 0.6rem; margin: 1rem 0; }
+.rouleau {
+  display: grid; place-items: center; width: 4.4rem; height: 4.4rem; font-size: 2.4rem; color: var(--accent-clair);
+  background: #0d0b09; border: 2px solid var(--bord); border-radius: var(--rayon);
+}
+.meteo-choix { margin: 0.8rem 0 0; }
+.piece {
+  --duree: 2700ms; display: grid; place-items: center; width: 3.6rem; height: 3.6rem; margin: 0.8rem auto;
+  border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff2c4, #d6a64a 55%, #8a6420); color: #3b2a08;
+  font-weight: 800; font-size: 1.3rem; box-shadow: 0 0.4rem 0.8rem rgb(0 0 0 / 0.4);
+}
+.piece.tombe { animation: chute-mars var(--duree) cubic-bezier(0.55, 0, 1, 0.45) both; }
+@keyframes chute-mars { from { transform: translateY(-3.5rem) rotateX(0deg); } to { transform: translateY(0) rotateX(1440deg); } }
+@media (prefers-reduced-motion: reduce) { .piece.tombe { animation: none; } }
+html.calme .piece.tombe { animation: none; }
+.bj-main { font-size: 1.05rem; margin: 0.4rem 0; }
+.bj-conseil { border-left: 3px solid var(--accent); background: var(--surface-2); padding: 0.4rem 1rem; margin-top: 0.8rem; }
+.bj-conseil ul { margin: 0.3rem 0; padding-left: 1.2rem; }
+.bj-conseil:empty { display: none; }
+
+.cyber .cyber-progres { font-weight: 700; color: var(--accent-clair); }
+.cyber-etape { border-top: 1px solid var(--filet); padding-top: 1.2rem; margin-top: 1.8rem; }
+.cyber-etape.reussie h2::after { content: '  résolue'; color: var(--accent); font-size: 0.85rem; font-family: var(--texte-police); }
+.courriel { background: #fbfbfa; color: #1d1a16; border: 1px solid var(--bord); border-radius: var(--rayon); padding: 0.6rem 1rem; }
+.courriel legend { background: var(--surface); color: var(--texte); padding: 0 0.5rem; border-radius: 2px; }
+.courriel-ligne { display: flex; gap: 0.7rem; align-items: flex-start; padding: 0.45rem 0; border-bottom: 1px dashed #c8c0b0; cursor: pointer; }
+.courriel-ligne:last-child { border-bottom: 0; }
+.courriel-ligne input { width: 1.3rem; height: 1.3rem; flex: none; margin-top: 0.15rem; accent-color: #1d1a16; }
+.cyber-retour .ok { color: #b9e4a8; font-weight: 700; }
+.cyber-retour .ko { color: var(--erreur); font-weight: 700; }
+.cyber-fin { margin-top: 2rem; border: 2px solid var(--accent); border-radius: var(--rayon); padding: 1rem 1.4rem; background: var(--surface); }
+
+.jeux-accueil { list-style: none; margin: 0.4rem 0 1.5rem; padding: 0; border-top: 2px solid var(--encre-plan); }
+.jeux-accueil li { padding: 0.8rem 0; border-bottom: 1px solid var(--filet-plan); color: var(--ardoise); }
+.jeux-accueil a { color: var(--encre-plan); font-weight: 600; font-size: 1.15rem; }
+.accueil #titre-jeux { margin-top: 2.2rem; }

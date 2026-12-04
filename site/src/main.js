@@ -1,5 +1,7 @@
 import './style.css';
 import { creerChrono } from './chrono/affichage.js';
+import { pageCasino } from './defis/casino/page.js';
+import { pageCyber } from './defis/cyber/page.js';
 import { cleDecouverte, comparer, derniereDecision, etatResultat, lireJournal } from './enquete/logique.js';
 import { creerHubert } from './mascotte/hubert.js';
 import { palierChrono } from './mascotte/logique.js';
@@ -258,6 +260,9 @@ async function afficher() {
     document.body.classList.add('en-cine');
     poser(vue, 'Visite cinématique');
     vue.demarrer();
+  } else if (section === 'jeux' && (id === 'cyber' || id === 'casino')) {
+    poser(id === 'cyber' ? pageCyber() : pageCasino(), id === 'cyber' ? 'Mission cyber' : 'Les machines du casino');
+    accueillir('menu');
   } else if (section === 'salles' || section === 'accessible') {
     poser(pageMenu(chrono, base), 'Les salles');
     accueillir('menu');

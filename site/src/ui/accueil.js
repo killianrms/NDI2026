@@ -105,6 +105,12 @@ export function pageAccueil(chrono, base) {
       { class: 'repertoire', 'aria-labelledby': 'titre-repertoire' },
       el('h2', { id: 'titre-repertoire' }, 'Répertoire des salles'),
       repertoire(ouvertes, base, ORDRE_SALLES),
+      el('h2', { id: 'titre-jeux' }, 'Jouer'),
+      el('ul', { class: 'jeux-accueil' },
+        el('li', {}, el('a', { href: '#/jeux/cyber' }, 'Mission cyber de la Salle Forte'),
+          el('span', {}, ' : retrouver une œuvre volée en déjouant trois failles, d’aujourd’hui et de 2044.')),
+        el('li', {}, el('a', { href: '#/jeux/casino' }, 'Machines du Casino du Futur'),
+          el('span', {}, ' : quatre jeux à jetons fictifs, dont un blackjack quantique conseillé par une IA.'))),
       reglageChrono(chrono),
     ),
   );
