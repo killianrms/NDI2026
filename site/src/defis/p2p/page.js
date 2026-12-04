@@ -2,6 +2,7 @@
 import { el } from '../../ui/dom.js';
 import { arreter, demarrer, ecouter, etat, oublierDiscussion } from './compagnon.js';
 import { nettoyer, normaliserCode, nouveauCode, TAILLE_PSEUDO } from './logique.js';
+import { diagnostic } from './reseau.js';
 
 const CLE_PSEUDO = 'musee-pseudo';
 
@@ -13,12 +14,32 @@ function lirePseudo() {
   }
 }
 
+/** Bouton « Tester ma connexion » : résultat à comparer entre les deux appareils. */
+function blocDiagnostic() {
+  const sortie = el('ul', { class: 'ensemble-diagnostic', 'aria-live': 'polite' });
+  const lancer = el('button', { type: 'button', class: 'bouton secondaire' }, 'Tester ma connexion');
+  lancer.addEventListener('click', async () => {
+    lancer.disabled = true;
+    sortie.replaceChildren(el('li', {}, 'Test en cours (5 secondes)…'));
+    const lignes = await diagnostic();
+    sortie.replaceChildren(...lignes.map((l) => el('li', { class: l.ok ? 'ok' : 'ko' }, l.texte)));
+    lancer.disabled = false;
+  });
+  return el('details', { class: 'ensemble-aide' },
+    el('summary', {}, 'Vous ne vous voyez pas ?'),
+    el('p', {}, 'Lancez le test sur chaque appareil, salon ouvert. Si une ligne est en rouge, c’est elle qui bloque.'),
+    lancer, sortie);
+}
+
 export function pageEnsemble(codePropose) {
   const zone = el('div', { class: 'ensemble-zone' });
+  // Hors de la zone redessinée : le résultat du test survit aux mises à jour du salon.
+  const aide = blocDiagnostic();
   const page = el('div', { class: 'page ensemble' },
     el('h1', { tabindex: '-1' }, 'Visiter à plusieurs'),
     el('p', { class: 'chapeau' }, 'Parcourez le musée avec quelqu’un, chacun sur son écran. Vous voyez où est l’autre, vous pouvez le rejoindre ou le suivre, et vous discutez.'),
     zone,
+    aide,
     el('section', { class: 'ensemble-comment', 'aria-labelledby': 'ensemble-comment' },
       el('h2', { id: 'ensemble-comment' }, 'Ce qui passe par où'),
       el('ul', {},
@@ -53,8 +74,10 @@ export function pageEnsemble(codePropose) {
             el('a', { class: 'bouton', href: '#/3d' }, 'Visite libre en 3D'),
             el('a', { class: 'bouton secondaire', href: '#/visite' }, 'Visite cinématique')),
           el('div', { class: 'boutons ensemble-fin' }, effacer, quitter)));
+      aide.hidden = false;
       return;
     }
+    aide.hidden = true;
     const pseudo = el('input', { id: 'ensemble-pseudo', type: 'text', required: true, maxlength: String(TAILLE_PSEUDO), autocomplete: 'nickname', value: lirePseudo() });
     const code = el('input', { id: 'ensemble-code', type: 'text', autocomplete: 'off', spellcheck: 'false', placeholder: 'hibou-4821', value: codePropose ?? '' });
     const erreur = el('p', { class: 'ko', role: 'alert' });

@@ -70,3 +70,49 @@ export async function rejoindre(code, { surPersonnes, surMessage, surErreur = ()
     quitter: () => salon.leave(),
   };
 }
+
+/**
+ * Diagnostic lisible, à lancer sur chaque appareil quand deux compagnons ne se voient pas :
+ * horloge (les relais ignorent les annonces décalées de plus de 60 s), relais de rencontre ouverts,
+ * et types de chemins réseau trouvés (local, public via STUN, relais TURN).
+ */
+export async function diagnostic() {
+  const lignes = [];
+  try {
+    const r = await fetch(location.href.split('#')[0], { method: 'HEAD', cache: 'no-store' });
+    const serveur = Date.parse(r.headers.get('date') ?? '');
+    if (Number.isFinite(serveur)) {
+      const ecart = Math.round((Date.now() - serveur) / 1000);
+      lignes.push({ ok: Math.abs(ecart) < 30, texte: `Horloge : ${ecart === 0 ? 'à l’heure' : `décalée de ${ecart} s`}${Math.abs(ecart) >= 30 ? ' : remettez l’appareil à l’heure automatique, sinon les relais ignorent ses annonces.' : '.'}` });
+    }
+  } catch {
+    lignes.push({ ok: false, texte: 'Horloge : impossible de la comparer à celle du site.' });
+  }
+  try {
+    const { getRelaySockets } = await import('trystero');
+    const sockets = Object.entries(getRelaySockets());
+    const ouverts = sockets.filter(([, s]) => s.readyState === 1).length;
+    lignes.push({ ok: ouverts > 0, texte: sockets.length ? `Relais de rencontre : ${ouverts} ouverts sur ${sockets.length}.` : 'Relais de rencontre : rejoignez d’abord un salon.' });
+  } catch {
+    lignes.push({ ok: false, texte: 'Relais de rencontre : bibliothèque non chargée.' });
+  }
+  try {
+    const pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, ...RELAIS_TURN] });
+    pc.createDataChannel('diagnostic');
+    const types = new Set();
+    pc.onicecandidate = (e) => {
+      const type = e.candidate?.candidate.split(' ')[7];
+      if (type) types.add(type);
+    };
+    await pc.setLocalDescription(await pc.createOffer());
+    await new Promise((r) => setTimeout(r, 4000));
+    pc.close();
+    const noms = { host: 'local', srflx: 'public (STUN)', relay: 'relais TURN' };
+    lignes.push({ ok: types.has('srflx') || types.has('relay'), texte: `Chemins réseau trouvés : ${[...types].map((t) => noms[t] ?? t).join(', ') || 'aucun'}.${types.has('relay') ? '' : RELAIS_TURN.length ? ' Le relais TURN ne répond pas.' : ' Aucun relais TURN configuré.'}` });
+  } catch {
+    lignes.push({ ok: false, texte: 'Chemins réseau : WebRTC indisponible dans ce navigateur.' });
+  }
+  const nav = ['Edg', 'Firefox', 'Chrome', 'Safari'].map((n) => navigator.userAgent.match(new RegExp(`${n}/[\\d.]+`))?.[0]).find(Boolean);
+  lignes.push({ ok: true, texte: `Navigateur : ${nav ?? navigator.userAgent}.` });
+  return lignes;
+}
